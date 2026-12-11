@@ -34,6 +34,7 @@ import {
   fetchAllUserProgressFromDb,
   syncProgressToDb, 
   signOutFromSupabase,
+  completeOnboardingInSupabase,
   isSuperAdminEmail,
   updateUserRoleInDb,
   ADMIN_ACCESS_KEY
@@ -98,6 +99,7 @@ export default function App() {
   });
 
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  const [isInstitutionSwitcherOpen, setIsInstitutionSwitcherOpen] = useState<boolean>(false);
 
   // Automatically register student user in their group journal whenever user state updates
   useEffect(() => {
@@ -734,6 +736,7 @@ export default function App() {
 
   // Logout
   const handleLogout = async () => {
+    setIsInstitutionSwitcherOpen(false);
     if (isSupabaseConfigured()) {
       await signOutFromSupabase();
     }
@@ -741,15 +744,25 @@ export default function App() {
     setCurrentUser(defaultGuestUser);
   };
 
-  // Complete onboarding for OAuth users
+  // Complete onboarding or institution/group switch
   const handleCompleteOnboarding = async (updatedUser: User) => {
+    const wasOnboarding = Boolean(currentUser.needsOnboarding);
     setCurrentUser(updatedUser);
+    setIsInstitutionSwitcherOpen(false);
     localStorage.setItem('study_os_user', JSON.stringify(updatedUser));
-    if (updatedUser.role === 'student') {
+    if (updatedUser.role === 'student' && updatedUser.group) {
       registerStudentInGroup(updatedUser);
     }
-    if (isSupabaseConfigured() && updatedUser.id) {
-      await upsertProfile(updatedUser);
+    await completeOnboardingInSupabase(updatedUser);
+    if (wasOnboarding) {
+      if (updatedUser.role === 'teacher') {
+        setActiveTab('teacher');
+      } else if (updatedUser.role === 'admin') {
+        setActiveTab('admin');
+      } else {
+        setActiveTab('dashboard');
+      }
+      setInSubjectView(false);
     }
   };
 
@@ -766,12 +779,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex bg-[#FBFBFA] dark:bg-[#0F1115] text-[#111827] dark:text-[#F3F3EF] transition-colors duration-200 relative overflow-x-hidden w-full max-w-full">
-      {/* Onboarding Modal for new Google sign-ins */}
-      {currentUser.needsOnboarding && (
+      {/* Onboarding / Institution & Group Picker Modal */}
+      {(currentUser.needsOnboarding || isInstitutionSwitcherOpen) && (
         <OnboardingModal
           user={currentUser}
           onComplete={handleCompleteOnboarding}
           onLogout={handleLogout}
+          allowCancel={isInstitutionSwitcherOpen && !currentUser.needsOnboarding}
+          onCancel={() => setIsInstitutionSwitcherOpen(false)}
         />
       )}
       {/* Persistent Left Sidebar (Desktop) */}
@@ -884,6 +899,7 @@ export default function App() {
               onUpdateUser={handleUpdateUser}
               onSwitchRole={handleSwitchRole}
               onActivateAdmin={handleActivateAdminWithKey}
+              onOpenInstitutionSwitcher={() => setIsInstitutionSwitcherOpen(true)}
               isSuperAdmin={isSuperAdminEmail(currentUser.email, currentUser.name)}
             />
           ) : (

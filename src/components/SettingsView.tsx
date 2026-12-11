@@ -23,12 +23,14 @@ import {
   isSuperAdminEmail,
   ADMIN_ACCESS_KEY 
 } from '../lib/supabase';
+import { getInstitutionById } from '../lib/groupRegistry';
 
 interface SettingsViewProps {
   currentUser: User;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
   onOpenAuth: () => void;
+  onOpenInstitutionSwitcher?: () => void;
   onUpdateUser?: (user: User) => Promise<void> | void;
   onSwitchRole?: (role: UserRole) => void;
   onActivateAdmin?: (passkey: string) => boolean;
@@ -40,6 +42,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   isDarkMode,
   setIsDarkMode,
   onOpenAuth,
+  onOpenInstitutionSwitcher,
   onUpdateUser,
   onSwitchRole,
   onActivateAdmin,
@@ -227,14 +230,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </span>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-[#2563EB] dark:text-[#60A5FA]">
-                  {currentUser.role === 'teacher' ? 'Все группы колледжа' : currentUser.group}
+                  {currentUser.role === 'teacher' ? 'Все группы учреждения' : (currentUser.group || 'Не выбрана')}
                 </span>
                 {currentUser.role !== 'teacher' && (
                   <span className="text-xs text-gray-400">• {currentUser.course} курс</span>
                 )}
               </div>
               <p className="text-[11px] text-gray-500 truncate">
-                Лидский колледж УО «ГрГУ им. Янки Купалы»
+                {currentUser.institutionName || getInstitutionById(currentUser.institutionId).name}
               </p>
             </div>
           </div>
@@ -244,17 +247,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <Lock className="w-3.5 h-3.5 text-gray-400" />
               <span>
                 {currentUser.role === 'teacher' 
-                  ? 'Преподавателю доступны журналы всех групп колледжа'
-                  : `Выбор группы: ${currentUser.group} (ПОИТ/ТЭСВТ)`}
+                  ? 'Преподавателю доступны журналы выбранного учреждения'
+                  : `Группа: ${currentUser.group || 'Не выбрана'}`}
               </span>
             </div>
-            <button
-              onClick={onOpenAuth}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Сменить аккаунт или группу</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              {onOpenInstitutionSwitcher && (
+                <button
+                  type="button"
+                  onClick={onOpenInstitutionSwitcher}
+                  className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  <span>Сменить учреждение / группу</span>
+                </button>
+              )}
+              <button
+                onClick={onOpenAuth}
+                className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Сменить аккаунт</span>
+              </button>
+            </div>
           </div>
         </div>
 

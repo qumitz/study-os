@@ -1,10 +1,125 @@
-import { CollegeGroup } from '../types';
-import { availableGroups as defaultGroups } from '../data/mockData';
+import { CollegeGroup, Institution } from '../types';
+import {
+  availableGroups as defaultGroups,
+  defaultInstitutions,
+  DEFAULT_INSTITUTION_ID
+} from '../data/mockData';
 import { patchGlobalCloudState } from './cloudSync';
 
 const GROUPS_STORAGE_KEY = 'study_os_college_groups';
 const DELETED_GROUPS_STORAGE_KEY = 'study_os_deleted_group_identifiers';
 const ONLY_37V_MIGRATION_KEY = 'study_os_groups_only_37v_v1';
+const INSTITUTIONS_STORAGE_KEY = 'study_os_institutions';
+const DELETED_INSTITUTIONS_KEY = 'study_os_deleted_institutions';
+
+/* =========================================================================
+   INSTITUTIONS REGISTRY
+   ========================================================================= */
+
+export function getDeletedInstitutionIds(): string[] {
+  try {
+    const saved = localStorage.getItem(DELETED_INSTITUTIONS_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function getAvailableInstitutions(): Institution[] {
+  const baseInst = defaultInstitutions[0];
+  const deleted = getDeletedInstitutionIds();
+
+  try {
+    const saved = localStorage.getItem(INSTITUTIONS_STORAGE_KEY);
+    if (saved) {
+      const parsed: Institution[] = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        const filtered = parsed.filter(
+          (inst) => inst && inst.id && (inst.id === DEFAULT_INSTITUTION_ID || !deleted.includes(inst.id))
+        );
+        if (!filtered.some((i) => i.id === DEFAULT_INSTITUTION_ID)) {
+          filtered.unshift(baseInst);
+        }
+        return filtered;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to parse institutions from localStorage', e);
+  }
+
+  try {
+    localStorage.setItem(INSTITUTIONS_STORAGE_KEY, JSON.stringify(defaultInstitutions));
+  } catch {}
+  return [...defaultInstitutions];
+}
+
+export function createInstitution(institution: Institution): Institution[] {
+  const current = getAvailableInstitutions();
+  const exists = current.some(
+    (i) => i.id === institution.id || i.name.trim().toLowerCase() === institution.name.trim().toLowerCase()
+  );
+  if (exists) {
+    throw new Error(`Учреждение «${institution.name}» уже существует.`);
+  }
+
+  const deleted = getDeletedInstitutionIds().filter((id) => id !== institution.id);
+  localStorage.setItem(DELETED_INSTITUTIONS_KEY, JSON.stringify(deleted));
+
+  const updated = [...current, institution];
+  localStorage.setItem(INSTITUTIONS_STORAGE_KEY, JSON.stringify(updated));
+  patchGlobalCloudState({ institutions: updated, deletedInstitutionIds: deleted }).catch(() => {});
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('study_os_groups_updated', { detail: { institution, action: 'institution_created' } }));
+  }
+  return updated;
+}
+
+export function updateInstitution(institutionId: string, patch: Partial<Institution>): Institution[] {
+  const current = getAvailableInstitutions();
+  const updated = current.map((inst) => (inst.id === institutionId ? { ...inst, ...patch, id: inst.id } : inst));
+  localStorage.setItem(INSTITUTIONS_STORAGE_KEY, JSON.stringify(updated));
+  patchGlobalCloudState({ institutions: updated }).catch(() => {});
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('study_os_groups_updated', { detail: { institutionId, action: 'institution_updated' } }));
+  }
+  return updated;
+}
+
+export function deleteInstitution(institutionId: string): Institution[] {
+  if (institutionId === DEFAULT_INSTITUTION_ID) {
+    throw new Error('Базовое учреждение «Лидский колледж Я. Купалы» удалить нельзя.');
+  }
+  const current = getAvailableInstitutions();
+  const deleted = Array.from(new Set([...getDeletedInstitutionIds(), institutionId]));
+  const updated = current.filter((i) => i.id !== institutionId);
+
+  localStorage.setItem(DELETED_INSTITUTIONS_KEY, JSON.stringify(deleted));
+  localStorage.setItem(INSTITUTIONS_STORAGE_KEY, JSON.stringify(updated));
+
+  // Reassign groups of deleted institution to default institution
+  const groups = getAvailableGroups().map((g) =>
+    g.institutionId === institutionId ? { ...g, institutionId: DEFAULT_INSTITUTION_ID } : g
+  );
+  localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(groups));
+
+  patchGlobalCloudState({
+    institutions: updated,
+    deletedInstitutionIds: deleted,
+    groups
+  }).catch(() => {});
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('study_os_groups_updated', { detail: { institutionId, action: 'institution_deleted' } }));
+  }
+  return updated;
+}
+
+export function getInstitutionById(institutionId?: string): Institution {
+  const list = getAvailableInstitutions();
+  return list.find((i) => i.id === institutionId) || list[0] || defaultInstitutions[0];
+}
 
 /**
  * Get all deleted group identifiers (IDs and lowercase names)
@@ -102,7 +217,10 @@ export function getAvailableGroups(): CollegeGroup[] {
           localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(filtered));
         }
 
-        return filtered;
+        return filtered.map((g) => ({
+          ...g,
+          institutionId: g.institutionId || DEFAULT_INSTITUTION_ID
+        }));
       }
     }
   } catch (e) {
@@ -110,7 +228,9 @@ export function getAvailableGroups(): CollegeGroup[] {
   }
 
   // Initial load when no storage exists: only 37В
-  const initial = defaultGroups.filter(g => g.name === '37В' || g.id === '37v' || g.id === 'grp-37v');
+  const initial = defaultGroups
+    .filter(g => g.name === '37В' || g.id === '37v' || g.id === 'grp-37v')
+    .map(g => ({ ...g, institutionId: g.institutionId || DEFAULT_INSTITUTION_ID }));
 
   try {
     localStorage.setItem(ONLY_37V_MIGRATION_KEY, '1');
@@ -272,4 +392,30 @@ export function deleteCollegeGroup(groupIdOrName: string): CollegeGroup[] {
 export function getGroupByName(nameOrId: string): CollegeGroup | undefined {
   const groups = getAvailableGroups();
   return groups.find(g => g.name.toLowerCase().trim() === nameOrId.toLowerCase().trim() || g.id === nameOrId);
+}
+
+/**
+ * Get all groups belonging to a specific institution
+ */
+export function getGroupsForInstitution(institutionId: string): CollegeGroup[] {
+  const groups = getAvailableGroups();
+  return groups.filter(g => (g.institutionId || DEFAULT_INSTITUTION_ID) === institutionId);
+}
+
+/**
+ * Verify access password for a group (if group has accessPassword set)
+ */
+export function verifyGroupPassword(groupIdOrName: string, inputPassword: string): { ok: boolean; error?: string } {
+  const group = getGroupByName(groupIdOrName);
+  if (!group) {
+    return { ok: false, error: 'Выбранная группа не найдена.' };
+  }
+  const requiredPwd = (group.accessPassword || '').trim();
+  if (!requiredPwd) {
+    return { ok: true };
+  }
+  if (inputPassword.trim() !== requiredPwd) {
+    return { ok: false, error: `Неверный пароль для доступа в группу ${group.name}.` };
+  }
+  return { ok: true };
 }

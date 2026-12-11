@@ -19,6 +19,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { Subject, StudentProgress, User } from '../types';
+import { getInstitutionById } from '../lib/groupRegistry';
 
 interface DashboardProps {
   subjects?: Subject[];
@@ -174,7 +175,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           Привет, {getFirstName(currentUser?.name)}! 👋
         </h1>
         <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2]">
-          Учебная группа {primarySubject?.group || '37В'} • Лидский колледж УО «ГрГУ им. Янки Купалы»
+          Учебная группа {currentUser?.group || primarySubject?.group || '37В'} • {currentUser?.institutionName || getInstitutionById(currentUser?.institutionId).name}
         </p>
       </div>
 

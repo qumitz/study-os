@@ -1,4 +1,16 @@
-import { CollegeGroup, StudentGradeRecord, User } from '../types';
+import { CollegeGroup, Institution, StudentGradeRecord, User } from '../types';
+
+export const DEFAULT_INSTITUTION_ID = 'inst-lida-college';
+
+export const defaultInstitutions: Institution[] = [
+  {
+    id: DEFAULT_INSTITUTION_ID,
+    name: 'Лидский колледж УО «ГрГУ им. Янки Купалы»',
+    shortName: 'Лидский колледж Я. Купалы',
+    city: 'г. Лида',
+    description: 'Учреждение образования «Гродненский государственный университет имени Янки Купалы»'
+  }
+];
 
 export const availableGroups: CollegeGroup[] = [
   {
@@ -6,7 +18,8 @@ export const availableGroups: CollegeGroup[] = [
     name: '37В',
     course: 3,
     specialty: 'ПОИТ / ТЭСВТ (Лидский колледж)',
-    subjectIds: ['secbasics', 'pms', 'tesvt', 'network', 'pspi', 'mobile', 'cad', 'tsi']
+    subjectIds: ['secbasics', 'pms', 'tesvt', 'network', 'pspi', 'mobile', 'cad', 'tsi'],
+    institutionId: DEFAULT_INSTITUTION_ID
   }
 ];
 

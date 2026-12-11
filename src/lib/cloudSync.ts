@@ -1,5 +1,6 @@
 import {
   CollegeGroup,
+  Institution,
   ScheduleItem,
   StudentGradeRecord,
   Subject,
@@ -26,6 +27,8 @@ export interface GroupCheckpointRecord {
 }
 
 export interface GlobalCloudState {
+  institutions?: Institution[];
+  deletedInstitutionIds?: string[];
   groups?: CollegeGroup[];
   deletedGroupIdentifiers?: string[];
   teachers?: TeacherRecord[];
@@ -281,6 +284,12 @@ export async function resetAllUsersProgressInDb(): Promise<{ success: boolean; e
 export function applyGlobalCloudStateToLocal(state: GlobalCloudState): void {
   if (!state) return;
   try {
+    if (Array.isArray(state.institutions) && state.institutions.length > 0) {
+      localStorage.setItem('study_os_institutions', JSON.stringify(state.institutions));
+    }
+    if (Array.isArray(state.deletedInstitutionIds)) {
+      localStorage.setItem('study_os_deleted_institutions', JSON.stringify(state.deletedInstitutionIds));
+    }
     if (Array.isArray(state.groups) && state.groups.length > 0) {
       localStorage.setItem('study_os_college_groups', JSON.stringify(state.groups));
       localStorage.setItem('study_os_groups_only_37v_v1', '1');

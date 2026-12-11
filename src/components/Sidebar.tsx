@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { User } from '../types';
 import { isSuperAdminEmail } from '../lib/supabase';
+import { getInstitutionById } from '../lib/groupRegistry';
 
 export type NavTab = 'dashboard' | 'subjects' | 'schedule' | 'tasks' | 'tests' | 'labs' | 'achievements' | 'settings' | 'teacher' | 'admin';
 
@@ -55,9 +56,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <path d="M6 10h10"/>
             </svg>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             <span className="font-semibold text-base text-[#111827] dark:text-[#F3F3EF] tracking-tight">Study OS</span>
-            <span className="text-[11px] text-[#6B7280] dark:text-[#8E95A2]">Колледж • Лида</span>
+            <span className="text-[11px] text-[#6B7280] dark:text-[#8E95A2] truncate">
+              {getInstitutionById(currentUser?.institutionId).shortName || 'Колледж • Лида'}
+            </span>
           </div>
         </div>
 

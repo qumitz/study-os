@@ -78,6 +78,14 @@ export interface Subject {
 
 export type UserRole = 'student' | 'teacher' | 'admin';
 
+export interface Institution {
+  id: string;
+  name: string;
+  shortName?: string;
+  city?: string;
+  description?: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -85,6 +93,8 @@ export interface User {
   role: UserRole;
   group: string; // e.g. "37В"
   course: number;
+  institutionId?: string;
+  institutionName?: string;
   avatar?: string;
   needsOnboarding?: boolean;
 }
@@ -95,6 +105,8 @@ export interface CollegeGroup {
   course: number;
   specialty: string;
   subjectIds: string[];
+  institutionId?: string;
+  accessPassword?: string;
 }
 
 export interface TeacherRecord {

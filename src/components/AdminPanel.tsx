@@ -29,10 +29,14 @@ import {
   UserPlus,
   FileSpreadsheet,
   Sliders,
-  RotateCcw
+  RotateCcw,
+  Building2,
+  Lock,
+  Unlock
 } from 'lucide-react';
 import { patchGlobalCloudState, resetAllUsersProgressInDb } from '../lib/cloudSync';
-import { User, Subject, ScheduleItem, TeacherRecord, Topic, PracticalWork, CollegeGroup, UserRole } from '../types';
+import { User, Subject, ScheduleItem, TeacherRecord, Topic, PracticalWork, CollegeGroup, UserRole, Institution } from '../types';
+import { DEFAULT_INSTITUTION_ID } from '../data/mockData';
 import { 
   isSupabaseConfigured, 
   fetchAllProfilesFromDb, 
@@ -52,7 +56,17 @@ import {
   saveUserRole,
   getUserAssignedRole
 } from '../lib/studentRegistry';
-import { getAvailableGroups, createCollegeGroup, deleteCollegeGroup, updateCollegeGroup } from '../lib/groupRegistry';
+import {
+  getAvailableGroups,
+  createCollegeGroup,
+  deleteCollegeGroup,
+  updateCollegeGroup,
+  getAvailableInstitutions,
+  createInstitution,
+  updateInstitution,
+  deleteInstitution,
+  getInstitutionById
+} from '../lib/groupRegistry';
 import { AdminSubjectContentManager } from './AdminSubjectContentManager';
 import { TeacherDashboard } from './TeacherDashboard';
 
@@ -105,7 +119,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onUpdateSchedule,
   onSwitchTab
 }) => {
-  const [activeTab, setActiveTab] = useState<'users' | 'groups' | 'subjects' | 'teachers' | 'schedule' | 'journal'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'institutions' | 'groups' | 'subjects' | 'teachers' | 'schedule' | 'journal'>('users');
   const hasSupabase = isSupabaseConfigured();
 
   // Notification message
@@ -113,6 +127,86 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  /* =========================================================================
+     INSTITUTIONS STATE & HANDLERS
+     ========================================================================= */
+  const [institutionsList, setInstitutionsList] = useState<Institution[]>(() => getAvailableInstitutions());
+  const [isAddInstModalOpen, setIsAddInstModalOpen] = useState(false);
+  const [editingInst, setEditingInst] = useState<Institution | null>(null);
+  const [instToDelete, setInstToDelete] = useState<Institution | null>(null);
+  const [newInstName, setNewInstName] = useState('');
+  const [newInstShortName, setNewInstShortName] = useState('');
+  const [newInstCity, setNewInstCity] = useState('');
+  const [newInstDescription, setNewInstDescription] = useState('');
+
+  const openCreateInstModal = () => {
+    setEditingInst(null);
+    setNewInstName('');
+    setNewInstShortName('');
+    setNewInstCity('');
+    setNewInstDescription('');
+    setIsAddInstModalOpen(true);
+  };
+
+  const openEditInstModal = (inst: Institution) => {
+    setEditingInst(inst);
+    setNewInstName(inst.name);
+    setNewInstShortName(inst.shortName || '');
+    setNewInstCity(inst.city || '');
+    setNewInstDescription(inst.description || '');
+    setIsAddInstModalOpen(true);
+  };
+
+  const handleSaveInstitution = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newInstName.trim()) {
+      showToast('Введите название учебного заведения', 'error');
+      return;
+    }
+
+    try {
+      if (editingInst) {
+        const updated = updateInstitution(editingInst.id, {
+          name: newInstName.trim(),
+          shortName: newInstShortName.trim() || newInstName.trim(),
+          city: newInstCity.trim(),
+          description: newInstDescription.trim()
+        });
+        setInstitutionsList(updated);
+        showToast(`Учреждение «${newInstName.trim()}» обновлено!`, 'success');
+      } else {
+        const newInst: Institution = {
+          id: `inst-${Date.now()}`,
+          name: newInstName.trim(),
+          shortName: newInstShortName.trim() || newInstName.trim(),
+          city: newInstCity.trim(),
+          description: newInstDescription.trim()
+        };
+        const updated = createInstitution(newInst);
+        setInstitutionsList(updated);
+        showToast(`Учреждение «${newInst.name}» добавлено!`, 'success');
+      }
+      setIsAddInstModalOpen(false);
+      setEditingInst(null);
+    } catch (err: any) {
+      showToast(err.message || 'Ошибка сохранения учреждения', 'error');
+    }
+  };
+
+  const handleConfirmDeleteInstitution = () => {
+    if (!instToDelete) return;
+    try {
+      const name = instToDelete.name;
+      const updated = deleteInstitution(instToDelete.id);
+      setInstitutionsList(updated);
+      setCollegeGroups(getAvailableGroups());
+      setInstToDelete(null);
+      showToast(`Учреждение «${name}» удалено. Его группы перенесены в базовый колледж.`, 'success');
+    } catch (err: any) {
+      showToast(err.message || 'Нельзя удалить базовое учреждение', 'error');
+    }
   };
 
   /* =========================================================================
@@ -129,13 +223,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupCourse, setNewGroupCourse] = useState<number>(3);
   const [newGroupSpecialty, setNewGroupSpecialty] = useState('ПОИТ — Программное обеспечение информационных технологий');
+  const [newGroupInstitutionId, setNewGroupInstitutionId] = useState<string>(DEFAULT_INSTITUTION_ID);
+  const [newGroupPassword, setNewGroupPassword] = useState<string>('');
   const [newGroupSelectedSubjs, setNewGroupSelectedSubjs] = useState<string[]>(allSubjects.map(s => s.id));
 
-  const openCreateGroupModal = () => {
+  const openCreateGroupModal = (preselectedInstitutionId?: string) => {
     setEditingGroup(null);
     setNewGroupName('');
     setNewGroupCourse(3);
     setNewGroupSpecialty('ПОИТ — Программное обеспечение информационных технологий');
+    setNewGroupInstitutionId(
+      typeof preselectedInstitutionId === 'string' && preselectedInstitutionId
+        ? preselectedInstitutionId
+        : DEFAULT_INSTITUTION_ID
+    );
+    setNewGroupPassword('');
     setNewGroupSelectedSubjs(allSubjects.map(s => s.id));
     setIsAddGroupModalOpen(true);
   };
@@ -145,6 +247,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setNewGroupName(group.name);
     setNewGroupCourse(group.course);
     setNewGroupSpecialty(group.specialty || '');
+    setNewGroupInstitutionId(group.institutionId || DEFAULT_INSTITUTION_ID);
+    setNewGroupPassword(group.accessPassword || '');
     setNewGroupSelectedSubjs(group.subjectIds && group.subjectIds.length > 0 ? group.subjectIds : allSubjects.map(s => s.id));
     setIsAddGroupModalOpen(true);
   };
@@ -156,12 +260,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       return;
     }
 
+    const cleanPassword = newGroupPassword.trim();
+
     try {
       if (editingGroup) {
         const updated = updateCollegeGroup(editingGroup.id, {
           name: newGroupName.trim().toUpperCase(),
           course: newGroupCourse,
           specialty: newGroupSpecialty.trim(),
+          institutionId: newGroupInstitutionId || DEFAULT_INSTITUTION_ID,
+          accessPassword: cleanPassword || undefined,
           subjectIds: newGroupSelectedSubjs
         });
         setCollegeGroups(updated);
@@ -172,6 +280,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           name: newGroupName.trim().toUpperCase(),
           course: newGroupCourse,
           specialty: newGroupSpecialty.trim(),
+          institutionId: newGroupInstitutionId || DEFAULT_INSTITUTION_ID,
+          accessPassword: cleanPassword || undefined,
           subjectIds: newGroupSelectedSubjs
         };
 
@@ -183,6 +293,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       setEditingGroup(null);
       setNewGroupName('');
       setNewGroupCourse(3);
+      setNewGroupPassword('');
     } catch (err: any) {
       showToast(err.message || 'Ошибка сохранения группы', 'error');
     }
@@ -407,9 +518,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   useEffect(() => {
     const handleGroupsUpdated = () => {
+      setInstitutionsList(getAvailableInstitutions());
       setCollegeGroups(getAvailableGroups());
     };
     const handleGlobalOrProfilesUpdated = () => {
+      setInstitutionsList(getAvailableInstitutions());
       setCollegeGroups(getAvailableGroups());
       setTeachersList(getSavedTeachers());
       loadUsers();
@@ -1057,6 +1170,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         <button
           type="button"
+          onClick={() => setActiveTab('institutions')}
+          className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+            activeTab === 'institutions'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
+              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+          }`}
+        >
+          <Building2 className="w-4 h-4" />
+          <span>Учреждения ({institutionsList.length})</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab('groups')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'groups'
@@ -1428,6 +1554,150 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* =====================================================================
           TAB: ГРУППЫ КОЛЛЕДЖА (СОЗДАНИЕ, НАСТРОЙКА, УДАЛЕНИЕ)
           ===================================================================== */}
+      {/* =====================================================================
+          TAB: УЧЕБНЫЕ ЗАВЕДЕНИЯ (КОЛЛЕДЖИ / ВУЗЫ)
+          ===================================================================== */}
+      {activeTab === 'institutions' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+            <div>
+              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                Учебные заведения ({institutionsList.length})
+              </h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] mt-0.5">
+                Добавление колледжей/школ и распределение учебных групп по учреждениям
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={openCreateInstModal}
+              className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Добавить учреждение</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {institutionsList.map(inst => {
+              const instGroups = collegeGroups.filter(g => (g.institutionId || DEFAULT_INSTITUTION_ID) === inst.id);
+              const instStudentsCount = usersList.filter(u =>
+                (u.institutionId || DEFAULT_INSTITUTION_ID) === inst.id ||
+                instGroups.some(g => g.name === u.group)
+              ).length;
+              const isDefaultInst = inst.id === DEFAULT_INSTITUTION_ID;
+
+              return (
+                <div
+                  key={inst.id}
+                  className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col justify-between gap-4 hover:border-blue-500/30 transition-all"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/40">
+                          <Building2 className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-bold text-[#111827] dark:text-[#F3F3EF] leading-snug">
+                            {inst.name}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            {inst.city && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-[#181B21] text-gray-600 dark:text-gray-300">
+                                <MapPin className="w-2.5 h-2.5" />
+                                {inst.city}
+                              </span>
+                            )}
+                            {inst.shortName && inst.shortName !== inst.name && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300">
+                                {inst.shortName}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {isDefaultInst ? (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0">
+                          Основное
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setInstToDelete(inst)}
+                          title="Удалить учреждение"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {inst.description && (
+                      <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] leading-relaxed">
+                        {inst.description}
+                      </p>
+                    )}
+
+                    <div className="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-500 font-medium">Групп в учреждении:</span>
+                        <span className="font-bold text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/80 px-2 py-0.5 rounded-md">
+                          {instGroups.length}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-500 font-medium">Участников:</span>
+                        <span className="font-semibold text-blue-600 dark:text-blue-400">
+                          {instStudentsCount}
+                        </span>
+                      </div>
+                      {instGroups.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {instGroups.map(g => (
+                            <span
+                              key={g.id}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 dark:bg-[#181B21] text-gray-700 dark:text-gray-300"
+                            >
+                              {g.accessPassword && <Lock className="w-2.5 h-2.5 text-amber-500" />}
+                              {g.name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => openEditInstModal(inst)}
+                      className="py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Изменить</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openCreateGroupModal(inst.id)}
+                      className="flex-1 py-2 px-3 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 hover:bg-blue-100 text-xs font-semibold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Добавить группу</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          TAB: ГРУППЫ КОЛЛЕДЖА (СОЗДАНИЕ И УДАЛЕНИЕ)
+          ===================================================================== */}
       {activeTab === 'groups' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
@@ -1436,13 +1706,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 Учебные группы колледжа ({collegeGroups.length})
               </h2>
               <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] mt-0.5">
-                Создание учебных групп, привязка предметов и специальностей
+                Создание учебных групп, привязка к учреждениям, установка пароля и дисциплин
               </p>
             </div>
 
             <button
               type="button"
-              onClick={openCreateGroupModal}
+              onClick={() => openCreateGroupModal()}
               className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
             >
               <Plus className="w-4 h-4" />
@@ -1455,6 +1725,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {collegeGroups.map(group => {
               const studentsInGroup = usersList.filter(u => (u.group || '37В') === group.name);
               const isBaseGroup = group.id === '37v' || group.id === 'grp-37v' || group.name === '37В';
+              const inst = getInstitutionById(group.institutionId);
 
               return (
                 <div 
@@ -1464,21 +1735,34 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center font-bold text-base border border-blue-100 dark:border-blue-900/40">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center font-bold text-base border border-blue-100 dark:border-blue-900/40 shrink-0">
                           {group.name}
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
                             Группа {group.name}
                           </h3>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-[#181B21] text-gray-600 dark:text-gray-300">
-                            {group.course} курс
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-[#181B21] text-gray-600 dark:text-gray-300">
+                              {group.course} курс
+                            </span>
+                            {group.accessPassword ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+                                <Lock className="w-2.5 h-2.5" />
+                                Пароль: {group.accessPassword}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">
+                                <Unlock className="w-2.5 h-2.5" />
+                                Свободный вход
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
                       {isBaseGroup ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0">
                           Базовая
                         </span>
                       ) : (
@@ -1486,11 +1770,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           type="button"
                           onClick={() => setGroupToDelete(group)}
                           title="Удалить группу"
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA]">
+                      <Building2 className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{inst.shortName || inst.name}</span>
                     </div>
 
                     <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] leading-relaxed line-clamp-2">
@@ -1517,7 +1806,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       type="button"
                       onClick={() => openEditGroupModal(group)}
                       className="py-2 px-3 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 hover:bg-blue-100 text-xs font-semibold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
-                      title="Редактировать группу и её дисциплины"
+                      title="Редактировать группу, пароль и дисциплины"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Настроить</span>
@@ -2055,6 +2344,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <div>
                 <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  Учебное заведение:
+                </label>
+                <select
+                  value={newGroupInstitutionId}
+                  onChange={e => setNewGroupInstitutionId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                >
+                  {institutionsList.map(inst => (
+                    <option key={inst.id} value={inst.id}>
+                      {inst.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                   Специальность / Отделение:
                 </label>
                 <input
@@ -2065,6 +2371,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onChange={e => setNewGroupSpecialty(e.target.value)}
                   className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  Пароль для входа в группу (необязательно):
+                </label>
+                <div className="relative">
+                  <Lock className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Оставьте пустым для свободного входа"
+                    value={newGroupPassword}
+                    onChange={e => setNewGroupPassword(e.target.value)}
+                    className="w-full pl-8 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                  />
+                </div>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+                  Если задан пароль, студенты должны будут ввести его при выборе группы после регистрации.
+                </p>
               </div>
 
               <div>
@@ -2153,6 +2478,147 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               >
                 <Trash2 className="w-4 h-4" />
                 <span>Удалить группу</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ УЧРЕЖДЕНИЯ
+          ===================================================================== */}
+      {isAddInstModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
+              <div className="flex items-center gap-2.5">
+                <Building2 className="w-5 h-5 text-blue-600" />
+                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  {editingInst ? 'Редактирование учреждения' : 'Новое учебное заведение'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setIsAddInstModalOpen(false); setEditingInst(null); }}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveInstitution} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  Полное название:
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Например: Лидский колледж УО «ГрГУ им. Янки Купалы»"
+                  value={newInstName}
+                  onChange={e => setNewInstName(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                    Краткое название:
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="ЛК ГрГУ"
+                    value={newInstShortName}
+                    onChange={e => setNewInstShortName(e.target.value)}
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                    Город:
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="г. Лида"
+                    value={newInstCity}
+                    onChange={e => setNewInstCity(e.target.value)}
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  Описание (необязательно):
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Факультеты, отделения, примечание для поступающих..."
+                  value={newInstDescription}
+                  onChange={e => setNewInstDescription(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
+                <button
+                  type="button"
+                  onClick={() => { setIsAddInstModalOpen(false); setEditingInst(null); }}
+                  className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{editingInst ? 'Сохранить' : 'Добавить'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL: УДАЛЕНИЕ УЧРЕЖДЕНИЯ
+          ===================================================================== */}
+      {instToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-rose-600">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  Удаление учебного заведения
+                </h3>
+                <span className="text-xs text-gray-500">Подтверждение действия</span>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              Удалить учреждение <strong className="text-gray-900 dark:text-white">«{instToDelete.name}»</strong>? Все его группы будут автоматически перенесены в базовый колледж.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setInstToDelete(null)}
+                className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteInstitution}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Удалить</span>
               </button>
             </div>
           </div>

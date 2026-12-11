@@ -17,7 +17,6 @@ import {
   ChevronUp
 } from 'lucide-react';
 import { User, UserRole } from '../types';
-import { getAvailableGroups } from '../lib/groupRegistry';
 import { 
   isSupabaseConfigured, 
   getSupabaseCredentials, 
@@ -44,8 +43,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const availableGroups = getAvailableGroups();
-
   // Mode: 'login' | 'register'
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   
@@ -54,7 +51,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole>(currentUser.role || 'student');
-  const [selectedGroupId, setSelectedGroupId] = useState<string>(currentUser.group || '37В');
 
   // Supabase status & config UI state
   const [hasSupabase, setHasSupabase] = useState<boolean>(isSupabaseConfigured());
@@ -136,25 +132,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             return;
           }
 
-          const groupObj = availableGroups.find(g => g.name === selectedGroupId || g.id === selectedGroupId) || availableGroups[0];
           const safeRole: UserRole = (selectedRole === 'admin' && !isSuperAdminEmail(email, name)) ? 'student' : selectedRole;
           const { user, error } = await signUpWithSupabase({
             email,
             password,
             name: name.trim(),
             role: safeRole,
-            group: safeRole === 'teacher' ? 'Все группы' : groupObj.name,
-            course: safeRole === 'teacher' ? 0 : groupObj.course
+            group: safeRole === 'teacher' ? 'Все группы' : '',
+            course: safeRole === 'teacher' ? 0 : 3,
+            needsOnboarding: true
           });
 
           if (error) {
             setErrorMessage(error);
           } else if (user) {
-            setSuccessMessage('Успешная регистрация! Выполняется вход...');
+            setSuccessMessage('Аккаунт создан! Выберите учреждение и группу...');
             setTimeout(() => {
               onLogin(user);
               onClose();
-            }, 600);
+            }, 500);
           }
         }
       } catch (err: any) {
@@ -166,7 +162,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     // Fallback: Local offline login
-    const groupObj = availableGroups.find(g => g.name === selectedGroupId || g.id === selectedGroupId) || availableGroups[0];
+    const isAdmin = isSuperAdminEmail(email, name);
     const safeRole: UserRole = (selectedRole === 'admin' && !isSuperAdminEmail(email, name)) ? 'student' : selectedRole;
     
     const loggedInUser: User = {
@@ -174,8 +170,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       name: name.trim() || email.split('@')[0] || 'Пользователь',
       email: email,
       role: safeRole,
-      group: safeRole === 'teacher' ? 'Все группы' : groupObj.name,
-      course: safeRole === 'teacher' ? 0 : groupObj.course
+      group: isAdmin ? '37В' : (safeRole === 'teacher' ? 'Все группы' : ''),
+      course: safeRole === 'teacher' ? 0 : 3,
+      needsOnboarding: !isAdmin && authMode === 'register'
     };
 
     onLogin(loggedInUser);
@@ -339,40 +336,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           </div>
 
-          {/* Group selector - only for students */}
-          {selectedRole === 'student' ? (
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] block">
-                Учебная группа:
-              </label>
-              <div className="relative">
-                <select
-                  value={selectedGroupId}
-                  onChange={(e) => setSelectedGroupId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] font-medium focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 appearance-none cursor-pointer"
-                >
-                  {availableGroups.map(g => (
-                    <option key={g.id} value={g.name}>
-                      Группа {g.name} — {g.course} курс ({g.specialty.split('(')[0]})
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute right-3.5 top-3 pointer-events-none text-gray-400 text-xs">
-                  ▼
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-900/40 flex items-start gap-2.5">
-              <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-              <div className="space-y-0.5">
-                <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
-                  Доступ ко всем группам колледжа
-                </p>
-                <p className="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 leading-relaxed">
-                  Преподавателю доступны журналы всех групп. Переключаться между группами можно в любой момент прямо в журнале.
-                </p>
-              </div>
+          {/* Institution / Group info in register mode */}
+          {authMode === 'register' && (
+            <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 flex items-start gap-2.5">
+              <GraduationCap className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+              <p className="text-[11px] text-blue-800/90 dark:text-blue-200/90 leading-relaxed">
+                После регистрации откроется выбор учебного заведения и учебной группы (с проверкой пароля группы, если он установлен).
+              </p>
             </div>
           )}
 

@@ -77,8 +77,11 @@ export interface SignUpData {
   password: string;
   name: string;
   role: UserRole;
-  group: string;
-  course: number;
+  group?: string;
+  course?: number;
+  institutionId?: string;
+  institutionName?: string;
+  needsOnboarding?: boolean;
 }
 
 /**
@@ -93,7 +96,8 @@ export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User
   try {
     const isAdmin = isSuperAdminEmail(data.email, data.name);
     const safeRole: UserRole = isAdmin ? 'admin' : (data.role === 'admin' ? 'student' : data.role);
-    const safeGroup: string = safeRole === 'teacher' ? 'Все группы' : (data.group || '37В');
+    const needsOnboarding = !isAdmin && data.needsOnboarding !== false;
+    const safeGroup: string = safeRole === 'teacher' ? 'Все группы' : (needsOnboarding ? (data.group || '') : (data.group || '37В'));
     const safeCourse: number = safeRole === 'teacher' ? 0 : (data.course || 3);
 
     const { data: authData, error: authError } = await client.auth.signUp({
@@ -104,7 +108,10 @@ export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User
           name: data.name,
           role: safeRole,
           group_name: safeGroup,
-          course: safeCourse
+          course: safeCourse,
+          institution_id: data.institutionId || '',
+          institution_name: data.institutionName || '',
+          onboarded: !needsOnboarding
         }
       }
     });
@@ -117,6 +124,10 @@ export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User
       return { user: null, error: 'Не удалось создать пользователя.' };
     }
 
+    if (!needsOnboarding && typeof window !== 'undefined') {
+      localStorage.setItem(`study_os_onboarded_${authData.user.id}`, '1');
+    }
+
     // Upsert into profiles table
     const appUser: User = {
       id: authData.user.id,
@@ -124,7 +135,10 @@ export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User
       name: data.name,
       role: safeRole,
       group: safeGroup,
-      course: safeCourse
+      course: safeCourse,
+      institutionId: data.institutionId || '',
+      institutionName: data.institutionName || '',
+      needsOnboarding
     };
 
     await upsertProfile(appUser);
@@ -158,21 +172,36 @@ export async function signInWithSupabase(email: string, password: string): Promi
       return { user: null, error: 'Пользователь не найден.' };
     }
 
+    const meta = authData.user.user_metadata || {};
+    const isAdmin = isSuperAdminEmail(authData.user.email || email, meta.name);
+    const isLocallyOnboarded = typeof window !== 'undefined' && localStorage.getItem(`study_os_onboarded_${authData.user.id}`) === '1';
+    const isOnboarded = isAdmin || meta.onboarded === true || isLocallyOnboarded;
+
     // Fetch profile from database
     const profile = await fetchProfile(authData.user.id);
     if (profile) {
-      return { user: profile, error: null };
+      return {
+        user: {
+          ...profile,
+          institutionId: meta.institution_id || profile.institutionId || '',
+          institutionName: meta.institution_name || profile.institutionName || '',
+          needsOnboarding: !isOnboarded
+        },
+        error: null
+      };
     }
 
     // Fallback using auth user metadata if profile table isn't populated yet
-    const meta = authData.user.user_metadata || {};
     const fallbackUser: User = {
       id: authData.user.id,
       email: authData.user.email || email,
       name: meta.name || authData.user.email?.split('@')[0] || 'Пользователь',
-      role: (meta.role as UserRole) || 'student',
-      group: meta.group_name || '37В',
-      course: meta.course || 3
+      role: isAdmin ? 'admin' : ((meta.role as UserRole) || 'student'),
+      group: meta.group_name ?? (isAdmin ? '37В' : ''),
+      course: meta.course || 3,
+      institutionId: meta.institution_id || '',
+      institutionName: meta.institution_name || '',
+      needsOnboarding: !isOnboarded
     };
 
     // Save profile for subsequent calls
@@ -358,30 +387,69 @@ export async function upsertProfile(user: User): Promise<boolean> {
  * Synchronize authenticated Supabase session user with our profiles table
  */
 export async function syncUserSession(sessionUser: SupabaseAuthUser): Promise<User> {
-  const existing = await fetchProfile(sessionUser.id);
-  if (existing) {
-    return existing;
-  }
-
   const meta = sessionUser.user_metadata || {};
   const fullName = meta.full_name || meta.name || sessionUser.email?.split('@')[0] || '';
   const avatar = meta.avatar_url || meta.picture || undefined;
   const isAdmin = isSuperAdminEmail(sessionUser.email, fullName);
+  const isLocallyOnboarded = typeof window !== 'undefined' && localStorage.getItem(`study_os_onboarded_${sessionUser.id}`) === '1';
+  const isOnboarded = isAdmin || meta.onboarded === true || isLocallyOnboarded;
 
-  // New user via OAuth (e.g. Google) -> requires onboarding to confirm/fill ФИО and Group
+  const existing = await fetchProfile(sessionUser.id);
+  if (existing) {
+    return {
+      ...existing,
+      institutionId: meta.institution_id || existing.institutionId || '',
+      institutionName: meta.institution_name || existing.institutionName || '',
+      needsOnboarding: !isOnboarded
+    };
+  }
+
+  // New user -> requires onboarding to select Institution, Role, Group (and Group Password if configured)
   const newUser: User = {
     id: sessionUser.id,
     email: sessionUser.email || '',
     name: fullName || (isAdmin ? 'Кривенченко Денис Дмитриевич' : ''),
     role: isAdmin ? 'admin' : ((meta.role as UserRole) || 'student'),
-    group: '37В',
-    course: 3,
+    group: isAdmin ? '37В' : (meta.group_name || ''),
+    course: meta.course || 3,
+    institutionId: meta.institution_id || '',
+    institutionName: meta.institution_name || '',
     avatar: avatar,
-    needsOnboarding: !fullName && !isAdmin
+    needsOnboarding: !isOnboarded
   };
 
   await upsertProfile(newUser);
   return newUser;
+}
+
+/**
+ * Persist completed institution & group selection to Supabase Auth user_metadata and profiles
+ */
+export async function completeOnboardingInSupabase(user: User): Promise<void> {
+  if (typeof window !== 'undefined' && user.id) {
+    localStorage.setItem(`study_os_onboarded_${user.id}`, '1');
+  }
+
+  const client = getSupabaseClient();
+  if (!client || !user.id) return;
+
+  try {
+    await client.auth.updateUser({
+      data: {
+        onboarded: true,
+        name: user.name,
+        role: user.role,
+        group_name: user.group,
+        course: user.course,
+        institution_id: user.institutionId || '',
+        institution_name: user.institutionName || ''
+      }
+    });
+  } catch (e) {
+    console.warn('Could not update auth user metadata during onboarding:', e);
+  }
+
+  await upsertProfile(user);
 }
 
 /**

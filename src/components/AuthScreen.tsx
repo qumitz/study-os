@@ -12,13 +12,13 @@ import {
   Database
 } from 'lucide-react';
 import { User, UserRole } from '../types';
-import { getAvailableGroups } from '../lib/groupRegistry';
 import { 
   isSupabaseConfigured, 
   signInWithSupabase, 
   signUpWithSupabase, 
   signInWithGoogleOAuth,
-  signInWithAppleOAuth 
+  signInWithAppleOAuth,
+  isSuperAdminEmail
 } from '../lib/supabase';
 
 interface AuthScreenProps {
@@ -32,7 +32,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   isDarkMode,
   setIsDarkMode
 }) => {
-  const availableGroups = getAvailableGroups();
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   
   // Form fields
@@ -40,7 +39,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole>('student');
-  const [selectedGroupId, setSelectedGroupId] = useState<string>('37В');
 
   // Loading & error feedback
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -84,24 +82,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             return;
           }
 
-          const groupObj = availableGroups.find(g => g.name === selectedGroupId || g.id === selectedGroupId) || availableGroups[0];
-
           const { user, error } = await signUpWithSupabase({
             email,
             password,
             name: name.trim(),
             role: selectedRole,
-            group: selectedRole === 'teacher' ? 'Все группы' : groupObj.name,
-            course: selectedRole === 'teacher' ? 0 : groupObj.course
+            group: selectedRole === 'teacher' ? 'Все группы' : '',
+            course: selectedRole === 'teacher' ? 0 : 3,
+            needsOnboarding: true
           });
 
           if (error) {
             setErrorMessage(error);
           } else if (user) {
-            setSuccessMessage('Учётная запись успешно создана!');
+            setSuccessMessage('Аккаунт создан! Выберите учебное заведение...');
             setTimeout(() => {
               onLogin(user);
-            }, 800);
+            }, 600);
           }
         }
       } catch (err: any) {
@@ -112,15 +109,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       return;
     }
 
-    // Local offline login fallback
-    const groupObj = availableGroups.find(g => g.name === selectedGroupId || g.id === selectedGroupId) || availableGroups[0];
+    // Local offline login fallback -> sends new user to Institution & Group selection
+    const isAdmin = isSuperAdminEmail(email, name);
     const localUser: User = {
       id: 'usr-' + Date.now(),
       name: name.trim() || email.split('@')[0] || 'Пользователь',
       email: email,
-      role: selectedRole,
-      group: selectedRole === 'teacher' ? 'Все группы' : groupObj.name,
-      course: selectedRole === 'teacher' ? 0 : groupObj.course
+      role: isAdmin ? 'admin' : selectedRole,
+      group: isAdmin ? '37В' : (selectedRole === 'teacher' ? 'Все группы' : ''),
+      course: selectedRole === 'teacher' ? 0 : 3,
+      needsOnboarding: !isAdmin && authMode === 'register'
     };
 
     onLogin(localUser);
@@ -188,7 +186,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <p className="text-xs text-gray-500 dark:text-gray-400">
               {authMode === 'login' 
                 ? 'Войдите для доступа к конспектам, тестам и расписанию' 
-                : 'Создайте аккаунт студента или преподавателя группы 37В'}
+                : 'Создайте аккаунт и выберите ваше учебное заведение'}
             </p>
           </div>
 
@@ -367,36 +365,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   </div>
                 </div>
 
-                {selectedRole === 'student' ? (
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block">
-                      Учебная группа:
-                    </label>
-                    <select
-                      value={selectedGroupId}
-                      onChange={(e) => setSelectedGroupId(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
-                    >
-                      {availableGroups.map((g) => (
-                        <option key={g.id} value={g.name}>
-                          Группа {g.name} ({g.course} курс)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : (
-                  <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-900/40 flex items-start gap-2.5">
-                    <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
-                        Доступ ко всем группам колледжа
-                      </p>
-                      <p className="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 leading-relaxed">
-                        Преподавателю доступны журналы всех групп. Переключаться между группами можно в любой момент прямо в журнале.
-                      </p>
-                    </div>
-                  </div>
-                )}
+                <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 flex items-start gap-2.5">
+                  <GraduationCap className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-blue-800/90 dark:text-blue-200/90 leading-relaxed">
+                    {selectedRole === 'student'
+                      ? 'Сразу после регистрации вы выберете своё учебное заведение и группу (если для группы задан пароль — понадобится ввести его).'
+                      : 'Сразу после регистрации вы выберете учебное заведение для работы с журналами и курсами.'}
+                  </p>
+                </div>
               </div>
             )}
 
