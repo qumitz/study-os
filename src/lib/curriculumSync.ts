@@ -2,6 +2,7 @@ import { Subject, Topic, TopicStatus, StudentProgress, User } from '../types';
 import { getRegisteredStudentsForGroup, updateStudentTopicGrade } from './studentRegistry';
 import { getAvailableGroups } from './groupRegistry';
 import { getSupabaseClient, isSupabaseConfigured } from './supabase';
+import { patchGlobalCloudState } from './cloudSync';
 
 export interface GroupCurriculumCheckpoint {
   groupName: string;
@@ -151,6 +152,13 @@ export async function fastForwardGroupCurriculum({
     };
     saveGroupCheckpoint(checkpoint);
   });
+
+  // Sync all checkpoints map to cloud state so all devices receive the group checkpoint
+  const allCheckpointsMap: Record<string, GroupCurriculumCheckpoint> = {};
+  getAllGroupCheckpoints().forEach((cp) => {
+    allCheckpointsMap[`${cp.groupName}_${cp.subjectId}`] = cp;
+  });
+  patchGlobalCloudState({ groupCheckpoints: allCheckpointsMap }).catch(() => {});
 
   // 3. Collect local students from target groups
   const affectedStudentIds = new Set<string>();

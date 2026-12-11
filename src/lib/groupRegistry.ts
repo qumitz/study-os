@@ -1,8 +1,10 @@
 import { CollegeGroup } from '../types';
 import { availableGroups as defaultGroups } from '../data/mockData';
+import { patchGlobalCloudState } from './cloudSync';
 
 const GROUPS_STORAGE_KEY = 'study_os_college_groups';
 const DELETED_GROUPS_STORAGE_KEY = 'study_os_deleted_group_identifiers';
+const ONLY_37V_MIGRATION_KEY = 'study_os_groups_only_37v_v1';
 
 /**
  * Get all deleted group identifiers (IDs and lowercase names)
@@ -64,23 +66,40 @@ export function isGroupDeleted(id?: string, name?: string): boolean {
  */
 export function getAvailableGroups(): CollegeGroup[] {
   const baseGroup37v = defaultGroups.find(g => g.name === '37В' || g.id === '37v') || defaultGroups[0];
-  const deleted = getDeletedGroupIdentifiers();
 
   try {
     const saved = localStorage.getItem(GROUPS_STORAGE_KEY);
     if (saved) {
       const parsed: CollegeGroup[] = JSON.parse(saved);
       if (Array.isArray(parsed)) {
-        // Filter out any explicitly deleted groups (while protecting base 37В)
-        const filtered = parsed.filter(g => {
+        const migrated = localStorage.getItem(ONLY_37V_MIGRATION_KEY);
+        let filtered = parsed.filter(g => {
           if (!g || !g.id) return false;
           if (g.name === '37В' || g.id === '37v' || g.id === 'grp-37v') return true;
+          // One-time cleanup of legacy seeded 36В / 35В groups
+          if (!migrated && (g.id === '36v' || g.id === '35v' || g.name === '36В' || g.name === '35В')) {
+            return false;
+          }
           return !isGroupDeleted(g.id, g.name);
         });
 
         // Ensure 37В is always present as the core group
         if (!filtered.some(g => g.name === '37В' || g.id === '37v')) {
           filtered.unshift(baseGroup37v);
+        }
+
+        if (!migrated) {
+          // Ensure 37В uses valid subject IDs (network, mobile, cad instead of legacy aliases)
+          filtered = filtered.map(g => {
+            if (g.name === '37В' || g.id === '37v' || g.id === 'grp-37v') {
+              const aliasMap: Record<string, string> = { stoi: 'network', rmp: 'mobile', sapr: 'cad' };
+              const normalizedIds = Array.from(new Set((g.subjectIds || baseGroup37v.subjectIds).map(id => aliasMap[id] || id)));
+              return { ...g, subjectIds: normalizedIds };
+            }
+            return g;
+          });
+          localStorage.setItem(ONLY_37V_MIGRATION_KEY, '1');
+          localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(filtered));
         }
 
         return filtered;
@@ -90,18 +109,75 @@ export function getAvailableGroups(): CollegeGroup[] {
     console.error('Failed to parse college groups from localStorage', e);
   }
 
-  // Initial load when no storage exists:
-  // Take default groups, filter out any previously deleted
-  const initial = defaultGroups.filter(g => {
-    if (g.name === '37В' || g.id === '37v' || g.id === 'grp-37v') return true;
-    return !isGroupDeleted(g.id, g.name);
-  });
+  // Initial load when no storage exists: only 37В
+  const initial = defaultGroups.filter(g => g.name === '37В' || g.id === '37v' || g.id === 'grp-37v');
 
   try {
+    localStorage.setItem(ONLY_37V_MIGRATION_KEY, '1');
     localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(initial));
   } catch {}
 
   return initial;
+}
+
+/**
+ * Update an existing college group (course, specialty, subjectIds, etc.)
+ */
+export function updateCollegeGroup(groupId: string, patch: Partial<CollegeGroup>): CollegeGroup[] {
+  const current = getAvailableGroups();
+  const updated = current.map(g => {
+    if (g.id !== groupId && g.name !== groupId) return g;
+    return {
+      ...g,
+      ...patch,
+      id: g.id,
+      name: (g.id === '37v' || g.id === 'grp-37v' || g.name === '37В') ? '37В' : (patch.name || g.name)
+    };
+  });
+
+  try {
+    localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(updated));
+    patchGlobalCloudState({ groups: updated }).catch(() => {});
+  } catch (e) {
+    console.error('Failed to update college group', e);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('study_os_groups_updated', {
+      detail: { groupId, action: 'updated' }
+    }));
+  }
+
+  return updated;
+}
+
+/**
+ * Attach a newly created subject ID to target groups (defaults to 37В)
+ */
+export function attachSubjectToGroups(subjectId: string, groupNames: string[] = ['37В']): void {
+  const current = getAvailableGroups();
+  const normalizedTargets = groupNames.map(n => n.trim().toLowerCase());
+  const updated = current.map(g => {
+    if (!normalizedTargets.includes(g.name.trim().toLowerCase()) && !normalizedTargets.includes(g.id.toLowerCase())) {
+      return g;
+    }
+    const existingIds = Array.isArray(g.subjectIds) ? g.subjectIds : [];
+    if (existingIds.includes(subjectId)) return g;
+    return { ...g, subjectIds: [...existingIds, subjectId] };
+  });
+
+  try {
+    localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(updated));
+    patchGlobalCloudState({ groups: updated }).catch(() => {});
+  } catch (e) {
+    console.error('Failed to attach subject to groups', e);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('study_os_groups_updated', {
+      detail: { subjectId, action: 'subject_attached' }
+    }));
+  }
 }
 
 /**
@@ -122,6 +198,10 @@ export function createCollegeGroup(group: CollegeGroup): CollegeGroup[] {
   const updated = [...current, group];
   try {
     localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(updated));
+    patchGlobalCloudState({
+      groups: updated,
+      deletedGroupIdentifiers: getDeletedGroupIdentifiers()
+    }).catch(() => {});
   } catch (e) {
     console.error('Failed to save college group', e);
   }
@@ -169,6 +249,10 @@ export function deleteCollegeGroup(groupIdOrName: string): CollegeGroup[] {
 
   try {
     localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(updated));
+    patchGlobalCloudState({
+      groups: updated,
+      deletedGroupIdentifiers: getDeletedGroupIdentifiers()
+    }).catch(() => {});
   } catch (e) {
     console.error('Failed to delete college group', e);
   }

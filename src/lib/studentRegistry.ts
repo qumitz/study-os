@@ -1,5 +1,10 @@
 import { StudentGradeRecord, User, UserRole } from '../types';
-import { syncStudentDateGradeToDb } from './supabase';
+import {
+  syncStudentDateGradeToDb,
+  syncStudentSubjectGradeToDb,
+  syncStudentTestAttemptToDb
+} from './supabase';
+import { patchGlobalCloudState } from './cloudSync';
 
 const STORAGE_PREFIX = 'study_os_students_';
 const DELETED_USERS_STORAGE_KEY = 'study_os_deleted_user_identifiers';
@@ -30,6 +35,7 @@ export function saveUserRole(id: string, role: UserRole, email?: string): void {
       roles[email.toLowerCase().trim()] = role;
     }
     localStorage.setItem(USER_ROLES_STORAGE_KEY, JSON.stringify(roles));
+    patchGlobalCloudState({ assignedRoles: roles }).catch(() => {});
   } catch (e) {
     console.error('Failed to save user role', e);
   }
@@ -73,6 +79,7 @@ export function markUserAsDeleted(id: string, email?: string): void {
     if (email) additions.push(email.toLowerCase().trim());
     const updated = Array.from(new Set([...list, ...additions]));
     localStorage.setItem(DELETED_USERS_STORAGE_KEY, JSON.stringify(updated));
+    patchGlobalCloudState({ deletedUserIdentifiers: updated }).catch(() => {});
   } catch (e) {
     console.error('Failed to mark user as deleted', e);
   }
@@ -100,6 +107,7 @@ export function removeUserFromDeleted(id: string, email?: string): void {
     if (email) targets.push(email.toLowerCase().trim());
     const updated = list.filter(item => !targets.includes(item));
     localStorage.setItem(DELETED_USERS_STORAGE_KEY, JSON.stringify(updated));
+    patchGlobalCloudState({ deletedUserIdentifiers: updated }).catch(() => {});
   } catch (e) {
     console.error('Failed to unmark user as deleted', e);
   }
@@ -197,6 +205,21 @@ export function mergeStudentRecords(
           };
         });
 
+        // Merge testAttempts across subjects
+        const mergedTestAttempts: NonNullable<StudentGradeRecord['testAttempts']> = {};
+        const allAttemptSubjs = new Set([
+          ...Object.keys(existing.testAttempts || {}),
+          ...Object.keys(r.testAttempts || {})
+        ]);
+        allAttemptSubjs.forEach(sId => {
+          const combined = [...(existing.testAttempts?.[sId] || []), ...(r.testAttempts?.[sId] || [])];
+          const byTopic = new Map<string, any>();
+          combined.forEach(att => {
+            if (att?.topicId) byTopic.set(att.topicId, att);
+          });
+          mergedTestAttempts[sId] = Array.from(byTopic.values());
+        });
+
         // Merge practicalStatuses
         const mergedPracticalStatuses = {
           ...(existing.practicalStatuses || {}),
@@ -210,6 +233,8 @@ export function mergeStudentRecords(
           subjectAverages: { ...(existing.subjectAverages || {}), ...(r.subjectAverages || {}) },
           topicGrades: { ...(existing.topicGrades || {}), ...(r.topicGrades || {}) },
           dateGrades: mergedDateGrades,
+          testAttempts: mergedTestAttempts,
+          teacherNotes: { ...(existing.teacherNotes || {}), ...(r.teacherNotes || {}) },
           practicalStatuses: mergedPracticalStatuses,
           averageScore: r.averageScore || existing.averageScore || 0
         });
@@ -306,9 +331,7 @@ export function updateStudentTopicGrade(
   student.dateGrades[subjectId][todayStr] = score;
 
   // Record test attempt details
-  if (!student.testAttempts) student.testAttempts = {};
-  if (!student.testAttempts[subjectId]) student.testAttempts[subjectId] = [];
-  student.testAttempts[subjectId].push({
+  const attemptObj = {
     topicId,
     topicCode,
     topicTitle,
@@ -318,7 +341,13 @@ export function updateStudentTopicGrade(
     answers,
     correctCount,
     totalQuestions
-  });
+  };
+  if (!student.testAttempts) student.testAttempts = {};
+  if (!student.testAttempts[subjectId]) student.testAttempts[subjectId] = [];
+  student.testAttempts[subjectId] = [
+    ...student.testAttempts[subjectId].filter(a => a.topicId !== topicId),
+    attemptObj
+  ];
 
   // Recalculate subject average (counting both topic and date grades)
   const topicScores = Object.values(student.subjectGrades[subjectId]).filter(
@@ -343,9 +372,15 @@ export function updateStudentTopicGrade(
 
   saveGroupStudents(groupName, students);
 
-  // Sync test score to Supabase cloud in real-time
+  // Sync test score, subject grade, and attempt details to Supabase cloud in real-time
   syncStudentDateGradeToDb(studentId, subjectId, todayStr, score).catch(err => {
     console.warn('Background sync test score warning:', err);
+  });
+  syncStudentSubjectGradeToDb(studentId, subjectId, topicId, score).catch(err => {
+    console.warn('Background sync subject grade warning:', err);
+  });
+  syncStudentTestAttemptToDb(studentId, subjectId, attemptObj).catch(err => {
+    console.warn('Background sync test attempt warning:', err);
   });
 }
 

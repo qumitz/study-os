@@ -84,5 +84,49 @@ create policy "progress_all_open"
   using (true)
   with check (true);
 
+-- 4. Таблица глобального состояния платформы (группы, расписание, предметы, темы, самостойки, чекпоинты, сброс прогресса)
+create table if not exists public.site_state (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.site_state enable row level security;
+
+drop policy if exists "site_state_select_public" on public.site_state;
+create policy "site_state_select_public"
+  on public.site_state for select
+  to authenticated, anon
+  using (true);
+
+drop policy if exists "site_state_all_open" on public.site_state;
+create policy "site_state_all_open"
+  on public.site_state for all
+  to authenticated, anon
+  using (true)
+  with check (true);
+
+-- 5. Включаем Realtime для мгновенного обновления между устройствами (если публикация существует)
+do $$
+begin
+  alter publication supabase_realtime add table public.profiles;
+exception when duplicate_object or undefined_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.student_progress;
+exception when duplicate_object or undefined_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.practical_submissions;
+exception when duplicate_object or undefined_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.site_state;
+exception when duplicate_object or undefined_object then null;
+end $$;
+
 -- Проверка
 notify pgrst, 'reload schema';

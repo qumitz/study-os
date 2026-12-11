@@ -21,6 +21,8 @@ import { ScheduleItem, User, Subject } from '../types';
 interface ScheduleViewProps {
   currentUser?: User;
   allSubjects?: Subject[];
+  scheduleItems?: ScheduleItem[];
+  onUpdateSchedule?: (items: ScheduleItem[]) => void;
 }
 
 const DEFAULT_COLLEGE_SUBJECTS = [
@@ -61,7 +63,12 @@ const COLOR_THEMES = [
   { id: 'purple', label: 'Фиолетовый', border: 'border-l-purple-500', bg: 'bg-purple-50/70 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300' }
 ];
 
-export const ScheduleView: React.FC<ScheduleViewProps> = ({ currentUser, allSubjects }) => {
+export const ScheduleView: React.FC<ScheduleViewProps> = ({
+  currentUser,
+  allSubjects,
+  scheduleItems: externalScheduleItems,
+  onUpdateSchedule
+}) => {
   const [view, setView] = useState<'week' | 'month'>('week');
 
   const collegeSubjects = useMemo(() => {
@@ -74,13 +81,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ currentUser, allSubj
   // Can the current user edit the schedule? (Teacher or Admin)
   const canEdit = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
 
-  // Schedule items state stored in localStorage; empty by default as requested
-  const [scheduleItems, setScheduleItems] = useState<ScheduleItem[]>(() => {
+  // Schedule items state stored in localStorage; synced with parent App state if provided
+  const [internalScheduleItems, setInternalScheduleItems] = useState<ScheduleItem[]>(() => {
     try {
       const saved = localStorage.getItem('study_os_schedule_items');
       if (saved) {
         const parsed: ScheduleItem[] = JSON.parse(saved);
-        // Clean out and fix any legacy "Теория электрической связи" -> "Технические средства информатизации"
         return parsed.map(item => {
           if (item.title === 'Теория электрической связи' || item.title.includes('электрической связи')) {
             return { ...item, title: 'Технические средства информатизации' };
@@ -95,10 +101,21 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ currentUser, allSubj
     }
   });
 
-  // Save to localStorage whenever updated
+  const scheduleItems = externalScheduleItems ?? internalScheduleItems;
+
+  const setScheduleItems = (updater: ScheduleItem[] | ((prev: ScheduleItem[]) => ScheduleItem[])) => {
+    const next = typeof updater === 'function' ? updater(scheduleItems) : updater;
+    setInternalScheduleItems(next);
+    localStorage.setItem('study_os_schedule_items', JSON.stringify(next));
+    onUpdateSchedule?.(next);
+  };
+
+  // Keep localStorage in sync if internal state is used
   useEffect(() => {
-    localStorage.setItem('study_os_schedule_items', JSON.stringify(scheduleItems));
-  }, [scheduleItems]);
+    if (!externalScheduleItems) {
+      localStorage.setItem('study_os_schedule_items', JSON.stringify(internalScheduleItems));
+    }
+  }, [internalScheduleItems, externalScheduleItems]);
 
   // Modal dialog state for adding / editing
   const [isModalOpen, setIsModalOpen] = useState(false);

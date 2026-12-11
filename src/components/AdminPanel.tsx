@@ -25,8 +25,13 @@ import {
   AlertCircle,
   FolderPlus,
   ShieldCheck,
-  UserCheck
+  UserCheck,
+  UserPlus,
+  FileSpreadsheet,
+  Sliders,
+  RotateCcw
 } from 'lucide-react';
+import { patchGlobalCloudState, resetAllUsersProgressInDb } from '../lib/cloudSync';
 import { User, Subject, ScheduleItem, TeacherRecord, Topic, PracticalWork, CollegeGroup, UserRole } from '../types';
 import { 
   isSupabaseConfigured, 
@@ -47,12 +52,19 @@ import {
   saveUserRole,
   getUserAssignedRole
 } from '../lib/studentRegistry';
-import { getAvailableGroups, createCollegeGroup, deleteCollegeGroup } from '../lib/groupRegistry';
+import { getAvailableGroups, createCollegeGroup, deleteCollegeGroup, updateCollegeGroup } from '../lib/groupRegistry';
+import { AdminSubjectContentManager } from './AdminSubjectContentManager';
+import { TeacherDashboard } from './TeacherDashboard';
 
 interface AdminPanelProps {
   currentUser: User;
   allSubjects: Subject[];
-  onAddSubject: (subject: Subject) => void;
+  onAddSubject: (subject: Subject, targetGroups?: string[]) => void;
+  onUpdateSubject?: (subjectId: string, patch: Partial<Subject>) => void;
+  onSaveSubjectTopics?: (subjectId: string, topics: Topic[]) => void;
+  onResetSubject?: (subjectId: string) => void;
+  subjectOverrides?: Record<string, Partial<Subject>>;
+  customSubjectTopics?: Record<string, Topic[]>;
   onDeleteSubject: (subjectId: string) => void;
   scheduleItems: ScheduleItem[];
   onUpdateSchedule: (items: ScheduleItem[]) => void;
@@ -83,11 +95,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   currentUser,
   allSubjects,
   onAddSubject,
+  onUpdateSubject,
+  onSaveSubjectTopics,
+  onResetSubject,
+  subjectOverrides = {},
+  customSubjectTopics = {},
   onDeleteSubject,
   scheduleItems,
-  onUpdateSchedule
+  onUpdateSchedule,
+  onSwitchTab
 }) => {
-  const [activeTab, setActiveTab] = useState<'users' | 'groups' | 'subjects' | 'teachers' | 'schedule'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'groups' | 'subjects' | 'teachers' | 'schedule' | 'journal'>('users');
   const hasSupabase = isSupabaseConfigured();
 
   // Notification message
@@ -104,13 +122,32 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     return getAvailableGroups();
   });
   const [isAddGroupModalOpen, setIsAddGroupModalOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<CollegeGroup | null>(null);
   const [groupToDelete, setGroupToDelete] = useState<CollegeGroup | null>(null);
 
-  // New Group Form
+  // Group Form (Create / Edit)
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupCourse, setNewGroupCourse] = useState<number>(3);
   const [newGroupSpecialty, setNewGroupSpecialty] = useState('ПОИТ — Программное обеспечение информационных технологий');
   const [newGroupSelectedSubjs, setNewGroupSelectedSubjs] = useState<string[]>(allSubjects.map(s => s.id));
+
+  const openCreateGroupModal = () => {
+    setEditingGroup(null);
+    setNewGroupName('');
+    setNewGroupCourse(3);
+    setNewGroupSpecialty('ПОИТ — Программное обеспечение информационных технологий');
+    setNewGroupSelectedSubjs(allSubjects.map(s => s.id));
+    setIsAddGroupModalOpen(true);
+  };
+
+  const openEditGroupModal = (group: CollegeGroup) => {
+    setEditingGroup(group);
+    setNewGroupName(group.name);
+    setNewGroupCourse(group.course);
+    setNewGroupSpecialty(group.specialty || '');
+    setNewGroupSelectedSubjs(group.subjectIds && group.subjectIds.length > 0 ? group.subjectIds : allSubjects.map(s => s.id));
+    setIsAddGroupModalOpen(true);
+  };
 
   const handleCreateGroup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,22 +157,34 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
 
     try {
-      const newGroup: CollegeGroup = {
-        id: `grp-${Date.now()}`,
-        name: newGroupName.trim().toUpperCase(),
-        course: newGroupCourse,
-        specialty: newGroupSpecialty.trim(),
-        subjectIds: newGroupSelectedSubjs
-      };
+      if (editingGroup) {
+        const updated = updateCollegeGroup(editingGroup.id, {
+          name: newGroupName.trim().toUpperCase(),
+          course: newGroupCourse,
+          specialty: newGroupSpecialty.trim(),
+          subjectIds: newGroupSelectedSubjs
+        });
+        setCollegeGroups(updated);
+        showToast(`Настройки группы ${editingGroup.name} обновлены!`, 'success');
+      } else {
+        const newGroup: CollegeGroup = {
+          id: `grp-${Date.now()}`,
+          name: newGroupName.trim().toUpperCase(),
+          course: newGroupCourse,
+          specialty: newGroupSpecialty.trim(),
+          subjectIds: newGroupSelectedSubjs
+        };
 
-      const updated = createCollegeGroup(newGroup);
-      setCollegeGroups(updated);
-      showToast(`Группа ${newGroup.name} успешно создана!`, 'success');
+        const updated = createCollegeGroup(newGroup);
+        setCollegeGroups(updated);
+        showToast(`Группа ${newGroup.name} успешно создана!`, 'success');
+      }
       setIsAddGroupModalOpen(false);
+      setEditingGroup(null);
       setNewGroupName('');
       setNewGroupCourse(3);
     } catch (err: any) {
-      showToast(err.message || 'Ошибка создания группы', 'error');
+      showToast(err.message || 'Ошибка сохранения группы', 'error');
     }
   };
 
@@ -172,6 +221,58 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // User to be deleted (confirmation modal state)
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [isDeletingUser, setIsDeletingUser] = useState<boolean>(false);
+
+  // Manual Add User modal state
+  const [isAddUserModalOpen, setIsAddUserModalOpen] = useState<boolean>(false);
+  const [manualUserName, setManualUserName] = useState<string>('');
+  const [manualUserEmail, setManualUserEmail] = useState<string>('');
+  const [manualUserRole, setManualUserRole] = useState<UserRole>('student');
+  const [manualUserGroup, setManualUserGroup] = useState<string>('37В');
+
+  const handleAddManualUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = manualUserName.trim();
+    if (!trimmed) {
+      showToast('Укажите ФИО участника', 'error');
+      return;
+    }
+    const id = `usr-manual-${Date.now()}`;
+    const email = manualUserEmail.trim() || `${id}@lidacollege.by`;
+    const grpObj = collegeGroups.find(g => g.name === manualUserGroup) || collegeGroups[0];
+    const newUser: User = {
+      id,
+      name: trimmed,
+      email,
+      role: manualUserRole,
+      group: manualUserRole === 'teacher' ? 'Все группы' : (grpObj?.name || '37В'),
+      course: manualUserRole === 'teacher' ? 0 : (grpObj?.course || 3)
+    };
+    removeUserFromDeleted(id, email);
+    saveUserRole(id, manualUserRole, email);
+    if (manualUserRole === 'student') {
+      registerStudentInGroup(newUser);
+    } else if (manualUserRole === 'teacher') {
+      const currentTeachers = getSavedTeachers();
+      const tRec: TeacherRecord = {
+        id,
+        name: newUser.name,
+        email: newUser.email,
+        department: 'ЦК программного обеспечения',
+        subjects: []
+      };
+      const updatedTeachers = [...currentTeachers, tRec];
+      setTeachersList(updatedTeachers);
+      localStorage.setItem('study_os_teachers', JSON.stringify(updatedTeachers));
+      if (hasSupabase) {
+        await createTeacherProfileInDb({ id, name: newUser.name, email: newUser.email, group: '37В', course: 3 });
+      }
+    }
+    setUsersList(prev => [newUser, ...prev]);
+    setManualUserName('');
+    setManualUserEmail('');
+    setIsAddUserModalOpen(false);
+    showToast(`Участник ${newUser.name} добавлен!`, 'success');
+  };
 
   // Load all users from Supabase and local registry across all groups
   const loadUsers = async () => {
@@ -308,8 +409,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const handleGroupsUpdated = () => {
       setCollegeGroups(getAvailableGroups());
     };
+    const handleGlobalOrProfilesUpdated = () => {
+      setCollegeGroups(getAvailableGroups());
+      setTeachersList(getSavedTeachers());
+      loadUsers();
+    };
     window.addEventListener('study_os_groups_updated', handleGroupsUpdated);
-    return () => window.removeEventListener('study_os_groups_updated', handleGroupsUpdated);
+    window.addEventListener('study_os_global_state_updated', handleGlobalOrProfilesUpdated);
+    window.addEventListener('study_os_profiles_updated', handleGlobalOrProfilesUpdated);
+    return () => {
+      window.removeEventListener('study_os_groups_updated', handleGroupsUpdated);
+      window.removeEventListener('study_os_global_state_updated', handleGlobalOrProfilesUpdated);
+      window.removeEventListener('study_os_profiles_updated', handleGlobalOrProfilesUpdated);
+    };
   }, []);
 
   // Filtered users list
@@ -365,25 +477,83 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   /* =========================================================================
-     2. SUBJECTS MANAGEMENT (ADD / DELETE SUBJECTS)
+     2. SUBJECTS MANAGEMENT (ADD / EDIT / CONTENT CONSTRUCTOR / DELETE)
      ========================================================================= */
   const [isAddSubjectModalOpen, setIsAddSubjectModalOpen] = useState(false);
+  const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
+  const [managingSubjectId, setManagingSubjectId] = useState<string | null>(null);
   const [subjectToDelete, setSubjectToDelete] = useState<Subject | null>(null);
 
-  // New subject form fields
+  // Subject form fields (used for both Add & Edit)
   const [newSubjTitle, setNewSubjTitle] = useState('');
   const [newSubjCode, setNewSubjCode] = useState('');
+  const [newSubjShortTitle, setNewSubjShortTitle] = useState('');
   const [newSubjTeacher, setNewSubjTeacher] = useState('Селедцов Александр Игоревич');
   const [newSubjTotalHours, setNewSubjTotalHours] = useState(72);
   const [newSubjTheoryHours, setNewSubjTheoryHours] = useState(36);
   const [newSubjPracticeHours, setNewSubjPracticeHours] = useState(36);
   const [newSubjDescription, setNewSubjDescription] = useState('');
+  const [newSubjDepartment, setNewSubjDepartment] = useState('Лидский колледж УО «ГрГУ им. Янки Купалы»');
   const [newSubjIntroTopic, setNewSubjIntroTopic] = useState('Введение в дисциплину, цели и задачи курса');
+  const [newSubjTargetGroups, setNewSubjTargetGroups] = useState<string[]>(['37В']);
+
+  const managingSubject = useMemo(
+    () => (managingSubjectId ? allSubjects.find(s => s.id === managingSubjectId) || null : null),
+    [managingSubjectId, allSubjects]
+  );
+
+  const openAddSubjectModal = () => {
+    setEditingSubject(null);
+    setNewSubjTitle('');
+    setNewSubjCode('');
+    setNewSubjShortTitle('');
+    setNewSubjTeacher('Селедцов Александр Игоревич');
+    setNewSubjTotalHours(72);
+    setNewSubjTheoryHours(36);
+    setNewSubjPracticeHours(36);
+    setNewSubjDescription('');
+    setNewSubjDepartment('Лидский колледж УО «ГрГУ им. Янки Купалы»');
+    setNewSubjIntroTopic('Введение в дисциплину, цели и задачи курса');
+    setNewSubjTargetGroups(['37В']);
+    setIsAddSubjectModalOpen(true);
+  };
+
+  const openEditSubjectModal = (subj: Subject) => {
+    setEditingSubject(subj);
+    setNewSubjTitle(subj.title);
+    setNewSubjCode(subj.code);
+    setNewSubjShortTitle(subj.shortTitle || '');
+    setNewSubjTeacher(subj.teacher);
+    setNewSubjTotalHours(subj.totalHours);
+    setNewSubjTheoryHours(subj.theoryHours);
+    setNewSubjPracticeHours(subj.practiceHours);
+    setNewSubjDescription(subj.subtitle || '');
+    setNewSubjDepartment(subj.department || '');
+    setIsAddSubjectModalOpen(true);
+  };
 
   const handleCreateSubject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newSubjTitle.trim() || !newSubjCode.trim()) {
       showToast('Укажите название и код дисциплины', 'error');
+      return;
+    }
+
+    if (editingSubject && onUpdateSubject) {
+      onUpdateSubject(editingSubject.id, {
+        title: newSubjTitle.trim(),
+        shortTitle: newSubjShortTitle.trim() || newSubjCode.trim(),
+        code: newSubjCode.trim(),
+        subtitle: newSubjDescription.trim() || editingSubject.subtitle,
+        department: newSubjDepartment.trim() || editingSubject.department,
+        teacher: newSubjTeacher.trim(),
+        totalHours: Number(newSubjTotalHours) || 0,
+        theoryHours: Number(newSubjTheoryHours) || 0,
+        practiceHours: Number(newSubjPracticeHours) || 0
+      });
+      showToast(`Дисциплина «${newSubjTitle.trim()}» обновлена!`, 'success');
+      setIsAddSubjectModalOpen(false);
+      setEditingSubject(null);
       return;
     }
 
@@ -447,6 +617,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {
         id: 1,
         number: 1,
+        workType: 'practical',
         title: `Практическая работа №1: Базовое конфигурирование и изучение инструментария курса «${newSubjTitle.trim()}»`,
         hours: 4,
         goals: 'Ознакомиться с инструментальной средой, настроить рабочее место и выполнить базовые расчеты.',
@@ -462,12 +633,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const newSubject: Subject = {
       id: uniqueId,
       title: newSubjTitle.trim(),
-      shortTitle: newSubjCode.trim(),
+      shortTitle: newSubjShortTitle.trim() || newSubjCode.trim(),
       code: newSubjCode.trim(),
-      subtitle: `Учебная дисциплина специальности ПОИТ / ТЭСВТ • Лидский колледж`,
-      department: 'ЦК программного обеспечения и информационных технологий',
+      subtitle: newSubjDescription.trim() || `Учебная дисциплина • Лидский колледж`,
+      department: newSubjDepartment.trim() || 'ЦК программного обеспечения и информационных технологий',
       teacher: newSubjTeacher.trim(),
-      group: '37В',
+      group: newSubjTargetGroups[0] || '37В',
       course: 3,
       totalHours: Number(newSubjTotalHours) || 72,
       theoryHours: Number(newSubjTheoryHours) || 36,
@@ -486,13 +657,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       practicalWorks: initialPracticals
     };
 
-    onAddSubject(newSubject);
+    onAddSubject(newSubject, newSubjTargetGroups.length > 0 ? newSubjTargetGroups : ['37В']);
+    setCollegeGroups(getAvailableGroups());
     showToast(`Предмет «${newSubject.title}» успешно добавлен в систему!`, 'success');
     setIsAddSubjectModalOpen(false);
     
     // Reset form
     setNewSubjTitle('');
     setNewSubjCode('');
+    setNewSubjShortTitle('');
     setNewSubjDescription('');
   };
 
@@ -504,21 +677,42 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   /* =========================================================================
-     3. TEACHERS MANAGEMENT
+     3. TEACHERS MANAGEMENT (ADD / EDIT / DELETE)
      ========================================================================= */
   const [teachersList, setTeachersList] = useState<TeacherRecord[]>(() => {
     return getSavedTeachers();
   });
 
   const [isAddTeacherModalOpen, setIsAddTeacherModalOpen] = useState(false);
+  const [editingTeacher, setEditingTeacher] = useState<TeacherRecord | null>(null);
   const [teacherToDelete, setTeacherToDelete] = useState<TeacherRecord | null>(null);
 
-  // New teacher form fields
+  // Teacher form fields
   const [newTeacherName, setNewTeacherName] = useState('');
   const [newTeacherEmail, setNewTeacherEmail] = useState('');
   const [newTeacherDept, setNewTeacherDept] = useState('ЦК программного обеспечения');
   const [newTeacherRoom, setNewTeacherRoom] = useState('Ауд. 312');
   const [newTeacherSelectedSubjs, setNewTeacherSelectedSubjs] = useState<string[]>([]);
+
+  const openAddTeacherModal = () => {
+    setEditingTeacher(null);
+    setNewTeacherName('');
+    setNewTeacherEmail('');
+    setNewTeacherDept('ЦК программного обеспечения');
+    setNewTeacherRoom('Ауд. 312');
+    setNewTeacherSelectedSubjs([]);
+    setIsAddTeacherModalOpen(true);
+  };
+
+  const openEditTeacherModal = (teacher: TeacherRecord) => {
+    setEditingTeacher(teacher);
+    setNewTeacherName(teacher.name);
+    setNewTeacherEmail(teacher.email);
+    setNewTeacherDept(teacher.department || '');
+    setNewTeacherRoom(teacher.room || '');
+    setNewTeacherSelectedSubjs(teacher.subjects || []);
+    setIsAddTeacherModalOpen(true);
+  };
 
   const handleSaveTeacher = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -527,13 +721,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       return;
     }
 
-    const teacherId = `tch-${Date.now()}`;
+    const teacherId = editingTeacher?.id || `tch-${Date.now()}`;
     const email = newTeacherEmail.trim() || `${newTeacherName.toLowerCase().replace(/\s+/g, '.')}@lidacollege.by`;
 
     // Unmark in case they were previously deleted
     removeUserFromDeleted(teacherId, email);
 
-    const newTeacher: TeacherRecord = {
+    const savedTeacher: TeacherRecord = {
       id: teacherId,
       name: newTeacherName.trim(),
       email: email,
@@ -542,18 +736,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       subjects: newTeacherSelectedSubjs
     };
 
-    // Save locally
+    // Save locally + sync to cloud
     const currentTeachers = getSavedTeachers();
-    const updated = [...currentTeachers.filter(t => t.id !== teacherId && t.email !== email), newTeacher];
+    const updated = editingTeacher
+      ? currentTeachers.map(t => (t.id === editingTeacher.id ? savedTeacher : t))
+      : [...currentTeachers.filter(t => t.id !== teacherId && t.email !== email), savedTeacher];
     setTeachersList(updated);
     localStorage.setItem('study_os_teachers', JSON.stringify(updated));
+    patchGlobalCloudState({ teachers: updated }).catch(() => {});
 
     // Save to Supabase
     if (hasSupabase) {
       await createTeacherProfileInDb({
         id: teacherId,
-        name: newTeacher.name,
-        email: newTeacher.email,
+        name: savedTeacher.name,
+        email: savedTeacher.email,
         group: '37В',
         course: 3
       });
@@ -562,8 +759,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     // Refresh users list as well
     loadUsers();
 
-    showToast(`Преподаватель ${newTeacher.name} успешно зарегистрирован!`, 'success');
+    showToast(
+      editingTeacher
+        ? `Данные преподавателя ${savedTeacher.name} обновлены!`
+        : `Преподаватель ${savedTeacher.name} успешно зарегистрирован!`,
+      'success'
+    );
     setIsAddTeacherModalOpen(false);
+    setEditingTeacher(null);
     setNewTeacherName('');
     setNewTeacherEmail('');
     setNewTeacherSelectedSubjs([]);
@@ -575,6 +778,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const updated = teachersList.filter(t => t.id !== teacherToDelete.id && t.email !== teacherToDelete.email);
     setTeachersList(updated);
     localStorage.setItem('study_os_teachers', JSON.stringify(updated));
+    patchGlobalCloudState({ teachers: updated }).catch(() => {});
 
     // Also delete user profile if exists in Supabase
     if (hasSupabase) {
@@ -587,18 +791,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   /* =========================================================================
-     4. SCHEDULE MANAGEMENT
+     4. SCHEDULE MANAGEMENT (ADD / EDIT / CLEAR / DELETE)
      ========================================================================= */
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(0);
   const [isAddPairModalOpen, setIsAddPairModalOpen] = useState(false);
+  const [editingPairId, setEditingPairId] = useState<string | null>(null);
 
-  // New schedule pair fields
+  // Schedule pair fields
   const [pairDay, setPairDay] = useState<number>(0);
   const [pairTime, setPairTime] = useState<string>('08:30 - 10:00');
   const [pairSubject, setPairSubject] = useState<string>(allSubjects[0]?.title || 'Основы информационной безопасности');
   const [pairRoom, setPairRoom] = useState<string>('Ауд. 312');
-  const [pairTeacher, setPairTeacher] = useState<string>('Селедцов А.И.');
+  const [pairTeacher, setPairTeacher] = useState<string>('Селедцов Александр Игоревич');
   const [pairType, setPairType] = useState<string>('Лекция');
+  const [pairGroup, setPairGroup] = useState<string>('37В');
+  const [pairNotes, setPairNotes] = useState<string>('');
 
   const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
   const TIME_SLOTS = [
@@ -609,24 +816,74 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     '15:45 - 17:15'
   ];
 
+  const openAddPairModal = (dayIdx: number) => {
+    setEditingPairId(null);
+    setPairDay(dayIdx);
+    setPairTime('08:30 - 10:00');
+    setPairSubject(allSubjects[0]?.title || 'Основы информационной безопасности');
+    setPairRoom('Ауд. 312');
+    setPairTeacher(teachersList[0]?.name || 'Селедцов Александр Игоревич');
+    setPairType('Лекция');
+    setPairGroup(collegeGroups[0]?.name || '37В');
+    setPairNotes('');
+    setIsAddPairModalOpen(true);
+  };
+
+  const openEditPairModal = (pair: ScheduleItem) => {
+    setEditingPairId(pair.id);
+    setPairDay(pair.dayIndex);
+    setPairTime(pair.time);
+    setPairSubject(pair.title);
+    setPairRoom(pair.room);
+    setPairTeacher(pair.teacher);
+    setPairType(pair.type);
+    setPairGroup(pair.group || '37В');
+    setPairNotes(pair.notes || '');
+    setIsAddPairModalOpen(true);
+  };
+
   const handleAddPair = (e: React.FormEvent) => {
     e.preventDefault();
-    const newPair: ScheduleItem = {
-      id: `sch-${Date.now()}`,
-      dayIndex: pairDay,
-      title: pairSubject,
-      type: pairType,
-      time: pairTime,
-      room: pairRoom,
-      teacher: pairTeacher,
-      color: 'blue'
-    };
+    if (editingPairId) {
+      const updated = scheduleItems.map(item =>
+        item.id === editingPairId
+          ? {
+              ...item,
+              dayIndex: pairDay,
+              title: pairSubject,
+              type: pairType,
+              time: pairTime,
+              room: pairRoom,
+              teacher: pairTeacher,
+              group: pairGroup,
+              notes: pairNotes.trim()
+            }
+          : item
+      );
+      onUpdateSchedule(updated);
+      localStorage.setItem('study_os_schedule_items', JSON.stringify(updated));
+      showToast('Пара в расписании обновлена!', 'success');
+    } else {
+      const newPair: ScheduleItem = {
+        id: `sch-${Date.now()}`,
+        dayIndex: pairDay,
+        title: pairSubject,
+        type: pairType,
+        time: pairTime,
+        room: pairRoom,
+        teacher: pairTeacher,
+        group: pairGroup,
+        color: 'blue',
+        notes: pairNotes.trim()
+      };
 
-    const updated = [...scheduleItems, newPair];
-    onUpdateSchedule(updated);
-    localStorage.setItem('study_os_schedule_items', JSON.stringify(updated));
-    showToast('Пара успешно добавлена в расписание!', 'success');
+      const updated = [...scheduleItems, newPair];
+      onUpdateSchedule(updated);
+      localStorage.setItem('study_os_schedule_items', JSON.stringify(updated));
+      showToast('Пара успешно добавлена в расписание!', 'success');
+    }
     setIsAddPairModalOpen(false);
+    setEditingPairId(null);
   };
 
   const handleDeletePair = (pairId: string) => {
@@ -636,9 +893,34 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     showToast('Пара удалена из расписания', 'success');
   };
 
+  const handleClearDaySchedule = () => {
+    if (!window.confirm(`Удалить все пары за день: ${DAYS[selectedDayIndex]}?`)) return;
+    const updated = scheduleItems.filter(item => item.dayIndex !== selectedDayIndex);
+    onUpdateSchedule(updated);
+    localStorage.setItem('study_os_schedule_items', JSON.stringify(updated));
+    showToast(`Расписание на ${DAYS[selectedDayIndex]} очищено`, 'success');
+  };
+
   const daySchedule = useMemo(() => {
     return scheduleItems.filter(item => item.dayIndex === selectedDayIndex);
   }, [scheduleItems, selectedDayIndex]);
+
+  const [isResettingAllProgress, setIsResettingAllProgress] = useState(false);
+
+  const handleResetAllProgress = async () => {
+    if (!window.confirm('ВНИМАНИЕ! Это обнулит весь прогресс тем, оценки за тесты, журнал, чекпоинты и сданные практические работы у ВСЕХ пользователей (на всех устройствах). Продолжить?')) {
+      return;
+    }
+    setIsResettingAllProgress(true);
+    try {
+      await resetAllUsersProgressInDb();
+      showToast('Весь прогресс у всех пользователей полностью сброшен!', 'success');
+    } catch (err: any) {
+      showToast(err?.message || 'Ошибка при сбросе прогресса', 'error');
+    } finally {
+      setIsResettingAllProgress(false);
+    }
+  };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
@@ -670,13 +952,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2] mt-1">
-              Управление участниками, добавление предметов, преподавателей и редактирование расписания группы 37В
+              Полное управление платформой: участники, группы, журнал, дисциплины, темы, тексты, тесты, самостойки и расписание
             </p>
           </div>
         </div>
 
-        {/* Database Status indicator */}
-        <div className="flex items-center gap-3 self-start md:self-auto">
+        {/* Database Status & Global Reset */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <button
+            type="button"
+            disabled={isResettingAllProgress}
+            onClick={handleResetAllProgress}
+            title="Обнулить прогресс тем, оценки и практические у всех пользователей на всех устройствах"
+            className="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+          >
+            {isResettingAllProgress ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <RotateCcw className="w-3.5 h-3.5" />
+            )}
+            <span>Сбросить прогресс у всех</span>
+          </button>
+
           {hasSupabase ? (
             <div className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -809,6 +1106,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <Calendar className="w-4 h-4" />
           <span>Расписание ({scheduleItems.length})</span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('journal')}
+          className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+            activeTab === 'journal'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
+              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+          }`}
+        >
+          <FileSpreadsheet className="w-4 h-4" />
+          <span>Журнал оценок</span>
+        </button>
       </div>
 
       {/* =====================================================================
@@ -864,6 +1174,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 Преподаватели
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setIsAddUserModalOpen(true)}
+              className="px-3.5 py-2 sm:py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Добавить участника</span>
+            </button>
           </div>
 
           {/* Users Table / List */}
@@ -1123,7 +1442,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
             <button
               type="button"
-              onClick={() => setIsAddGroupModalOpen(true)}
+              onClick={openCreateGroupModal}
               className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
             >
               <Plus className="w-4 h-4" />
@@ -1196,13 +1515,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div className="flex items-center gap-2 pt-2">
                     <button
                       type="button"
+                      onClick={() => openEditGroupModal(group)}
+                      className="py-2 px-3 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 hover:bg-blue-100 text-xs font-semibold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                      title="Редактировать группу и её дисциплины"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Настроить</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         setUserSearchQuery(group.name);
                         setActiveTab('users');
                       }}
-                      className="w-full py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center transition-colors cursor-pointer"
+                      className="flex-1 py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center transition-colors cursor-pointer"
                     >
-                      Состав группы ({studentsInGroup.length})
+                      Состав ({studentsInGroup.length})
                     </button>
                   </div>
                 </div>
@@ -1213,18 +1541,34 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       )}
 
       {/* =====================================================================
-          TAB 2: ПРЕДМЕТЫ (РУЧНОЕ ДОБАВЛЕНИЕ НОВЫХ ПРЕДМЕТОВ)
+          TAB 2: ПРЕДМЕТЫ (ДОБАВЛЕНИЕ, РЕДАКТИРОВАНИЕ И КОНСТРУКТОР КОНТЕНТА)
           ===================================================================== */}
       {activeTab === 'subjects' && (
+        managingSubject ? (
+          <AdminSubjectContentManager
+            subject={managingSubject}
+            onUpdateSubject={(sid, patch) => onUpdateSubject?.(sid, patch)}
+            onSaveSubjectTopics={(sid, topics) => onSaveSubjectTopics?.(sid, topics)}
+            onResetSubject={onResetSubject}
+            hasOverrides={Boolean(subjectOverrides[managingSubject.id] || customSubjectTopics[managingSubject.id])}
+            onClose={() => setManagingSubjectId(null)}
+            onToast={showToast}
+          />
+        ) : (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
-              Учебные предметы группы 37В ({allSubjects.length})
-            </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                Учебные дисциплины ({allSubjects.length})
+              </h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Добавляйте предметы, редактируйте темы, тексты конспектов, тесты и самостойки
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => setIsAddSubjectModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+              onClick={openAddSubjectModal}
+              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors self-start sm:self-auto"
             >
               <Plus className="w-4 h-4" />
               <span>Добавить предмет</span>
@@ -1234,6 +1578,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {allSubjects.map(subj => {
               const isCustom = subj.id.startsWith('custom-subj-');
+              const hasLocalEdits = Boolean(subjectOverrides[subj.id] || customSubjectTopics[subj.id]);
+              const testsCount = subj.topics.filter(t => Boolean(t.test)).length;
               return (
                 <div 
                   key={subj.id}
@@ -1255,54 +1601,79 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         </div>
                       </div>
 
-                      {isCustom && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                          Добавлен вручную
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isCustom && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                            Своя
+                          </span>
+                        )}
+                        {!isCustom && hasLocalEdits && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                            Изменено
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <p className="text-xs text-gray-500 line-clamp-2">
                       {subj.subtitle || subj.department}
                     </p>
 
-                    <div className="pt-2 flex items-center gap-4 text-xs text-gray-600 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800">
+                    <div className="pt-2 grid grid-cols-3 gap-2 text-xs text-gray-600 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800">
                       <div>
                         <span className="text-gray-400 text-[11px] block">Преподаватель:</span>
-                        <span className="font-semibold text-gray-800 dark:text-gray-200">{subj.teacher}</span>
+                        <span className="font-semibold text-gray-800 dark:text-gray-200 truncate block">{subj.teacher}</span>
                       </div>
                       <div>
-                        <span className="text-gray-400 text-[11px] block">Всего часов:</span>
-                        <span className="font-semibold text-gray-800 dark:text-gray-200">{subj.totalHours} ч.</span>
+                        <span className="text-gray-400 text-[11px] block">Темы / Тесты:</span>
+                        <span className="font-semibold text-gray-800 dark:text-gray-200">{subj.topics.length} т. / {testsCount} тест.</span>
                       </div>
                       <div>
-                        <span className="text-gray-400 text-[11px] block">Тем в программе:</span>
-                        <span className="font-semibold text-gray-800 dark:text-gray-200">{subj.topics.length} тем</span>
+                        <span className="text-gray-400 text-[11px] block">Практ. / Самост.:</span>
+                        <span className="font-semibold text-gray-800 dark:text-gray-200">{subj.practicalWorks.length} раб.</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
-                    <span className="text-[11px] text-gray-400">
-                      Теория: {subj.theoryHours} ч. • Практика: {subj.practiceHours} ч.
-                    </span>
+                  <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setManagingSubjectId(subj.id)}
+                      className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                    >
+                      <Sliders className="w-3.5 h-3.5" />
+                      <span>Темы, тексты и самостойки</span>
+                    </button>
 
-                    {isCustom && (
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setSubjectToDelete(subj)}
-                        className="px-3 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center gap-1.5 cursor-pointer"
+                        onClick={() => openEditSubjectModal(subj)}
+                        className="px-2.5 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 flex items-center gap-1 cursor-pointer"
+                        title="Редактировать параметры дисциплины"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Удалить предмет</span>
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Параметры</span>
                       </button>
-                    )}
+
+                      {isCustom && (
+                        <button
+                          type="button"
+                          onClick={() => setSubjectToDelete(subj)}
+                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                          title="Удалить предмет"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
+        )
       )}
 
       {/* =====================================================================
@@ -1316,7 +1687,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </h2>
             <button
               type="button"
-              onClick={() => setIsAddTeacherModalOpen(true)}
+              onClick={openAddTeacherModal}
               className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
             >
               <Plus className="w-4 h-4" />
@@ -1344,14 +1715,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setTeacherToDelete(teacher)}
-                      title="Удалить преподавателя"
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditTeacherModal(teacher)}
+                        title="Редактировать преподавателя"
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTeacherToDelete(teacher)}
+                        title="Удалить преподавателя"
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
 
                   <div className="space-y-1.5 text-xs text-gray-600 dark:text-gray-400 pt-2 border-t border-gray-100 dark:border-gray-800">
@@ -1402,21 +1783,29 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
-                Управление расписанием занятий группы 37В
+                Управление расписанием занятий
               </h2>
-              <p className="text-xs text-gray-500">Добавление, перестановка и удаление пар по дням недели</p>
+              <p className="text-xs text-gray-500">Добавление, редактирование и удаление пар по дням недели</p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setPairDay(selectedDayIndex);
-                setIsAddPairModalOpen(true);
-              }}
-              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors self-start sm:self-auto"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Добавить пару в расписание</span>
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {daySchedule.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearDaySchedule}
+                  className="px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                >
+                  Очистить день
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => openAddPairModal(selectedDayIndex)}
+                className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Добавить пару в расписание</span>
+              </button>
+            </div>
           </div>
 
           {/* Days Selector */}
@@ -1458,10 +1847,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <p className="text-xs text-gray-500">На этот день пары пока не добавлены.</p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setPairDay(selectedDayIndex);
-                    setIsAddPairModalOpen(true);
-                  }}
+                  onClick={() => openAddPairModal(selectedDayIndex)}
                   className="px-3.5 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors inline-flex items-center gap-1.5 cursor-pointer mt-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -1475,20 +1861,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     key={pair.id}
                     className="p-3.5 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-[#181B21]/50 flex items-center justify-between gap-3 hover:border-gray-200 transition-all"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div className="w-16 py-1 px-2 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-xs font-bold text-center shrink-0">
                         {pair.time}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs sm:text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
                             {pair.title}
                           </span>
                           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
                             {pair.type}
                           </span>
+                          {pair.group && (
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                              {pair.group}
+                            </span>
+                          )}
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-gray-500 mt-1">
+                        <div className="flex items-center gap-3 text-xs text-gray-500 mt-1 flex-wrap">
                           <span className="flex items-center gap-1">
                             <MapPin className="w-3 h-3 text-gray-400" />
                             {pair.room}
@@ -1502,19 +1893,46 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePair(pair.id)}
-                      title="Удалить пару"
-                      className="p-2 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditPairModal(pair)}
+                        title="Редактировать пару"
+                        className="p-2 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePair(pair.id)}
+                        title="Удалить пару"
+                        className="p-2 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          TAB 5: ЖУРНАЛ ОЦЕНОК, ПРОВЕРКА РАБОТ И ПРОГРЕСС ГРУПП
+          ===================================================================== */}
+      {activeTab === 'journal' && allSubjects.length > 0 && (
+        <div className="-mx-4 sm:-mx-6 lg:-mx-8">
+          <TeacherDashboard
+            subject={allSubjects[0]}
+            currentUserGroup={collegeGroups[0]?.name || '37В'}
+            allSubjects={allSubjects}
+            onSelectSubject={() => {
+              setActiveTab('subjects');
+              onSwitchTab?.('subjects');
+            }}
+          />
         </div>
       )}
 
@@ -1580,7 +1998,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       )}
 
       {/* =====================================================================
-          MODAL: СОЗДАНИЕ НОВОЙ ГРУППЫ
+          MODAL: СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ГРУППЫ
           ===================================================================== */}
       {isAddGroupModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
@@ -1589,13 +2007,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="flex items-center gap-2.5">
                 <FolderPlus className="w-5 h-5 text-blue-600" />
                 <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
-                  Создание учебной группы
+                  {editingGroup ? `Настройка группы ${editingGroup.name}` : 'Создание учебной группы'}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setIsAddGroupModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                onClick={() => { setIsAddGroupModalOpen(false); setEditingGroup(null); }}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1610,10 +2028,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <input
                     type="text"
                     required
+                    disabled={Boolean(editingGroup && (editingGroup.id === '37v' || editingGroup.id === 'grp-37v' || editingGroup.name === '37В'))}
                     placeholder="Например: 38В"
                     value={newGroupName}
                     onChange={e => setNewGroupName(e.target.value.toUpperCase())}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-mono font-bold"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-mono font-bold disabled:opacity-60"
                   />
                 </div>
 
@@ -1679,7 +2098,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
-                  onClick={() => setIsAddGroupModalOpen(false)}
+                  onClick={() => { setIsAddGroupModalOpen(false); setEditingGroup(null); }}
                   className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                 >
                   Отмена
@@ -1688,8 +2107,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="submit"
                   className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Создать группу</span>
+                  <Save className="w-4 h-4" />
+                  <span>{editingGroup ? 'Сохранить изменения' : 'Создать группу'}</span>
                 </button>
               </div>
             </form>
@@ -1741,7 +2160,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       )}
 
       {/* =====================================================================
-          MODAL: ДОБАВЛЕНИЕ НОВОГО ПРЕДМЕТА
+          MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПРЕДМЕТА
           ===================================================================== */}
       {isAddSubjectModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
@@ -1750,13 +2169,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="flex items-center gap-2.5">
                 <BookOpen className="w-5 h-5 text-blue-600" />
                 <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
-                  Добавление нового предмета в программу
+                  {editingSubject ? `Параметры дисциплины: ${editingSubject.title}` : 'Добавление нового предмета в программу'}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setIsAddSubjectModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                onClick={() => { setIsAddSubjectModalOpen(false); setEditingSubject(null); }}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1777,10 +2196,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
-                    Код / Сокращение:
+                    Код предмета:
                   </label>
                   <input
                     type="text"
@@ -1789,6 +2208,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     value={newSubjCode}
                     onChange={e => setNewSubjCode(e.target.value.toUpperCase())}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                    Короткое название:
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Например: АВС"
+                    value={newSubjShortTitle}
+                    onChange={e => setNewSubjShortTitle(e.target.value)}
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -1814,8 +2246,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </label>
                   <input
                     type="number"
-                    min="10"
-                    max="200"
+                    min="1"
+                    max="400"
                     value={newSubjTotalHours}
                     onChange={e => setNewSubjTotalHours(Number(e.target.value))}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -1829,7 +2261,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <input
                     type="number"
                     min="0"
-                    max="150"
+                    max="300"
                     value={newSubjTheoryHours}
                     onChange={e => setNewSubjTheoryHours(Number(e.target.value))}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -1843,7 +2275,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <input
                     type="number"
                     min="0"
-                    max="150"
+                    max="300"
                     value={newSubjPracticeHours}
                     onChange={e => setNewSubjPracticeHours(Number(e.target.value))}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -1853,21 +2285,66 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <div>
                 <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
-                  Название вводной темы (Тема 1.1):
+                  Краткое описание (подзаголовок):
                 </label>
                 <input
                   type="text"
-                  placeholder="Введение в дисциплину, цели и задачи курса"
-                  value={newSubjIntroTopic}
-                  onChange={e => setNewSubjIntroTopic(e.target.value)}
+                  placeholder="Учебная дисциплина специальности ПОИТ / ТЭСВТ"
+                  value={newSubjDescription}
+                  onChange={e => setNewSubjDescription(e.target.value)}
                   className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
+              {!editingSubject && (
+                <>
+                  <div>
+                    <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                      Название вводной темы (Тема 1.1):
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Введение в дисциплину, цели и задачи курса"
+                      value={newSubjIntroTopic}
+                      onChange={e => setNewSubjIntroTopic(e.target.value)}
+                      className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                      Группы, которым подключить предмет:
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {collegeGroups.map(g => {
+                        const checked = newSubjTargetGroups.includes(g.name);
+                        return (
+                          <label key={g.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-700 text-xs cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setNewSubjTargetGroups([...newSubjTargetGroups, g.name]);
+                                } else {
+                                  setNewSubjTargetGroups(newSubjTargetGroups.filter(n => n !== g.name));
+                                }
+                              }}
+                              className="rounded text-blue-600"
+                            />
+                            <span>{g.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
+
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
-                  onClick={() => setIsAddSubjectModalOpen(false)}
+                  onClick={() => { setIsAddSubjectModalOpen(false); setEditingSubject(null); }}
                   className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                 >
                   Отмена
@@ -1876,8 +2353,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="submit"
                   className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Создать дисциплину</span>
+                  <Save className="w-4 h-4" />
+                  <span>{editingSubject ? 'Сохранить изменения' : 'Создать дисциплину'}</span>
                 </button>
               </div>
             </form>
@@ -1886,22 +2363,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       )}
 
       {/* =====================================================================
-          MODAL: ДОБАВЛЕНИЕ ПРЕПОДАВАТЕЛЯ
+          MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПРЕПОДАВАТЕЛЯ
           ===================================================================== */}
       {isAddTeacherModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4 my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <GraduationCap className="w-5 h-5 text-indigo-600" />
                 <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
-                  Добавление преподавателя
+                  {editingTeacher ? 'Редактирование преподавателя' : 'Добавление преподавателя'}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setIsAddTeacherModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                onClick={() => { setIsAddTeacherModalOpen(false); setEditingTeacher(null); }}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1960,10 +2437,38 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               </div>
 
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+                  Закреплённые дисциплины ({newTeacherSelectedSubjs.length}):
+                </label>
+                <div className="max-h-36 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 space-y-1">
+                  {allSubjects.map(s => {
+                    const isChecked = newTeacherSelectedSubjs.includes(s.id);
+                    return (
+                      <label key={s.id} className="flex items-center gap-2 p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-xs cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setNewTeacherSelectedSubjs([...newTeacherSelectedSubjs, s.id]);
+                            } else {
+                              setNewTeacherSelectedSubjs(newTeacherSelectedSubjs.filter(id => id !== s.id));
+                            }
+                          }}
+                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span className="truncate text-gray-800 dark:text-gray-200">{s.title}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
-                  onClick={() => setIsAddTeacherModalOpen(false)}
+                  onClick={() => { setIsAddTeacherModalOpen(false); setEditingTeacher(null); }}
                   className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                 >
                   Отмена
@@ -1972,7 +2477,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="submit"
                   className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Save className="w-4 h-4" />
                   <span>Сохранить</span>
                 </button>
               </div>
@@ -1982,41 +2487,58 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       )}
 
       {/* =====================================================================
-          MODAL: ДОБАВЛЕНИЕ ПАРЫ В РАСПИСАНИЕ
+          MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПАРЫ В РАСПИСАНИЕ
           ===================================================================== */}
       {isAddPairModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4 my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <Calendar className="w-5 h-5 text-blue-600" />
                 <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
-                  Добавить пару в расписание
+                  {editingPairId ? 'Редактировать пару' : 'Добавить пару в расписание'}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setIsAddPairModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                onClick={() => { setIsAddPairModalOpen(false); setEditingPairId(null); }}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleAddPair} className="space-y-3">
-              <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
-                  День недели:
-                </label>
-                <select
-                  value={pairDay}
-                  onChange={e => setPairDay(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-                >
-                  {DAYS.map((d, i) => (
-                    <option key={i} value={i}>{d}</option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                    День недели:
+                  </label>
+                  <select
+                    value={pairDay}
+                    onChange={e => setPairDay(Number(e.target.value))}
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  >
+                    {DAYS.map((d, i) => (
+                      <option key={i} value={i}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                    Группа:
+                  </label>
+                  <select
+                    value={pairGroup}
+                    onChange={e => setPairGroup(e.target.value)}
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  >
+                    {collegeGroups.map(g => (
+                      <option key={g.id} value={g.name}>{g.name}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -2047,6 +2569,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <option value="Лекция">Лекция</option>
                     <option value="Практическое занятие">Практика</option>
                     <option value="Лабораторная работа">Лаб. работа</option>
+                    <option value="Самостоятельная работа">Самостоятельная</option>
                     <option value="Контрольная работа / ОКР">ОКР</option>
                   </select>
                 </div>
@@ -2086,17 +2609,37 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </label>
                   <input
                     type="text"
+                    list="admin-teachers-datalist"
                     value={pairTeacher}
                     onChange={e => setPairTeacher(e.target.value)}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
+                  <datalist id="admin-teachers-datalist">
+                    <option value="Селедцов Александр Игоревич" />
+                    {teachersList.map(t => (
+                      <option key={t.id} value={t.name} />
+                    ))}
+                  </datalist>
                 </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  Заметка к паре (необязательно):
+                </label>
+                <input
+                  type="text"
+                  placeholder="Например: Принести отчёт или ноутбук"
+                  value={pairNotes}
+                  onChange={e => setPairNotes(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
-                  onClick={() => setIsAddPairModalOpen(false)}
+                  onClick={() => { setIsAddPairModalOpen(false); setEditingPairId(null); }}
                   className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                 >
                   Отмена
@@ -2105,8 +2648,108 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="submit"
                   className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Добавить пару</span>
+                  <Save className="w-4 h-4" />
+                  <span>{editingPairId ? 'Сохранить' : 'Добавить пару'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL: РУЧНОЕ ДОБАВЛЕНИЕ УЧАСТНИКА (СТУДЕНТА / ПРЕПОДАВАТЕЛЯ)
+          ===================================================================== */}
+      {isAddUserModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
+              <div className="flex items-center gap-2.5">
+                <UserPlus className="w-5 h-5 text-blue-600" />
+                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  Добавить участника
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddUserModalOpen(false)}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddManualUser} className="space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  ФИО:
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Например: Сидоров Алексей Павлович"
+                  value={manualUserName}
+                  onChange={e => setManualUserName(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  Email (необязательно):
+                </label>
+                <input
+                  type="email"
+                  placeholder="user@lidacollege.by"
+                  value={manualUserEmail}
+                  onChange={e => setManualUserEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Роль:</label>
+                  <select
+                    value={manualUserRole}
+                    onChange={e => setManualUserRole(e.target.value as UserRole)}
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                  >
+                    <option value="student">Студент</option>
+                    <option value="teacher">Преподаватель</option>
+                    <option value="admin">Администратор</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Группа:</label>
+                  <select
+                    value={manualUserGroup}
+                    disabled={manualUserRole === 'teacher'}
+                    onChange={e => setManualUserGroup(e.target.value)}
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] disabled:opacity-50"
+                  >
+                    {collegeGroups.map(g => (
+                      <option key={g.id} value={g.name}>{g.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
+                <button
+                  type="button"
+                  onClick={() => setIsAddUserModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Добавить</span>
                 </button>
               </div>
             </form>

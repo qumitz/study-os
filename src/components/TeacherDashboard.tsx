@@ -24,7 +24,9 @@ import {
   Send,
   MessageSquare,
   FastForward,
-  RefreshCw
+  RefreshCw,
+  UserPlus,
+  Trash2
 } from 'lucide-react';
 import { FastForwardTopicModal } from './FastForwardTopicModal';
 import { getGroupCheckpoint, GroupCurriculumCheckpoint } from '../lib/curriculumSync';
@@ -35,6 +37,8 @@ import {
   mergeStudentRecords,
   updateStudentDateGrade,
   getStudentDateGrades,
+  registerStudentInGroup,
+  removeStudentFromRegistry,
   ACADEMIC_MONTHS,
   AcademicMonth
 } from '../lib/studentRegistry';
@@ -43,7 +47,9 @@ import {
   fetchGroupStudentsFromDb,
   fetchGroupPracticalSubmissionsFromDb,
   syncStudentSubjectGradeToDb,
-  syncGroupStudentsRosterToDb
+  syncGroupStudentsRosterToDb,
+  syncStudentTeacherNoteToDb,
+  resetStudentTopicAttemptInDb
 } from '../lib/supabase';
 import { getAvailableGroups } from '../lib/groupRegistry';
 import { 
@@ -264,6 +270,44 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncToastMessage, setSyncToastMessage] = useState<string | null>(null);
 
+  // Add student to journal modal state
+  const [isAddStudentModalOpen, setIsAddStudentModalOpen] = useState<boolean>(false);
+  const [newStudentName, setNewStudentName] = useState<string>('');
+  const [newStudentEmail, setNewStudentEmail] = useState<string>('');
+
+  const handleAddStudentToJournal = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newStudentName.trim();
+    if (!trimmed) return;
+    const matchedGroup = availableGroups.find(g => g.name === activeGroup);
+    const createdId = `st-manual-${Date.now()}`;
+    registerStudentInGroup({
+      id: createdId,
+      name: trimmed,
+      email: newStudentEmail.trim() || `${createdId}@student.lidacollege.by`,
+      role: 'student',
+      group: activeGroup,
+      course: matchedGroup?.course || 3
+    });
+    setStudents(getRegisteredStudentsForGroup(activeGroup));
+    setNewStudentName('');
+    setNewStudentEmail('');
+    setIsAddStudentModalOpen(false);
+    setSyncToastMessage(`Учащийся «${trimmed}» добавлен в журнал группы ${activeGroup}`);
+    setTimeout(() => setSyncToastMessage(null), 3500);
+  };
+
+  const handleRemoveStudentFromJournal = (student: StudentGradeRecord) => {
+    if (!window.confirm(`Удалить учащегося «${student.studentName}» из журнала группы ${activeGroup}?`)) return;
+    removeStudentFromRegistry(student.studentId, activeGroup);
+    setStudents(getRegisteredStudentsForGroup(activeGroup));
+    if (selectedStudent?.studentId === student.studentId) {
+      setSelectedStudent(null);
+    }
+    setSyncToastMessage(`Учащийся «${student.studentName}» удалён из журнала группы ${activeGroup}`);
+    setTimeout(() => setSyncToastMessage(null), 3500);
+  };
+
   // Deep refresh from cloud
   const refreshFromCloud = async (showToast: boolean = false) => {
     if (!isSupabaseConfigured()) return;
@@ -300,9 +344,21 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     setStudents(getRegisteredStudentsForGroup(activeGroup));
   }, [activeGroup]);
 
-  // Sync students from Supabase if configured
+  // Sync students from Supabase if configured (on change & on realtime/profiles updates)
   useEffect(() => {
     refreshFromCloud(false);
+  }, [activeGroup, activeSubject.id]);
+
+  useEffect(() => {
+    const handleRemoteRefresh = () => {
+      refreshFromCloud(false);
+    };
+    window.addEventListener('study_os_profiles_updated', handleRemoteRefresh);
+    window.addEventListener('study_os_global_state_updated', handleRemoteRefresh);
+    return () => {
+      window.removeEventListener('study_os_profiles_updated', handleRemoteRefresh);
+      window.removeEventListener('study_os_global_state_updated', handleRemoteRefresh);
+    };
   }, [activeGroup, activeSubject.id]);
 
   // Calendar days of the selected academic month
@@ -465,6 +521,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         return updatedStudent;
       });
       saveGroupStudents(activeGroup, updated);
+      syncStudentTeacherNoteToDb(studentId, subjId, note).catch(() => {});
       return updated;
     });
   };
@@ -474,6 +531,19 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     if (!selectedStudentForReset) return;
     const { student, workId, subjectId } = selectedStudentForReset;
     handleSetGrade(student.studentId, subjectId, workId, null);
+    setStudents(prev => {
+      const updated = prev.map(st => {
+        if (st.studentId !== student.studentId) return st;
+        const nextAttempts = { ...(st.testAttempts || {}) };
+        if (Array.isArray(nextAttempts[subjectId])) {
+          nextAttempts[subjectId] = nextAttempts[subjectId].filter(a => a.topicId !== workId);
+        }
+        return { ...st, testAttempts: nextAttempts };
+      });
+      saveGroupStudents(activeGroup, updated);
+      return updated;
+    });
+    resetStudentTopicAttemptInDb(student.studentId, subjectId, workId).catch(() => {});
     setSelectedStudentForReset(null);
   };
 
@@ -741,7 +811,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             Выберите предмет для отображения:
           </span>
           <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hidden sm:inline">
-            Всего 8 дисциплин колледжа
+            Всего {subjectsList.length} дисциплин
           </span>
         </div>
 
@@ -825,15 +895,27 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchFilter}
-                  onChange={(e) => setSearchFilter(e.target.value)}
-                  placeholder="Поиск по фамилии..."
-                  className="w-full pl-9 pr-3 py-2 sm:py-1.5 text-base sm:text-xs rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="relative flex-1 sm:w-64">
+                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchFilter}
+                    onChange={(e) => setSearchFilter(e.target.value)}
+                    placeholder="Поиск по фамилии..."
+                    className="w-full pl-9 pr-3 py-2 sm:py-1.5 text-base sm:text-xs rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAddStudentModalOpen(true)}
+                  className="px-3 py-2 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs transition-colors"
+                  title="Добавить студента в журнал группы"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Добавить студента</span>
+                  <span className="sm:hidden">+ Студент</span>
+                </button>
               </div>
             </div>
 
@@ -1731,13 +1813,23 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#181B21] flex items-center justify-between">
-              <span className="text-xs text-gray-500">
-                Все выставленные оценки моментально сохраняются и пересчитывают средний балл.
-              </span>
+            <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#181B21] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleRemoveStudentFromJournal(selectedStudent)}
+                  className="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Удалить из журнала</span>
+                </button>
+                <span className="text-xs text-gray-500 hidden sm:inline">
+                  Все оценки моментально сохраняются и пересчитывают средний балл.
+                </span>
+              </div>
               <button
                 onClick={() => setSelectedStudent(null)}
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors shadow-xs"
+                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors shadow-xs cursor-pointer"
               >
                 Закрыть карточку
               </button>
@@ -1782,6 +1874,81 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 Да, сбросить попытку
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Student to Journal Modal */}
+      {isAddStudentModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setIsAddStudentModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
+              <div className="flex items-center gap-2.5">
+                <UserPlus className="w-5 h-5 text-indigo-600" />
+                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  Добавить студента в журнал ({activeGroup})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddStudentModalOpen(false)}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddStudentToJournal} className="space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  ФИО учащегося:
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Например: Петров Иван Сергеевич"
+                  value={newStudentName}
+                  onChange={(e) => setNewStudentName(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  Email (необязательно):
+                </label>
+                <input
+                  type="email"
+                  placeholder="student@lidacollege.by"
+                  value={newStudentEmail}
+                  onChange={(e) => setNewStudentEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                <button
+                  type="button"
+                  onClick={() => setIsAddStudentModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Добавить в журнал</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

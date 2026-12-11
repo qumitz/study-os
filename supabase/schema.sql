@@ -234,3 +234,27 @@ create policy "practical_submissions_upsert"
 
 create index if not exists idx_practical_submissions_group on public.practical_submissions(group_name, subject_id);
 create index if not exists idx_practical_submissions_student on public.practical_submissions(student_id);
+
+-- =========================================================================
+-- 11. Глобальное состояние платформы (группы, преподаватели, расписание, дисциплины, темы, тесты, чекпоинты)
+-- =========================================================================
+create table if not exists public.site_state (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.site_state enable row level security;
+
+drop policy if exists "site_state_select_public" on public.site_state;
+create policy "site_state_select_public"
+  on public.site_state for select
+  to authenticated, anon
+  using (true);
+
+drop policy if exists "site_state_all_open" on public.site_state;
+create policy "site_state_all_open"
+  on public.site_state for all
+  to authenticated, anon
+  using (true)
+  with check (true);

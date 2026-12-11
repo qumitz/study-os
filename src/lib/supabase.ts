@@ -415,12 +415,23 @@ export async function updateUserProfileName(userId: string, newName: string): Pr
    STUDENT PROGRESS & GRADES DATABASE APIS
    ========================================================================= */
 
+function extractTopicGradesOnly(rawGrades: any): Record<string, { score: number; completedAt: string }> {
+  if (!rawGrades || typeof rawGrades !== 'object') return {};
+  const clean: Record<string, { score: number; completedAt: string }> = {};
+  Object.entries(rawGrades).forEach(([k, v]) => {
+    if (!k.startsWith('_') && v && typeof v === 'object' && typeof (v as any).score === 'number') {
+      clean[k] = v as { score: number; completedAt: string };
+    }
+  });
+  return clean;
+}
+
 /**
  * Fetch all subject progress records for a user from Supabase
  */
 export async function fetchAllUserProgressFromDb(userId: string): Promise<Record<string, StudentProgress>> {
   const client = getSupabaseClient();
-  if (!client || !userId) return {};
+  if (!client || !userId || !isValidUuid(userId)) return {};
 
   try {
     const { data, error } = await client
@@ -434,7 +445,7 @@ export async function fetchAllUserProgressFromDb(userId: string): Promise<Record
     data.forEach((row: any) => {
       result[row.subject_id] = {
         topicStatuses: (row.topic_statuses as Record<string, TopicStatus>) || {},
-        grades: (row.grades as Record<string, { score: number; completedAt: string }>) || {}
+        grades: extractTopicGradesOnly(row.grades)
       };
     });
     return result;
@@ -449,7 +460,7 @@ export async function fetchAllUserProgressFromDb(userId: string): Promise<Record
  */
 export async function fetchStudentProgressFromDb(userId: string, subjectId: string): Promise<StudentProgress | null> {
   const client = getSupabaseClient();
-  if (!client) return null;
+  if (!client || !userId || !isValidUuid(userId)) return null;
 
   try {
     const { data, error } = await client
@@ -463,7 +474,7 @@ export async function fetchStudentProgressFromDb(userId: string, subjectId: stri
 
     return {
       topicStatuses: (data.topic_statuses as Record<string, TopicStatus>) || {},
-      grades: (data.grades as Record<string, { score: number; completedAt: string }>) || {}
+      grades: extractTopicGradesOnly(data.grades)
     };
   } catch (e) {
     console.warn('Error loading progress from Supabase:', e);
@@ -472,20 +483,41 @@ export async function fetchStudentProgressFromDb(userId: string, subjectId: stri
 }
 
 /**
- * Sync student progress to Supabase database in background
+ * Sync student progress to Supabase database in background without overwriting journal metadata (_*)
  */
 export async function syncProgressToDb(userId: string, subjectId: string, progress: StudentProgress): Promise<boolean> {
   const client = getSupabaseClient();
-  if (!client) return false;
+  if (!client || !userId || !isValidUuid(userId)) return false;
 
   try {
+    // Preserve internal journal keys (_dateGrades, _subjectGrades, _practicals, _testAttempts, _teacherNotes)
+    const { data: existingRow } = await client
+      .from('student_progress')
+      .select('grades')
+      .eq('user_id', userId)
+      .eq('subject_id', subjectId)
+      .maybeSingle();
+
+    const existingGrades = (existingRow?.grades as Record<string, any>) || {};
+    const preservedMeta: Record<string, any> = {};
+    Object.entries(existingGrades).forEach(([k, v]) => {
+      if (k.startsWith('_')) {
+        preservedMeta[k] = v;
+      }
+    });
+
+    const mergedGrades = {
+      ...preservedMeta,
+      ...(progress.grades || {})
+    };
+
     const { error } = await client
       .from('student_progress')
       .upsert({
         user_id: userId,
         subject_id: subjectId,
         topic_statuses: progress.topicStatuses,
-        grades: progress.grades,
+        grades: mergedGrades,
         updated_at: new Date().toISOString()
       }, { onConflict: 'user_id,subject_id' });
 
@@ -526,89 +558,103 @@ export async function fetchGroupStudentsFromDb(groupName: string, subjectId: str
     }
     if (profiles.length === 0) return [];
 
-    // 2. Fetch progress for all these students for this subject
+    // 2. Fetch progress for all these students across ALL subjects so journal & student card are complete
     const userIds = profiles.map(p => p.id);
     const { data: progressRows, error: progError } = await client
       .from('student_progress')
       .select('user_id, subject_id, topic_statuses, grades')
-      .eq('subject_id', subjectId)
       .in('user_id', userIds);
 
     if (progError) {
       console.warn('Could not fetch progress rows:', progError.message);
     }
 
-    const progressMap: Record<string, any> = {};
+    const progressByUser: Record<string, Record<string, any>> = {};
     if (progressRows) {
       progressRows.forEach((r: any) => {
-        progressMap[r.user_id] = r.grades || {};
+        if (!progressByUser[r.user_id]) progressByUser[r.user_id] = {};
+        progressByUser[r.user_id][r.subject_id] = r.grades || {};
       });
     }
 
-    // 3. Assemble StudentGradeRecords
+    // 3. Assemble StudentGradeRecords across all subjects
     const records: StudentGradeRecord[] = profiles.map(p => {
-      const studentGrades = progressMap[p.id] || {};
+      const userSubjs = progressByUser[p.id] || {};
       const topicGrades: Record<string, number | null> = {};
-      const subjectGrades: Record<string, Record<string, number | null>> = {
-        [subjectId]: {}
+      const subjectGrades: Record<string, Record<string, number | null>> = {};
+      const subjectAverages: Record<string, number> = {};
+      const dateGrades: Record<string, Record<string, number | string | null>> = {};
+      const testAttempts: NonNullable<StudentGradeRecord['testAttempts']> = {};
+      const teacherNotes: Record<string, string> = {};
+      const practicalStatuses: Record<number, 'submitted' | 'graded' | 'not_submitted'> = {
+        1: 'not_submitted',
+        2: 'not_submitted',
+        3: 'not_submitted',
+        4: 'not_submitted'
       };
-      const dateGrades: Record<string, Record<string, number | string | null>> = {
-        [subjectId]: {}
-      };
-      let total = 0;
-      let count = 0;
 
-      // Extract date grades from _dateGrades
-      if (studentGrades._dateGrades && typeof studentGrades._dateGrades === 'object') {
-        Object.entries(studentGrades._dateGrades).forEach(([dateStr, val]) => {
-          if (val !== undefined && val !== null && val !== '') {
-            dateGrades[subjectId][dateStr] = val as number | string;
+      Object.entries(userSubjs).forEach(([sId, studentGrades]) => {
+        subjectGrades[sId] = {};
+        dateGrades[sId] = {};
+
+        if (studentGrades._dateGrades && typeof studentGrades._dateGrades === 'object') {
+          Object.entries(studentGrades._dateGrades).forEach(([dateStr, val]) => {
+            if (val !== undefined && val !== null && val !== '') {
+              dateGrades[sId][dateStr] = val as number | string;
+            }
+          });
+        }
+
+        if (studentGrades._subjectGrades && typeof studentGrades._subjectGrades === 'object') {
+          Object.entries(studentGrades._subjectGrades).forEach(([workId, val]) => {
+            if (typeof val === 'number') {
+              subjectGrades[sId][workId] = val;
+            }
+          });
+        }
+
+        if (Array.isArray(studentGrades._testAttempts)) {
+          testAttempts[sId] = studentGrades._testAttempts;
+        }
+
+        if (typeof studentGrades._teacherNotes === 'string' && studentGrades._teacherNotes.trim()) {
+          teacherNotes[sId] = studentGrades._teacherNotes;
+        }
+
+        Object.entries(studentGrades).forEach(([tId, val]) => {
+          if (!tId.startsWith('_') && typeof (val as any)?.score === 'number') {
+            const score = (val as any).score;
+            if (sId === 'secbasics') {
+              topicGrades[tId] = score;
+            }
+            subjectGrades[sId][tId] = score;
           }
         });
-      }
 
-      // Extract subject grades from _subjectGrades
-      if (studentGrades._subjectGrades && typeof studentGrades._subjectGrades === 'object') {
-        Object.entries(studentGrades._subjectGrades).forEach(([workId, val]) => {
-          if (typeof val === 'number') {
-            subjectGrades[subjectId][workId] = val;
-          }
-        });
-      }
+        if (sId === subjectId && studentGrades._practicals && typeof studentGrades._practicals === 'object') {
+          Object.values(studentGrades._practicals).forEach((sub: any) => {
+            if (sub && sub.workNumber) {
+              practicalStatuses[sub.workNumber] = sub.status === 'graded' ? 'graded' : 'submitted';
+            }
+          });
+        }
 
-      // Extract topic test scores
-      Object.entries(studentGrades).forEach(([tId, val]) => {
-        if (!tId.startsWith('_') && typeof (val as any)?.score === 'number') {
-          const score = (val as any).score;
-          topicGrades[tId] = score;
-          subjectGrades[subjectId][tId] = score;
-          total += score;
-          count++;
+        const validTopicScores = Object.values(subjectGrades[sId]).filter(
+          (v): v is number => typeof v === 'number' && v > 0
+        );
+        const validDateScores = Object.values(dateGrades[sId]).filter(
+          (v): v is number => typeof v === 'number' && v > 0
+        );
+        const allValid = validTopicScores.length > 0 ? validTopicScores : validDateScores;
+        if (allValid.length > 0) {
+          subjectAverages[sId] = Math.round((allValid.reduce((a, b) => a + b, 0) / allValid.length) * 10) / 10;
         }
       });
 
-      // Calculate subject average
-      const validScores = Object.values(subjectGrades[subjectId]).filter(
-        (v): v is number => typeof v === 'number' && v > 0
-      );
-      const avg = validScores.length > 0
-        ? Math.round((validScores.reduce((a, b) => a + b, 0) / validScores.length) * 10) / 10
-        : (count > 0 ? Math.round((total / count) * 10) / 10 : 0);
-
-      // Check practical statuses from _practicals
-      const practicalStatuses: Record<number, 'submitted' | 'graded' | 'not_submitted'> = {
-        1: count >= 1 ? 'graded' : 'not_submitted',
-        2: count >= 3 ? 'graded' : 'not_submitted',
-        3: count >= 5 ? 'graded' : 'not_submitted',
-        4: count >= 7 ? 'graded' : 'not_submitted'
-      };
-      if (studentGrades._practicals && typeof studentGrades._practicals === 'object') {
-        Object.values(studentGrades._practicals).forEach((sub: any) => {
-          if (sub && sub.workNumber) {
-            practicalStatuses[sub.workNumber] = sub.status === 'graded' ? 'graded' : 'submitted';
-          }
-        });
-      }
+      const validAvgs = Object.values(subjectAverages).filter(v => v > 0);
+      const overallAvg = validAvgs.length > 0
+        ? Math.round((validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length) * 10) / 10
+        : 0;
 
       return {
         studentId: p.id,
@@ -616,10 +662,12 @@ export async function fetchGroupStudentsFromDb(groupName: string, subjectId: str
         group: p.group_name || groupName,
         topicGrades,
         subjectGrades,
-        subjectAverages: { [subjectId]: avg },
+        subjectAverages,
         dateGrades,
+        testAttempts,
+        teacherNotes,
         practicalStatuses,
-        averageScore: avg
+        averageScore: overallAvg
       };
     });
 
@@ -741,6 +789,162 @@ export async function syncStudentSubjectGradeToDb(
 }
 
 /**
+ * Sync a student's test attempt details to Supabase in real-time
+ */
+export async function syncStudentTestAttemptToDb(
+  studentId: string,
+  subjectId: string,
+  attempt: {
+    topicId: string;
+    topicCode?: string;
+    topicTitle?: string;
+    score: number;
+    completedAt: string;
+    date: string;
+    correctCount?: number;
+    totalQuestions?: number;
+    answers?: Record<number, number>;
+  }
+): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client || !studentId || !isValidUuid(studentId)) return false;
+
+  try {
+    const { data: existingRow } = await client
+      .from('student_progress')
+      .select('topic_statuses, grades')
+      .eq('user_id', studentId)
+      .eq('subject_id', subjectId)
+      .maybeSingle();
+
+    const currentGrades = (existingRow?.grades as Record<string, any>) || {};
+    const existingAttempts = Array.isArray(currentGrades._testAttempts) ? currentGrades._testAttempts : [];
+    const nextAttempts = [
+      ...existingAttempts.filter((a: any) => a?.topicId !== attempt.topicId),
+      attempt
+    ];
+
+    const nextGrades = {
+      ...currentGrades,
+      _testAttempts: nextAttempts
+    };
+
+    const { error } = await client
+      .from('student_progress')
+      .upsert({
+        user_id: studentId,
+        subject_id: subjectId,
+        topic_statuses: existingRow?.topic_statuses || {},
+        grades: nextGrades,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,subject_id' });
+
+    return !error;
+  } catch (e) {
+    console.warn('Exception in syncStudentTestAttemptToDb:', e);
+    return false;
+  }
+}
+
+/**
+ * Reset a student's test attempt and topic completion in Supabase so they can retake the test
+ */
+export async function resetStudentTopicAttemptInDb(
+  studentId: string,
+  subjectId: string,
+  topicId: string
+): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client || !studentId || !isValidUuid(studentId)) return false;
+
+  try {
+    const { data: existingRow } = await client
+      .from('student_progress')
+      .select('topic_statuses, grades')
+      .eq('user_id', studentId)
+      .eq('subject_id', subjectId)
+      .maybeSingle();
+
+    if (!existingRow) return true;
+
+    const nextStatuses = { ...((existingRow.topic_statuses as Record<string, any>) || {}) };
+    if (nextStatuses[topicId] === 'completed') {
+      nextStatuses[topicId] = 'in_progress';
+    }
+
+    const nextGrades = { ...((existingRow.grades as Record<string, any>) || {}) };
+    delete nextGrades[topicId];
+
+    if (nextGrades._subjectGrades && typeof nextGrades._subjectGrades === 'object') {
+      const subGrades = { ...nextGrades._subjectGrades };
+      delete subGrades[topicId];
+      nextGrades._subjectGrades = subGrades;
+    }
+
+    if (Array.isArray(nextGrades._testAttempts)) {
+      nextGrades._testAttempts = nextGrades._testAttempts.filter((a: any) => a?.topicId !== topicId);
+    }
+
+    const { error } = await client
+      .from('student_progress')
+      .upsert({
+        user_id: studentId,
+        subject_id: subjectId,
+        topic_statuses: nextStatuses,
+        grades: nextGrades,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,subject_id' });
+
+    return !error;
+  } catch (e) {
+    console.warn('Exception in resetStudentTopicAttemptInDb:', e);
+    return false;
+  }
+}
+
+/**
+ * Sync teacher note for a student & subject to Supabase
+ */
+export async function syncStudentTeacherNoteToDb(
+  studentId: string,
+  subjectId: string,
+  note: string
+): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client || !studentId || !isValidUuid(studentId)) return false;
+
+  try {
+    const { data: existingRow } = await client
+      .from('student_progress')
+      .select('topic_statuses, grades')
+      .eq('user_id', studentId)
+      .eq('subject_id', subjectId)
+      .maybeSingle();
+
+    const currentGrades = (existingRow?.grades as Record<string, any>) || {};
+    const nextGrades = {
+      ...currentGrades,
+      _teacherNotes: note
+    };
+
+    const { error } = await client
+      .from('student_progress')
+      .upsert({
+        user_id: studentId,
+        subject_id: subjectId,
+        topic_statuses: existingRow?.topic_statuses || {},
+        grades: nextGrades,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,subject_id' });
+
+    return !error;
+  } catch (e) {
+    console.warn('Exception in syncStudentTeacherNoteToDb:', e);
+    return false;
+  }
+}
+
+/**
  * Sync group students roster to Supabase (creates student progress rows and profiles if missing)
  */
 export async function syncGroupStudentsRosterToDb(
@@ -756,11 +960,12 @@ export async function syncGroupStudentsRosterToDb(
     try {
       const { data: existingRow } = await client
         .from('student_progress')
-        .select('grades')
+        .select('topic_statuses, grades')
         .eq('user_id', st.studentId)
         .eq('subject_id', subjectId)
         .maybeSingle();
 
+      const existingStatuses = (existingRow?.topic_statuses as Record<string, any>) || {};
       const existingGrades = (existingRow?.grades as Record<string, any>) || {};
       const localDateGrades = st.dateGrades?.[subjectId] || {};
       const localSubjectGrades = st.subjectGrades?.[subjectId] || {};
@@ -779,7 +984,7 @@ export async function syncGroupStudentsRosterToDb(
         .upsert({
           user_id: st.studentId,
           subject_id: subjectId,
-          topic_statuses: {},
+          topic_statuses: existingStatuses,
           grades: {
             ...existingGrades,
             _dateGrades: mergedDateGrades,
@@ -1199,6 +1404,9 @@ export async function fetchGroupPracticalSubmissionsFromDb(
     const { data, error } = await query;
     if (!error && Array.isArray(data)) {
       data.forEach((row: any) => {
+        if (!row || row.id === '__study_os_global_state__' || row.group_name === '__SYSTEM__' || Number(row.work_number) === 0) {
+          return;
+        }
         const sub: PracticalSubmission = {
           id: row.id,
           studentId: row.student_id,
@@ -1305,6 +1513,9 @@ export async function fetchStudentPracticalSubmissionsFromDb(
     const { data } = await query;
     if (Array.isArray(data)) {
       data.forEach((row: any) => {
+        if (!row || row.id === '__study_os_global_state__' || row.group_name === '__SYSTEM__' || Number(row.work_number) === 0) {
+          return;
+        }
         const sub: PracticalSubmission = {
           id: row.id,
           studentId: row.student_id,

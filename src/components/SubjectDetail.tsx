@@ -51,6 +51,12 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
   initialViewMode
 }) => {
   const [viewMode, setViewMode] = useState<'tree' | 'list' | 'practicals' | 'tests'>(initialViewMode || 'tree');
+
+  useEffect(() => {
+    if (initialViewMode) {
+      setViewMode(initialViewMode);
+    }
+  }, [initialViewMode]);
   const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null);
   const [showFastForwardModal, setShowFastForwardModal] = useState<boolean>(false);
   const [fastForwardTopicId, setFastForwardTopicId] = useState<string | undefined>(undefined);
@@ -82,7 +88,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
   const completedTopicsCount = subject.topics.filter(
     t => progress.topicStatuses[t.id] === 'completed'
   ).length;
-  const progressPercent = Math.round((completedTopicsCount / totalTopics) * 100);
+  const progressPercent = totalTopics > 0 ? Math.round((completedTopicsCount / totalTopics) * 100) : 0;
 
   // Find next recommended topic (the first one with 'in_progress' status)
   const recommendedTopic = subject.topics.find(
@@ -211,8 +217,8 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
         >
           <FlaskConical className="w-4 h-4" />
           <span>
-            <span className="sm:hidden">Практика (4)</span>
-            <span className="hidden sm:inline">Практические работы (4)</span>
+            <span className="sm:hidden">Практика ({subject.practicalWorks.length})</span>
+            <span className="hidden sm:inline">Практика и самостойки ({subject.practicalWorks.length})</span>
           </span>
         </button>
 
@@ -242,7 +248,11 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                 : 'Перемещайте карту мышкой и нажимайте на доступные узлы тем, чтобы открыть конспект и пройти тест.'}
             </span>
             <div className="text-[11px] sm:text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] truncate max-w-full">
-              {isTeacherOrAdmin ? 'Доступ ко всем темам открыт' : `Текущая тема: ${recommendedTopic.code} — ${recommendedTopic.title}`}
+              {isTeacherOrAdmin
+                ? 'Доступ ко всем темам открыт'
+                : recommendedTopic
+                ? `Текущая тема: ${recommendedTopic.code} — ${recommendedTopic.title}`
+                : 'Темы пока не добавлены'}
             </div>
             {isTeacherOrAdmin && (
               <button
@@ -363,6 +373,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
           {/* Right Column: Recommended Topic & Donut Chart (Moodboard exact match) */}
           <div className="space-y-6">
             {/* Recommended Topic Card */}
+            {recommendedTopic && (
             <div className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-sm space-y-3">
               <span className="text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] uppercase tracking-wider">
                 Рекомендуемая тема
@@ -380,6 +391,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                 Перейти к изучению
               </button>
             </div>
+            )}
 
             {/* Circular Progress Gauge */}
             <div className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-sm flex flex-col items-center text-center space-y-4">
@@ -440,8 +452,18 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
               <div key={pr.id} className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-sm flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
-                      Практическая работа № {pr.number}
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
+                      pr.workType === 'independent'
+                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                        : pr.workType === 'lab'
+                        ? 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300'
+                        : 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                    }`}>
+                      {pr.workType === 'independent'
+                        ? `Самостоятельная работа № ${pr.number}`
+                        : pr.workType === 'lab'
+                        ? `Лабораторная работа № ${pr.number}`
+                        : `Практическая работа № ${pr.number}`}
                     </span>
                     <span className="text-xs text-[#6B7280] dark:text-[#8E95A2]">
                       {pr.hours} учебных часа

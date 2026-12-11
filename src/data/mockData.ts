@@ -6,21 +6,7 @@ export const availableGroups: CollegeGroup[] = [
     name: '37В',
     course: 3,
     specialty: 'ПОИТ / ТЭСВТ (Лидский колледж)',
-    subjectIds: ['secbasics', 'pms', 'tesvt', 'stoi', 'pspi', 'rmp', 'sapr', 'tsi']
-  },
-  {
-    id: '36v',
-    name: '36В',
-    course: 3,
-    specialty: 'ТЭСВТ (Лидский колледж)',
-    subjectIds: ['secbasics', 'pms', 'tesvt', 'stoi']
-  },
-  {
-    id: '35v',
-    name: '35В',
-    course: 3,
-    specialty: 'ПОИТ (Лидский колледж)',
-    subjectIds: ['secbasics', 'rmp', 'sapr', 'tsi']
+    subjectIds: ['secbasics', 'pms', 'tesvt', 'network', 'pspi', 'mobile', 'cad', 'tsi']
   }
 ];
 

@@ -52,6 +52,7 @@ export interface PracticalWork {
   number: number;
   title: string;
   hours: number;
+  workType?: 'practical' | 'lab' | 'independent'; // Практическая, лабораторная или самостоятельная работа
   goals: string;
   tasks: string[];
   sampleReport: string;
@@ -165,6 +166,7 @@ export interface ScheduleItem {
   time: string; // e.g. "08:30 - 10:00"
   room: string; // e.g. "Ауд. 312"
   teacher: string; // e.g. "Селедцов А.И."
+  group?: string; // e.g. "37В"
   color?: string;
   notes?: string;
 }

@@ -19,7 +19,7 @@ import {
   Quote, 
   Code 
 } from 'lucide-react';
-import { Topic, Question } from '../types';
+import { Topic, Question, Section, TopicTest } from '../types';
 import { extractImagesFromClipboard, extractImagesFromFiles, formatMarkdownImage } from '../lib/imageUtils';
 import { SynopsisViewer } from './SynopsisViewer';
 
@@ -28,19 +28,27 @@ interface AdminTopicEditorProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (updatedTopic: Topic) => void;
+  sections?: Section[];
+  allTopics?: Topic[];
 }
 
 export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
   topic,
   isOpen,
   onClose,
-  onSave
+  onSave,
+  sections,
+  allTopics
 }) => {
   if (!isOpen) return null;
 
+  const [code, setCode] = useState(topic.code);
   const [title, setTitle] = useState(topic.title);
   const [shortDesc, setShortDesc] = useState(topic.shortDescription);
   const [hours, setHours] = useState(topic.hours);
+  const [sectionId, setSectionId] = useState(topic.sectionId);
+  const [isExam, setIsExam] = useState(Boolean(topic.isExam));
+  const [prerequisites, setPrerequisites] = useState<string[]>(topic.prerequisites || []);
   const [summary, setSummary] = useState(topic.synopsis.summary);
   const [content, setContent] = useState(topic.synopsis.content);
   const [keyPointsText, setKeyPointsText] = useState(topic.synopsis.keyPoints.join('\n'));
@@ -54,8 +62,22 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Test questions
+  // Test / Самостойка state (can be enabled even if topic didn't have a test before)
+  const [hasTest, setHasTest] = useState<boolean>(Boolean(topic.test));
+  const [testTitle, setTestTitle] = useState<string>(topic.test?.title || `Тест по теме ${topic.code}: ${topic.title}`);
+  const [testDuration, setTestDuration] = useState<number>(topic.test?.durationMinutes ?? 15);
+  const [testMaxScore, setTestMaxScore] = useState<number>(topic.test?.maxScore ?? 10);
   const [questions, setQuestions] = useState<Question[]>(topic.test?.questions || []);
+
+  const handleEnableTest = () => {
+    setHasTest(true);
+    if (!testTitle.trim()) {
+      setTestTitle(`Тест по теме ${code}: ${title}`);
+    }
+    if (questions.length === 0) {
+      handleAddQuestion();
+    }
+  };
 
   const handleAddQuestion = () => {
     const newQ: Question = {
@@ -195,21 +217,32 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
   };
 
   const handleSave = () => {
+    const builtTest: TopicTest | undefined = hasTest
+      ? {
+          id: topic.test?.id || `test-${topic.id}-${Date.now()}`,
+          title: testTitle.trim() || `Тест по теме ${code}`,
+          durationMinutes: Math.max(1, Number(testDuration) || 15),
+          maxScore: Math.max(1, Number(testMaxScore) || 10),
+          questions
+        }
+      : undefined;
+
     const updated: Topic = {
       ...topic,
-      title,
+      code: code.trim() || topic.code,
+      title: title.trim() || topic.title,
       shortDescription: shortDesc,
-      hours: Number(hours),
+      hours: Number(hours) || 0,
+      sectionId,
+      isExam,
+      prerequisites,
       synopsis: {
         ...topic.synopsis,
         summary,
         keyPoints: keyPointsText.split('\n').filter(p => p.trim().length > 0),
         content
       },
-      test: topic.test ? {
-        ...topic.test,
-        questions
-      } : undefined
+      test: builtTest
     };
 
     onSave(updated);
@@ -261,9 +294,19 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
 
         {/* Form Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
-          {/* Title & Hours */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div className="sm:col-span-3 space-y-1">
+          {/* Code, Title, Hours, Section & Type */}
+          <div className="grid grid-cols-1 sm:grid-cols-6 gap-3">
+            <div className="sm:col-span-1 space-y-1">
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">Код</label>
+              <input
+                type="text"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="1.1"
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white font-mono font-bold"
+              />
+            </div>
+            <div className="sm:col-span-4 space-y-1">
               <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">Название темы</label>
               <input
                 type="text"
@@ -272,16 +315,84 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
               />
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">Часы (по КТП)</label>
+            <div className="sm:col-span-1 space-y-1">
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">Часы</label>
               <input
                 type="number"
+                min={0}
                 value={hours}
                 onChange={(e) => setHours(Number(e.target.value))}
-                className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
               />
             </div>
           </div>
+
+          {/* Section & Exam/Самостойка flag */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            {sections && sections.length > 0 && (
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">Раздел дисциплины</label>
+                <select
+                  value={sectionId}
+                  onChange={(e) => setSectionId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white cursor-pointer"
+                >
+                  {sections.map(sec => (
+                    <option key={sec.id} value={sec.id}>
+                      {sec.romanNum}: {sec.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isExam}
+                onChange={(e) => setIsExam(e.target.checked)}
+                className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500"
+              />
+              <div className="text-xs">
+                <span className="font-semibold text-gray-800 dark:text-gray-200 block">
+                  Контрольная / Самостоятельная работа (ОКР)
+                </span>
+                <span className="text-[11px] text-gray-500">Выделяется особым значком контроля</span>
+              </div>
+            </label>
+          </div>
+
+          {/* Prerequisites selector (if allTopics provided) */}
+          {allTopics && allTopics.filter(t => t.id !== topic.id).length > 0 && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">
+                Предыдущие темы для открытия на карте (пререквизиты):
+              </label>
+              <div className="max-h-28 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 flex flex-wrap gap-1.5">
+                {allTopics.filter(t => t.id !== topic.id).map(t => {
+                  const checked = prerequisites.includes(t.id);
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        setPrerequisites(prev =>
+                          checked ? prev.filter(id => id !== t.id) : [...prev, t.id]
+                        );
+                      }}
+                      className={`px-2 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                        checked
+                          ? 'bg-blue-600 border-blue-600 text-white'
+                          : 'bg-white dark:bg-[#15181E] border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'
+                      }`}
+                    >
+                      {t.code} {t.title.slice(0, 22)}{t.title.length > 22 ? '…' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Short description */}
           <div className="space-y-1">
@@ -492,87 +603,176 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
             )}
           </div>
 
-          {/* Questions Editor */}
-          {topic.test && (
-            <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-800">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
-                  Вопросы теста ({questions.length} шт.)
-                </h4>
+          {/* Questions & Test / Самостойка Editor */}
+          <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-800">
+            {!hasTest ? (
+              <div className="p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-[#181B21] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                    Тест / Самостоятельная работа не прикреплены
+                  </h4>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Добавьте проверочный тест или самостоятельную работу с вопросами и автоматической оценкой.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={handleAddQuestion}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-100 cursor-pointer"
+                  onClick={handleEnableTest}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Добавить вопрос</span>
+                  <Plus className="w-4 h-4" />
+                  <span>Добавить тест / самостойку</span>
                 </button>
               </div>
+            ) : (
+              <>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                    Тест / Самостойка ({questions.length} вопр.)
+                  </h4>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAddQuestion}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-100 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Добавить вопрос</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHasTest(false)}
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Убрать тест</span>
+                    </button>
+                  </div>
+                </div>
 
-              <div className="space-y-4">
-                {questions.map((q, qIdx) => (
-                  <div key={q.id || qIdx} className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#181B21] space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-gray-500">Вопрос №{qIdx + 1}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteQuestion(qIdx)}
-                        className="text-rose-500 hover:text-rose-700 text-xs flex items-center gap-1 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Удалить</span>
-                      </button>
-                    </div>
-
+                {/* Test metadata */}
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800">
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="text-[11px] font-semibold text-gray-500">Название теста / работы</label>
                     <input
                       type="text"
-                      value={q.question}
-                      onChange={(e) => handleUpdateQuestion(qIdx, { question: e.target.value })}
-                      placeholder="Текст вопроса..."
-                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-medium"
-                    />
-
-                    {/* Options */}
-                    <div className="space-y-1.5 pl-2">
-                      {q.options.map((opt, optIdx) => (
-                        <div key={optIdx} className="flex items-center gap-2">
-                          <input
-                            type="radio"
-                            name={`correct-${qIdx}`}
-                            checked={q.correctIndex === optIdx}
-                            onChange={() => handleUpdateQuestion(qIdx, { correctIndex: optIdx })}
-                            className="text-blue-600"
-                            title="Отметить как правильный ответ"
-                          />
-                          <span className="text-xs font-bold text-gray-400 w-4">
-                            {String.fromCharCode(65 + optIdx)}:
-                          </span>
-                          <input
-                            type="text"
-                            value={opt}
-                            onChange={(e) => {
-                              const newOpts = [...q.options];
-                              newOpts[optIdx] = e.target.value;
-                              handleUpdateQuestion(qIdx, { options: newOpts });
-                            }}
-                            className="flex-1 px-2.5 py-1 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <input
-                      type="text"
-                      value={q.explanation}
-                      onChange={(e) => handleUpdateQuestion(qIdx, { explanation: e.target.value })}
-                      placeholder="Пояснение к правильному ответу..."
-                      className="w-full px-3 py-1 text-[11px] rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-500 italic"
+                      value={testTitle}
+                      onChange={(e) => setTestTitle(e.target.value)}
+                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
                     />
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-gray-500">Время (мин)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={180}
+                      value={testDuration}
+                      onChange={(e) => setTestDuration(Number(e.target.value))}
+                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-gray-500">Макс. балл</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={testMaxScore}
+                      onChange={(e) => setTestMaxScore(Number(e.target.value))}
+                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  {questions.map((q, qIdx) => (
+                    <div key={q.id || qIdx} className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#181B21] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-gray-500">Вопрос №{qIdx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteQuestion(qIdx)}
+                          className="text-rose-500 hover:text-rose-700 text-xs flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Удалить</span>
+                        </button>
+                      </div>
+
+                      <input
+                        type="text"
+                        value={q.question}
+                        onChange={(e) => handleUpdateQuestion(qIdx, { question: e.target.value })}
+                        placeholder="Текст вопроса..."
+                        className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-medium"
+                      />
+
+                      {/* Options */}
+                      <div className="space-y-1.5 pl-2">
+                        {q.options.map((opt, optIdx) => (
+                          <div key={optIdx} className="flex items-center gap-2">
+                            <input
+                              type="radio"
+                              name={`correct-${qIdx}`}
+                              checked={q.correctIndex === optIdx}
+                              onChange={() => handleUpdateQuestion(qIdx, { correctIndex: optIdx })}
+                              className="text-blue-600"
+                              title="Отметить как правильный ответ"
+                            />
+                            <span className="text-xs font-bold text-gray-400 w-4">
+                              {String.fromCharCode(65 + optIdx)}:
+                            </span>
+                            <input
+                              type="text"
+                              value={opt}
+                              onChange={(e) => {
+                                const newOpts = [...q.options];
+                                newOpts[optIdx] = e.target.value;
+                                handleUpdateQuestion(qIdx, { options: newOpts });
+                              }}
+                              className="flex-1 px-2.5 py-1 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                            />
+                            {q.options.length > 2 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const newOpts = q.options.filter((_, i) => i !== optIdx);
+                                  const nextCorrect = q.correctIndex >= newOpts.length ? 0 : q.correctIndex;
+                                  handleUpdateQuestion(qIdx, { options: newOpts, correctIndex: nextCorrect });
+                                }}
+                                className="p-1 text-gray-400 hover:text-rose-500 cursor-pointer"
+                                title="Удалить вариант"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                        {q.options.length < 6 && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateQuestion(qIdx, { options: [...q.options, `Вариант ${String.fromCharCode(65 + q.options.length)}`] })}
+                            className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline pl-6 cursor-pointer"
+                          >
+                            + Добавить вариант ответа
+                          </button>
+                        )}
+                      </div>
+
+                      <input
+                        type="text"
+                        value={q.explanation}
+                        onChange={(e) => handleUpdateQuestion(qIdx, { explanation: e.target.value })}
+                        placeholder="Пояснение к правильному ответу..."
+                        className="w-full px-3 py-1 text-[11px] rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-500 italic"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Modal Footer */}

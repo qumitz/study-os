@@ -13,6 +13,16 @@ import { SettingsView } from './components/SettingsView';
 import { MobileNav } from './components/MobileNav';
 import { allSubjects, getSubjectById, defaultSubjectId } from './data/allSubjects';
 import { applyGroupCheckpointsToProgress } from './lib/curriculumSync';
+import { attachSubjectToGroups } from './lib/groupRegistry';
+import {
+  bootstrapCloudSync,
+  patchGlobalCloudState,
+  subscribeToRealtimeSync,
+  fetchGlobalCloudState,
+  applyGlobalCloudStateToLocal,
+  wipeLocalProgressCaches,
+  LAST_RESET_EPOCH_KEY
+} from './lib/cloudSync';
 import { StudentProgress, TopicStatus, User, UserRole, Topic, Subject, ThemeMode, ScheduleItem } from './types';
 import { 
   getSupabaseClient, 
@@ -168,49 +178,30 @@ export default function App() {
     }
   });
 
-  // Combined subjects: official college subjects + custom admin subjects
-  const subjects = useMemo(() => {
-    return [...allSubjects, ...customSubjects];
-  }, [customSubjects]);
-
-  // Schedule items state
-  const [scheduleItems, setScheduleItems] = useState<ScheduleItem[]>(() => {
+  // Admin overrides for built-in and custom subjects (title, hours, sections, practicalWorks, etc.)
+  const [subjectOverrides, setSubjectOverrides] = useState<Record<string, Partial<Subject>>>(() => {
     try {
-      const saved = localStorage.getItem('study_os_schedule_items');
-      return saved ? JSON.parse(saved) : [];
+      const saved = localStorage.getItem('study_os_subject_overrides');
+      return saved ? JSON.parse(saved) : {};
     } catch (e) {
-      return [];
+      console.error('Failed to parse subject overrides', e);
+      return {};
     }
   });
 
-  const handleUpdateSchedule = (newItems: ScheduleItem[]) => {
-    setScheduleItems(newItems);
-    localStorage.setItem('study_os_schedule_items', JSON.stringify(newItems));
-  };
-
-  const handleAddSubject = (newSubject: Subject) => {
-    setCustomSubjects((prev) => {
-      const updated = [...prev, newSubject];
-      localStorage.setItem('study_os_custom_subjects', JSON.stringify(updated));
-      return updated;
-    });
-  };
-
-  const handleDeleteSubject = (subjectId: string) => {
-    setCustomSubjects((prev) => {
-      const updated = prev.filter((s) => s.id !== subjectId);
-      localStorage.setItem('study_os_custom_subjects', JSON.stringify(updated));
-      return updated;
-    });
-    if (activeSubjectId === subjectId) {
-      setActiveSubjectId(allSubjects[0]?.id || defaultSubjectId);
-    }
-  };
-
-  // Admin custom topics state (per-subject)
+  // Admin custom topics state (per-subject, for both built-in and custom subjects)
   const [customSubjectTopics, setCustomSubjectTopics] = useState<Record<string, Topic[]>>(() => {
     const result: Record<string, Topic[]> = {};
-    allSubjects.forEach((s) => {
+    const initialList = [...allSubjects];
+    try {
+      const savedCustom = localStorage.getItem('study_os_custom_subjects');
+      if (savedCustom) {
+        const parsedCustom: Subject[] = JSON.parse(savedCustom);
+        if (Array.isArray(parsedCustom)) initialList.push(...parsedCustom);
+      }
+    } catch {}
+
+    initialList.forEach((s) => {
       const saved = localStorage.getItem(`study_os_subject_topics_${s.id}`);
       if (saved) {
         try {
@@ -231,6 +222,123 @@ export default function App() {
     });
     return result;
   });
+
+  // Combined subjects: official college subjects + custom admin subjects, with overrides & custom topics applied
+  const subjects = useMemo(() => {
+    return [...allSubjects, ...customSubjects].map((base) => {
+      const override = subjectOverrides[base.id] || {};
+      const mergedTopics = customSubjectTopics[base.id] || override.topics || base.topics;
+      return {
+        ...base,
+        ...override,
+        topics: mergedTopics
+      };
+    });
+  }, [customSubjects, subjectOverrides, customSubjectTopics]);
+
+  // Schedule items state
+  const [scheduleItems, setScheduleItems] = useState<ScheduleItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('study_os_schedule_items');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  const handleUpdateSchedule = (newItems: ScheduleItem[]) => {
+    setScheduleItems(newItems);
+    localStorage.setItem('study_os_schedule_items', JSON.stringify(newItems));
+    patchGlobalCloudState({ scheduleItems: newItems }).catch(() => {});
+  };
+
+  const handleAddSubject = (newSubject: Subject, targetGroups: string[] = ['37В']) => {
+    setCustomSubjects((prev) => {
+      const updated = [...prev, newSubject];
+      localStorage.setItem('study_os_custom_subjects', JSON.stringify(updated));
+      patchGlobalCloudState({ customSubjects: updated }).catch(() => {});
+      return updated;
+    });
+    attachSubjectToGroups(newSubject.id, targetGroups);
+  };
+
+  const handleUpdateSubject = (subjectId: string, patch: Partial<Subject>) => {
+    if (patch.topics) {
+      const nextTopics = patch.topics;
+      setCustomSubjectTopics((prev) => {
+        localStorage.setItem(`study_os_subject_topics_${subjectId}`, JSON.stringify(nextTopics));
+        const nextMap = { ...prev, [subjectId]: nextTopics };
+        patchGlobalCloudState({ customSubjectTopics: nextMap }).catch(() => {});
+        return nextMap;
+      });
+    }
+
+    const isCustom = customSubjects.some((s) => s.id === subjectId);
+    if (isCustom) {
+      setCustomSubjects((prev) => {
+        const updated = prev.map((s) => (s.id === subjectId ? { ...s, ...patch } : s));
+        localStorage.setItem('study_os_custom_subjects', JSON.stringify(updated));
+        patchGlobalCloudState({ customSubjects: updated }).catch(() => {});
+        return updated;
+      });
+    } else {
+      setSubjectOverrides((prev) => {
+        const nextOverride = { ...(prev[subjectId] || {}), ...patch };
+        const updated = { ...prev, [subjectId]: nextOverride };
+        localStorage.setItem('study_os_subject_overrides', JSON.stringify(updated));
+        patchGlobalCloudState({ subjectOverrides: updated }).catch(() => {});
+        return updated;
+      });
+    }
+  };
+
+  const handleSaveSubjectTopics = (subjectId: string, nextTopics: Topic[]) => {
+    setCustomSubjectTopics((prev) => {
+      localStorage.setItem(`study_os_subject_topics_${subjectId}`, JSON.stringify(nextTopics));
+      const nextMap = { ...prev, [subjectId]: nextTopics };
+      patchGlobalCloudState({ customSubjectTopics: nextMap }).catch(() => {});
+      return nextMap;
+    });
+    const isCustom = customSubjects.some((s) => s.id === subjectId);
+    if (isCustom) {
+      setCustomSubjects((prev) => {
+        const updated = prev.map((s) => (s.id === subjectId ? { ...s, topics: nextTopics } : s));
+        localStorage.setItem('study_os_custom_subjects', JSON.stringify(updated));
+        patchGlobalCloudState({ customSubjects: updated }).catch(() => {});
+        return updated;
+      });
+    }
+  };
+
+  const handleResetSubject = (subjectId: string) => {
+    setSubjectOverrides((prev) => {
+      const updated = { ...prev };
+      delete updated[subjectId];
+      localStorage.setItem('study_os_subject_overrides', JSON.stringify(updated));
+      patchGlobalCloudState({ subjectOverrides: updated }).catch(() => {});
+      return updated;
+    });
+    setCustomSubjectTopics((prev) => {
+      const updated = { ...prev };
+      delete updated[subjectId];
+      localStorage.removeItem(`study_os_subject_topics_${subjectId}`);
+      patchGlobalCloudState({ customSubjectTopics: updated }).catch(() => {});
+      return updated;
+    });
+  };
+
+  const handleDeleteSubject = (subjectId: string) => {
+    setCustomSubjects((prev) => {
+      const updated = prev.filter((s) => s.id !== subjectId);
+      localStorage.setItem('study_os_custom_subjects', JSON.stringify(updated));
+      patchGlobalCloudState({ customSubjects: updated }).catch(() => {});
+      return updated;
+    });
+    localStorage.removeItem(`study_os_subject_topics_${subjectId}`);
+    if (activeSubjectId === subjectId) {
+      setActiveSubjectId(allSubjects[0]?.id || defaultSubjectId);
+    }
+  };
 
   // Navigation state
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
@@ -290,8 +398,96 @@ export default function App() {
     return loadUserProgressFromStorage(currentUser.id);
   });
 
-  // Whenever currentUser changes (sign in with another account, sign out): reload THEIR progress!
+  // Sync React states from localStorage after cloud hydration
+  const hydrateStatesFromCloudData = (cloudState: any) => {
+    if (!cloudState) return;
+    if (Array.isArray(cloudState.customSubjects)) {
+      setCustomSubjects(cloudState.customSubjects);
+    }
+    if (cloudState.subjectOverrides && typeof cloudState.subjectOverrides === 'object') {
+      setSubjectOverrides(cloudState.subjectOverrides);
+    }
+    if (cloudState.customSubjectTopics && typeof cloudState.customSubjectTopics === 'object') {
+      setCustomSubjectTopics(cloudState.customSubjectTopics);
+    }
+    if (Array.isArray(cloudState.scheduleItems)) {
+      setScheduleItems(cloudState.scheduleItems);
+    }
+    window.dispatchEvent(new CustomEvent('study_os_groups_updated'));
+    window.dispatchEvent(new CustomEvent('study_os_global_state_updated'));
+  };
+
+  // Bootstrap global cloud state & Realtime sync across all devices/users
+  const [cloudBootstrapped, setCloudBootstrapped] = useState<boolean>(!isSupabaseConfigured());
+
   useEffect(() => {
+    let isMounted = true;
+    if (!isSupabaseConfigured()) {
+      setCloudBootstrapped(true);
+      return;
+    }
+
+    bootstrapCloudSync().then((cloudState) => {
+      if (!isMounted) return;
+      if (cloudState) {
+        hydrateStatesFromCloudData(cloudState);
+      }
+      setCloudBootstrapped(true);
+    });
+
+    const unsubscribe = subscribeToRealtimeSync({
+      onGlobalStateChange: async () => {
+        const latest = await fetchGlobalCloudState();
+        if (!latest || !isMounted) return;
+        const cloudEpoch = Number(latest.progressResetEpoch || 0);
+        const localEpoch = Number(localStorage.getItem(LAST_RESET_EPOCH_KEY) || 0);
+        if (cloudEpoch > 0 && cloudEpoch !== localEpoch) {
+          wipeLocalProgressCaches(cloudEpoch);
+        }
+        applyGlobalCloudStateToLocal(latest);
+        hydrateStatesFromCloudData(latest);
+        window.dispatchEvent(new CustomEvent('study_os_progress_updated'));
+      },
+      onProgressChange: () => {
+        window.dispatchEvent(new CustomEvent('study_os_progress_updated'));
+      },
+      onPracticalsChange: () => {
+        window.dispatchEvent(new CustomEvent('study_os_practical_submissions_updated'));
+      },
+      onProfilesChange: () => {
+        window.dispatchEvent(new CustomEvent('study_os_profiles_updated'));
+      }
+    });
+
+    const handleVisibilityOrFocus = async () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      const latest = await fetchGlobalCloudState();
+      if (!latest || !isMounted) return;
+      const cloudEpoch = Number(latest.progressResetEpoch || 0);
+      const localEpoch = Number(localStorage.getItem(LAST_RESET_EPOCH_KEY) || 0);
+      if (cloudEpoch > 0 && cloudEpoch !== localEpoch) {
+        wipeLocalProgressCaches(cloudEpoch);
+      }
+      applyGlobalCloudStateToLocal(latest);
+      hydrateStatesFromCloudData(latest);
+      window.dispatchEvent(new CustomEvent('study_os_progress_updated'));
+      window.dispatchEvent(new CustomEvent('study_os_practical_submissions_updated'));
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, []);
+
+  // Whenever currentUser changes or cloud bootstrap completes: reload THEIR progress!
+  useEffect(() => {
+    if (!cloudBootstrapped) return;
     if (!currentUser.id) {
       setAllProgress(buildDefaultProgress());
       return;
@@ -322,25 +518,40 @@ export default function App() {
         }
       });
     }
-  }, [currentUser.id, currentUser.group, currentUser.role, subjects]);
+  }, [cloudBootstrapped, currentUser.id, currentUser.group, currentUser.role, subjects]);
 
   // Real-time synchronization when a teacher advances curriculum or grades
   useEffect(() => {
     const handleProgressUpdated = () => {
-      if (currentUser.id) {
-        setAllProgress(loadUserProgressFromStorage(currentUser.id));
+      if (!currentUser.id) return;
+      setAllProgress(loadUserProgressFromStorage(currentUser.id));
+      if (isSupabaseConfigured()) {
+        fetchAllUserProgressFromDb(currentUser.id).then((cloudProgress) => {
+          if (cloudProgress && Object.keys(cloudProgress).length > 0) {
+            setAllProgress((prev) => {
+              const merged = { ...prev };
+              subjects.forEach((subj) => {
+                if (cloudProgress[subj.id] && Object.keys(cloudProgress[subj.id].topicStatuses).length > 0) {
+                  let prog = cloudProgress[subj.id];
+                  if (currentUser.role === 'student' && currentUser.group) {
+                    prog = applyGroupCheckpointsToProgress(currentUser.group, subj, prog);
+                  }
+                  merged[subj.id] = prog;
+                  localStorage.setItem(`study_os_progress_${currentUser.id}_${subj.id}`, JSON.stringify(prog));
+                }
+              });
+              return merged;
+            });
+          }
+        });
       }
     };
     window.addEventListener('study_os_progress_updated', handleProgressUpdated);
     return () => window.removeEventListener('study_os_progress_updated', handleProgressUpdated);
   }, [currentUser.id, currentUser.group, currentUser.role, subjects]);
 
-  // Current active subject model with any admin overrides applied
-  const baseSubject = subjects.find(s => s.id === activeSubjectId) || getSubjectById(activeSubjectId) || subjects[0] || allSubjects[0];
-  const currentSubject: Subject = {
-    ...baseSubject,
-    topics: customSubjectTopics[baseSubject.id] || baseSubject.topics
-  };
+  // Current active subject model (already includes overrides & custom topics)
+  const currentSubject: Subject = subjects.find(s => s.id === activeSubjectId) || getSubjectById(activeSubjectId) || subjects[0] || allSubjects[0];
 
   const currentProgress: StudentProgress = allProgress[currentSubject.id] || {
     topicStatuses: {},
@@ -423,10 +634,12 @@ export default function App() {
       const existing = prev[currentSubject.id] || currentSubject.topics;
       const nextTopics = existing.map((t) => (t.id === updatedTopic.id ? updatedTopic : t));
       localStorage.setItem(`study_os_subject_topics_${currentSubject.id}`, JSON.stringify(nextTopics));
-      return {
+      const nextMap = {
         ...prev,
         [currentSubject.id]: nextTopics
       };
+      patchGlobalCloudState({ customSubjectTopics: nextMap }).catch(() => {});
+      return nextMap;
     });
   };
 
@@ -593,6 +806,11 @@ export default function App() {
               currentUser={currentUser}
               allSubjects={subjects}
               onAddSubject={handleAddSubject}
+              onUpdateSubject={handleUpdateSubject}
+              onSaveSubjectTopics={handleSaveSubjectTopics}
+              onResetSubject={handleResetSubject}
+              subjectOverrides={subjectOverrides}
+              customSubjectTopics={customSubjectTopics}
               onDeleteSubject={handleDeleteSubject}
               scheduleItems={scheduleItems}
               onUpdateSchedule={handleUpdateSchedule}
@@ -623,7 +841,12 @@ export default function App() {
               onSaveTopic={handleSaveTopic}
             />
           ) : activeTab === 'schedule' ? (
-            <ScheduleView currentUser={currentUser} allSubjects={subjects} />
+            <ScheduleView
+              currentUser={currentUser}
+              allSubjects={subjects}
+              scheduleItems={scheduleItems}
+              onUpdateSchedule={handleUpdateSchedule}
+            />
           ) : activeTab === 'labs' ? (
             <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
               <SubjectDetail
@@ -649,6 +872,7 @@ export default function App() {
                 onBack={() => setActiveTab(currentUser.role === 'teacher' ? 'teacher' : currentUser.role === 'admin' ? 'admin' : 'dashboard')}
                 onUpdateProgress={handleUpdateProgress}
                 onSaveTopic={handleSaveTopic}
+                initialViewMode="tests"
               />
             </div>
           ) : activeTab === 'settings' ? (
