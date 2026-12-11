@@ -180,12 +180,13 @@ export async function signInWithSupabase(email: string, password: string): Promi
     // Fetch profile from database
     const profile = await fetchProfile(authData.user.id);
     if (profile) {
+      const effectiveIsAdmin = isAdmin || profile.role === 'admin';
       return {
         user: {
           ...profile,
           institutionId: meta.institution_id || profile.institutionId || '',
           institutionName: meta.institution_name || profile.institutionName || '',
-          needsOnboarding: !isOnboarded
+          needsOnboarding: effectiveIsAdmin ? false : !isOnboarded
         },
         error: null
       };
@@ -396,11 +397,12 @@ export async function syncUserSession(sessionUser: SupabaseAuthUser): Promise<Us
 
   const existing = await fetchProfile(sessionUser.id);
   if (existing) {
+    const effectiveIsAdmin = isAdmin || existing.role === 'admin';
     return {
       ...existing,
       institutionId: meta.institution_id || existing.institutionId || '',
       institutionName: meta.institution_name || existing.institutionName || '',
-      needsOnboarding: !isOnboarded
+      needsOnboarding: effectiveIsAdmin ? false : !isOnboarded
     };
   }
 

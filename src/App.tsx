@@ -126,6 +126,11 @@ export default function App() {
         if (profile.role === 'student') {
           registerStudentInGroup(profile);
         }
+        if (profile.role === 'admin' || isSuperAdminEmail(profile.email, profile.name)) {
+          setActiveTab((prev) => (prev === 'dashboard' ? 'admin' : prev));
+        } else if (profile.role === 'teacher') {
+          setActiveTab((prev) => (prev === 'dashboard' ? 'teacher' : prev));
+        }
       } else {
         const saved = localStorage.getItem('study_os_user');
         if (saved) {
@@ -151,6 +156,11 @@ export default function App() {
         localStorage.setItem('study_os_user', JSON.stringify(profile));
         if (profile.role === 'student') {
           registerStudentInGroup(profile);
+        }
+        if (profile.role === 'admin' || isSuperAdminEmail(profile.email, profile.name)) {
+          setActiveTab((prev) => (prev === 'dashboard' ? 'admin' : prev));
+        } else if (profile.role === 'teacher') {
+          setActiveTab((prev) => (prev === 'dashboard' ? 'teacher' : prev));
         }
       } else if (event === 'SIGNED_OUT') {
         setCurrentUser(defaultGuestUser);
@@ -342,8 +352,18 @@ export default function App() {
     }
   };
 
-  // Navigation state
-  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  // Navigation state: admins open global Admin Panel instead of student group dashboard
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    if (currentUser?.id) {
+      if (currentUser.role === 'admin' || isSuperAdminEmail(currentUser.email, currentUser.name)) {
+        return 'admin';
+      }
+      if (currentUser.role === 'teacher') {
+        return 'teacher';
+      }
+    }
+    return 'dashboard';
+  });
   const [inSubjectView, setInSubjectView] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -916,6 +936,10 @@ export default function App() {
               onOpenTests={() => {
                 setInSubjectView(true);
                 setActiveTab('subjects');
+              }}
+              onOpenAdminPanel={() => {
+                setActiveTab('admin');
+                setInSubjectView(false);
               }}
             />
           )}

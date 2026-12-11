@@ -119,7 +119,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onUpdateSchedule,
   onSwitchTab
 }) => {
-  const [activeTab, setActiveTab] = useState<'users' | 'institutions' | 'groups' | 'subjects' | 'teachers' | 'schedule' | 'journal'>('users');
+  const [activeTab, setActiveTab] = useState<'institutions' | 'groups' | 'users' | 'subjects' | 'teachers' | 'schedule' | 'journal'>('institutions');
+  const [selectedInstitutionScope, setSelectedInstitutionScope] = useState<'all' | string>('all');
   const hasSupabase = isSupabaseConfigured();
 
   // Notification message
@@ -202,6 +203,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       const updated = deleteInstitution(instToDelete.id);
       setInstitutionsList(updated);
       setCollegeGroups(getAvailableGroups());
+      if (selectedInstitutionScope === instToDelete.id) {
+        setSelectedInstitutionScope('all');
+      }
       setInstToDelete(null);
       showToast(`Учреждение «${name}» удалено. Его группы перенесены в базовый колледж.`, 'success');
     } catch (err: any) {
@@ -235,7 +239,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setNewGroupInstitutionId(
       typeof preselectedInstitutionId === 'string' && preselectedInstitutionId
         ? preselectedInstitutionId
-        : DEFAULT_INSTITUTION_ID
+        : (selectedInstitutionScope !== 'all' ? selectedInstitutionScope : DEFAULT_INSTITUTION_ID)
     );
     setNewGroupPassword('');
     setNewGroupSelectedSubjs(allSubjects.map(s => s.id));
@@ -537,17 +541,31 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     };
   }, []);
 
+  const scopedCollegeGroups = useMemo(() => {
+    if (selectedInstitutionScope === 'all') return collegeGroups;
+    return collegeGroups.filter(g => (g.institutionId || DEFAULT_INSTITUTION_ID) === selectedInstitutionScope);
+  }, [collegeGroups, selectedInstitutionScope]);
+
+  const scopeGroupNames = useMemo(() => {
+    if (selectedInstitutionScope === 'all') return null;
+    return new Set(scopedCollegeGroups.map(g => g.name));
+  }, [selectedInstitutionScope, scopedCollegeGroups]);
+
   // Filtered users list
   const filteredUsers = useMemo(() => {
     return usersList.filter(u => {
+      const matchesScope =
+        selectedInstitutionScope === 'all' ||
+        u.institutionId === selectedInstitutionScope ||
+        Boolean(u.group && scopeGroupNames?.has(u.group));
       const matchesSearch = 
         u.name.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
         u.email.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
         (u.group && u.group.toLowerCase().includes(userSearchQuery.toLowerCase()));
       const matchesRole = userRoleFilter === 'all' || u.role === userRoleFilter;
-      return matchesSearch && matchesRole;
+      return matchesScope && matchesSearch && matchesRole;
     });
-  }, [usersList, userSearchQuery, userRoleFilter]);
+  }, [usersList, userSearchQuery, userRoleFilter, selectedInstitutionScope, scopeGroupNames]);
 
   // Handle User Deletion (From Supabase Cloud & Local Storage)
   const handleConfirmDeleteUser = async () => {
@@ -937,7 +955,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setPairRoom('Ауд. 312');
     setPairTeacher(teachersList[0]?.name || 'Селедцов Александр Игоревич');
     setPairType('Лекция');
-    setPairGroup(collegeGroups[0]?.name || '37В');
+    setPairGroup(scopedCollegeGroups[0]?.name || collegeGroups[0]?.name || '37В');
     setPairNotes('');
     setIsAddPairModalOpen(true);
   };
@@ -1014,9 +1032,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     showToast(`Расписание на ${DAYS[selectedDayIndex]} очищено`, 'success');
   };
 
+  const scopedScheduleItems = useMemo(() => {
+    if (selectedInstitutionScope === 'all' || !scopeGroupNames) return scheduleItems;
+    return scheduleItems.filter(item => !item.group || scopeGroupNames.has(item.group));
+  }, [scheduleItems, selectedInstitutionScope, scopeGroupNames]);
+
   const daySchedule = useMemo(() => {
-    return scheduleItems.filter(item => item.dayIndex === selectedDayIndex);
-  }, [scheduleItems, selectedDayIndex]);
+    return scopedScheduleItems.filter(item => item.dayIndex === selectedDayIndex);
+  }, [scopedScheduleItems, selectedDayIndex]);
 
   const [isResettingAllProgress, setIsResettingAllProgress] = useState(false);
 
@@ -1058,14 +1081,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-bold text-[#111827] dark:text-[#F3F3EF] tracking-tight">
-                Панель управления администратора
+                Панель управления сайтом
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300">
                 Super Admin
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2] mt-1">
-              Полное управление платформой: участники, группы, журнал, дисциплины, темы, тексты, тесты, самостойки и расписание
+              Глобальное управление всей платформой (без привязки к группе): учреждения, группы, пароли, участники, дисциплины и расписание
             </p>
           </div>
         </div>
@@ -1105,69 +1128,143 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <div className="p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+      {/* Metrics Row (Site-Wide Summary & Quick Shortcuts) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('institutions')}
+          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-blue-400/60 shadow-xs transition-colors cursor-pointer"
+        >
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
-            <span className="text-xs font-medium">Участников</span>
-            <Users className="w-4 h-4 text-blue-500" />
+            <span className="text-xs font-medium">Учреждений</span>
+            <Building2 className="w-4 h-4 text-blue-600" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{usersList.length}</span>
-          <span className="text-[11px] text-gray-400 block mt-0.5">Студенты и преподаватели</span>
-        </div>
+          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{institutionsList.length}</span>
+          <span className="text-[11px] text-gray-400 block mt-0.5">Колледжи и школы</span>
+        </button>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+        <button
+          type="button"
+          onClick={() => setActiveTab('groups')}
+          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-emerald-400/60 shadow-xs transition-colors cursor-pointer"
+        >
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
             <span className="text-xs font-medium">Групп</span>
             <FolderPlus className="w-4 h-4 text-emerald-500" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{collegeGroups.length}</span>
+          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{scopedCollegeGroups.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">Учебные группы</span>
-        </div>
+        </button>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+        <button
+          type="button"
+          onClick={() => setActiveTab('users')}
+          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-blue-400/60 shadow-xs transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
+            <span className="text-xs font-medium">Участников</span>
+            <Users className="w-4 h-4 text-blue-500" />
+          </div>
+          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{filteredUsers.length}</span>
+          <span className="text-[11px] text-gray-400 block mt-0.5">Студенты и препод.</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('subjects')}
+          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-indigo-400/60 shadow-xs transition-colors cursor-pointer"
+        >
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
             <span className="text-xs font-medium">Предметов</span>
             <BookOpen className="w-4 h-4 text-indigo-500" />
           </div>
           <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{allSubjects.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">В учебном плане</span>
-        </div>
+        </button>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+        <button
+          type="button"
+          onClick={() => setActiveTab('teachers')}
+          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-amber-400/60 shadow-xs transition-colors cursor-pointer"
+        >
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
             <span className="text-xs font-medium">Преподавателей</span>
             <GraduationCap className="w-4 h-4 text-amber-500" />
           </div>
           <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{teachersList.length}</span>
-          <span className="text-[11px] text-gray-400 block mt-0.5">ЦК колледжа</span>
-        </div>
+          <span className="text-[11px] text-gray-400 block mt-0.5">ЦК / кафедры</span>
+        </button>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs col-span-2 sm:col-span-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab('schedule')}
+          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-rose-400/60 shadow-xs transition-colors cursor-pointer"
+        >
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
-            <span className="text-xs font-medium">Пар в расписании</span>
+            <span className="text-xs font-medium">Пар</span>
             <Calendar className="w-4 h-4 text-rose-500" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{scheduleItems.length}</span>
+          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{scopedScheduleItems.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">Активные занятия</span>
+        </button>
+      </div>
+
+      {/* Global Institution Scope Selector + Quick Create Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <span className="text-xs font-semibold text-[#6B7280] dark:text-[#8E95A2] shrink-0 flex items-center gap-1.5 pr-1">
+            <Building2 className="w-3.5 h-3.5 text-blue-600" />
+            Область:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedInstitutionScope('all')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+              selectedInstitutionScope === 'all'
+                ? 'bg-[#2563EB] text-white shadow-xs'
+                : 'bg-gray-100 dark:bg-[#181B21] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
+            }`}
+          >
+            Все учреждения (весь сайт)
+          </button>
+          {institutionsList.map(inst => (
+            <button
+              key={inst.id}
+              type="button"
+              onClick={() => setSelectedInstitutionScope(inst.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+                selectedInstitutionScope === inst.id
+                  ? 'bg-[#2563EB] text-white shadow-xs'
+                  : 'bg-gray-100 dark:bg-[#181B21] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
+              }`}
+            >
+              {inst.shortName || inst.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={openCreateInstModal}
+            className="px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 hover:bg-blue-100 text-xs font-semibold text-blue-700 dark:text-blue-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Новое учреждение</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openCreateGroupModal()}
+            className="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+          >
+            <FolderPlus className="w-3.5 h-3.5" />
+            <span>Новая группа</span>
+          </button>
         </div>
       </div>
 
       {/* Tabs Navigation */}
       <div className="flex items-center gap-2 border-b border-[#E5E7EB] dark:border-[#262A32] pb-2 overflow-x-auto no-scrollbar py-1">
-        <button
-          type="button"
-          onClick={() => setActiveTab('users')}
-          className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-            activeTab === 'users'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Участники ({usersList.length})</span>
-        </button>
-
         <button
           type="button"
           onClick={() => setActiveTab('institutions')}
@@ -1191,7 +1288,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           }`}
         >
           <FolderPlus className="w-4 h-4" />
-          <span>Группы ({collegeGroups.length})</span>
+          <span>Группы ({scopedCollegeGroups.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('users')}
+          className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+            activeTab === 'users'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
+              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Участники ({filteredUsers.length})</span>
         </button>
 
         <button
@@ -1657,13 +1767,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {instGroups.length > 0 && (
                         <div className="flex flex-wrap gap-1 pt-1">
                           {instGroups.map(g => (
-                            <span
+                            <button
                               key={g.id}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 dark:bg-[#181B21] text-gray-700 dark:text-gray-300"
+                              type="button"
+                              onClick={() => {
+                                setSelectedInstitutionScope(inst.id);
+                                setActiveTab('groups');
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 dark:bg-[#181B21] hover:bg-blue-50 dark:hover:bg-blue-950/40 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
                             >
                               {g.accessPassword && <Lock className="w-2.5 h-2.5 text-amber-500" />}
                               {g.name}
-                            </span>
+                            </button>
                           ))}
                         </div>
                       )}
@@ -1678,6 +1793,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Изменить</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedInstitutionScope(inst.id);
+                        setActiveTab('groups');
+                      }}
+                      className="py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span>Группы ({instGroups.length})</span>
                     </button>
                     <button
                       type="button"
@@ -1703,7 +1828,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
             <div>
               <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
-                Учебные группы колледжа ({collegeGroups.length})
+                {selectedInstitutionScope === 'all'
+                  ? `Учебные группы платформы (${scopedCollegeGroups.length})`
+                  : `Группы учреждения «${getInstitutionById(selectedInstitutionScope).shortName || getInstitutionById(selectedInstitutionScope).name}» (${scopedCollegeGroups.length})`}
               </h2>
               <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] mt-0.5">
                 Создание учебных групп, привязка к учреждениям, установка пароля и дисциплин
@@ -1721,8 +1848,29 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
 
           {/* Groups Grid */}
+          {scopedCollegeGroups.length === 0 ? (
+            <div className="p-10 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] text-center space-y-3">
+              <FolderPlus className="w-8 h-8 text-gray-300 dark:text-gray-700 mx-auto" />
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  В выбранном учреждении пока нет учебных групп
+                </p>
+                <p className="text-xs text-gray-500">
+                  Создайте первую группу, и она сразу появится при выборе этого учреждения после регистрации.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openCreateGroupModal()}
+                className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Создать первую группу</span>
+              </button>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {collegeGroups.map(group => {
+            {scopedCollegeGroups.map(group => {
               const studentsInGroup = usersList.filter(u => (u.group || '37В') === group.name);
               const isBaseGroup = group.id === '37v' || group.id === 'grp-37v' || group.name === '37В';
               const inst = getInstitutionById(group.institutionId);
@@ -1826,6 +1974,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               );
             })}
           </div>
+          )}
         </div>
       )}
 
@@ -2053,7 +2202,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           );
                         })
                       ) : (
-                        <span className="text-xs text-gray-400 italic">Все специальные предметы группы 37В</span>
+                        <span className="text-xs text-gray-400 italic">Все профильные предметы</span>
                       )}
                     </div>
                   </div>
@@ -2100,7 +2249,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           {/* Days Selector */}
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
             {DAYS.map((dayName, idx) => {
-              const count = scheduleItems.filter(i => i.dayIndex === idx).length;
+              const count = scopedScheduleItems.filter(i => i.dayIndex === idx).length;
               return (
                 <button
                   key={idx}
@@ -2215,7 +2364,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="-mx-4 sm:-mx-6 lg:-mx-8">
           <TeacherDashboard
             subject={allSubjects[0]}
-            currentUserGroup={collegeGroups[0]?.name || '37В'}
+            currentUserGroup={scopedCollegeGroups[0]?.name || collegeGroups[0]?.name || '37В'}
             allSubjects={allSubjects}
             onSelectSubject={() => {
               setActiveTab('subjects');

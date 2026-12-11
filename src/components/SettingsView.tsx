@@ -226,18 +226,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             <div className="p-4 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-100 dark:border-gray-800 space-y-1">
               <span className="text-[11px] font-medium text-gray-500">
-                {currentUser.role === 'teacher' ? 'Учебные группы' : 'Учебная группа'}
+                {currentUser.role === 'admin'
+                  ? 'Область доступа'
+                  : currentUser.role === 'teacher'
+                  ? 'Учебные группы'
+                  : 'Учебная группа'}
               </span>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-[#2563EB] dark:text-[#60A5FA]">
-                  {currentUser.role === 'teacher' ? 'Все группы учреждения' : (currentUser.group || 'Не выбрана')}
+                  {currentUser.role === 'admin'
+                    ? 'Весь сайт (Все учреждения)'
+                    : currentUser.role === 'teacher'
+                    ? 'Все группы учреждения'
+                    : (currentUser.group || 'Не выбрана')}
                 </span>
-                {currentUser.role !== 'teacher' && (
+                {currentUser.role === 'student' && (
                   <span className="text-xs text-gray-400">• {currentUser.course} курс</span>
                 )}
               </div>
               <p className="text-[11px] text-gray-500 truncate">
-                {currentUser.institutionName || getInstitutionById(currentUser.institutionId).name}
+                {currentUser.role === 'admin'
+                  ? 'Глобальное управление учреждениями, группами и расписанием'
+                  : (currentUser.institutionName || getInstitutionById(currentUser.institutionId).name)}
               </p>
             </div>
           </div>
@@ -246,7 +256,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div className="flex items-center gap-2 text-xs text-gray-500">
               <Lock className="w-3.5 h-3.5 text-gray-400" />
               <span>
-                {currentUser.role === 'teacher' 
+                {currentUser.role === 'admin'
+                  ? 'У администратора есть доступ ко всем учреждениям и группам'
+                  : currentUser.role === 'teacher' 
                   ? 'Преподавателю доступны журналы выбранного учреждения'
                   : `Группа: ${currentUser.group || 'Не выбрана'}`}
               </span>
@@ -340,7 +352,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </button>
               </div>
               <p className="text-[11px] text-gray-400 pt-1">
-                В режиме Преподавателя доступен журнал группы 37В, карточки учащихся и редактирование конспектов с иллюстрациями. В режиме Студента — прохождение тестов и изучение материалов.
+                В режиме Администратора открыто управление всем сайтом (учреждения, группы, пароли, расписание). В режиме Преподавателя — журнал выбранной группы, а в режиме Студента — предпросмотр обучения конкретной группы.
               </p>
             </div>
 

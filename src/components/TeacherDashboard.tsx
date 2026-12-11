@@ -51,7 +51,7 @@ import {
   syncStudentTeacherNoteToDb,
   resetStudentTopicAttemptInDb
 } from '../lib/supabase';
-import { getAvailableGroups } from '../lib/groupRegistry';
+import { getAvailableGroups, getInstitutionById } from '../lib/groupRegistry';
 import { 
   getGroupPracticalSubmissions, 
   gradePracticalSubmission, 
@@ -648,11 +648,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   onChange={(e) => handleGroupChange(e.target.value)}
                   className="bg-transparent text-xs font-bold text-indigo-700 dark:text-indigo-300 focus:outline-none cursor-pointer"
                 >
-                  {availableGroups.map((g) => (
-                    <option key={g.id} value={g.name} className="bg-white dark:bg-[#15181E] text-gray-900 dark:text-white">
-                      {g.name} ({g.course} курс)
-                    </option>
-                  ))}
+                  {availableGroups.map((g) => {
+                    const inst = getInstitutionById(g.institutionId);
+                    return (
+                      <option key={g.id} value={g.name} className="bg-white dark:bg-[#15181E] text-gray-900 dark:text-white">
+                        {g.name} ({g.course} курс • {inst.shortName || inst.name})
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
               {isLiveFromDb && (
@@ -674,6 +677,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               </span>
               {availableGroups.map((g) => {
                 const isSelected = activeGroup === g.name;
+                const inst = getInstitutionById(g.institutionId);
                 return (
                   <button
                     key={g.id}
@@ -687,7 +691,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   >
                     <span>Группа {g.name}</span>
                     <span className={`text-[10px] px-1 py-0.2 rounded font-normal ${isSelected ? 'bg-indigo-700 text-indigo-100' : 'text-gray-400'}`}>
-                      {g.course} курс
+                      {inst.shortName || `${g.course} курс`}
                     </span>
                   </button>
                 );

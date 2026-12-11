@@ -32,23 +32,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
   course = 3
 }) => {
   const isAdmin = currentUser?.role === 'admin' || isSuperAdminEmail(currentUser?.email, currentUser?.name);
+  const isAdminMode = currentUser?.role === 'admin';
 
-  const navItems = [
-    { id: 'dashboard' as NavTab, label: 'Главная', icon: Home },
-    ...(currentUser?.role === 'teacher' || currentUser?.role === 'admin' ? [{ id: 'teacher' as NavTab, label: 'Журнал групп', icon: Users }] : []),
-    ...(isAdmin ? [{ id: 'admin' as NavTab, label: 'Управление', icon: Shield }] : []),
-    { id: 'subjects' as NavTab, label: 'Предметы', icon: Layers },
-    { id: 'labs' as NavTab, label: 'Практикум', icon: FileText },
-    { id: 'schedule' as NavTab, label: 'Расписание', icon: Calendar },
-    { id: 'tests' as NavTab, label: 'Тесты и ОКР', icon: CheckSquare },
-    { id: 'settings' as NavTab, label: 'Настройки', icon: Settings },
-  ];
+  const navItems = isAdminMode
+    ? [
+        { id: 'admin' as NavTab, label: 'Управление сайтом', icon: Shield },
+        { id: 'teacher' as NavTab, label: 'Журнал групп', icon: Users },
+        { id: 'dashboard' as NavTab, label: 'Обзор сайта', icon: Home },
+        { id: 'subjects' as NavTab, label: 'Предметы', icon: Layers },
+        { id: 'labs' as NavTab, label: 'Практикум', icon: FileText },
+        { id: 'schedule' as NavTab, label: 'Расписание', icon: Calendar },
+        { id: 'tests' as NavTab, label: 'Тесты и ОКР', icon: CheckSquare },
+        { id: 'settings' as NavTab, label: 'Настройки', icon: Settings },
+      ]
+    : [
+        { id: 'dashboard' as NavTab, label: 'Главная', icon: Home },
+        ...(currentUser?.role === 'teacher' ? [{ id: 'teacher' as NavTab, label: 'Журнал групп', icon: Users }] : []),
+        ...(isAdmin ? [{ id: 'admin' as NavTab, label: 'Управление сайтом', icon: Shield }] : []),
+        { id: 'subjects' as NavTab, label: 'Предметы', icon: Layers },
+        { id: 'labs' as NavTab, label: 'Практикум', icon: FileText },
+        { id: 'schedule' as NavTab, label: 'Расписание', icon: Calendar },
+        { id: 'tests' as NavTab, label: 'Тесты и ОКР', icon: CheckSquare },
+        { id: 'settings' as NavTab, label: 'Настройки', icon: Settings },
+      ];
 
   return (
     <aside className="hidden md:flex flex-col w-60 lg:w-64 shrink-0 border-r border-[#E5E7EB] dark:border-[#262A32] bg-[#FFFFFF] dark:bg-[#121418] h-screen sticky top-0 p-4 justify-between transition-colors duration-200">
       <div className="flex flex-col gap-6">
         {/* Logo */}
-        <div className="flex items-center gap-3 px-3 py-2 cursor-pointer" onClick={() => setActiveTab('dashboard')}>
+        <div className="flex items-center gap-3 px-3 py-2 cursor-pointer" onClick={() => setActiveTab(isAdminMode ? 'admin' : 'dashboard')}>
           <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white shadow-sm shadow-blue-500/30">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
@@ -59,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex flex-col min-w-0">
             <span className="font-semibold text-base text-[#111827] dark:text-[#F3F3EF] tracking-tight">Study OS</span>
             <span className="text-[11px] text-[#6B7280] dark:text-[#8E95A2] truncate">
-              {getInstitutionById(currentUser?.institutionId).shortName || 'Колледж • Лида'}
+              {isAdminMode ? 'Управление платформой' : (getInstitutionById(currentUser?.institutionId).shortName || 'Колледж • Лида')}
             </span>
           </div>
         </div>
@@ -106,7 +118,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {currentUser?.name || `3 курс`}
           </span>
           <span className="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] truncate mt-0.5">
-            Группа: {groupName}
+            {isAdminMode
+              ? 'Весь сайт • Все учреждения'
+              : currentUser?.role === 'teacher'
+              ? 'Все группы'
+              : `Группа: ${groupName || 'Не выбрана'}`}
           </span>
         </div>
       </div>

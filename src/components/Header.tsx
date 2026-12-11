@@ -192,7 +192,11 @@ export const Header: React.FC<HeaderProps> = ({
                     {badge.label}
                   </span>
                   <span className="text-[10px] text-gray-500 font-medium">
-                    {currentUser.role === 'teacher' ? 'Все группы' : `Гр. ${currentUser.group}`}
+                    {currentUser.role === 'admin'
+                      ? 'Весь сайт'
+                      : currentUser.role === 'teacher'
+                      ? 'Все группы'
+                      : `Гр. ${currentUser.group || 'Не выбрана'}`}
                   </span>
                 </div>
               </div>
@@ -213,7 +217,11 @@ export const Header: React.FC<HeaderProps> = ({
                       {badge.label}
                     </span>
                     <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
-                      {currentUser.role === 'teacher' ? 'Доступ: Все группы' : `Группа: ${currentUser.group}`}
+                      {currentUser.role === 'admin'
+                        ? 'Доступ: Весь сайт (все учреждения)'
+                        : currentUser.role === 'teacher'
+                        ? 'Доступ: Все группы'
+                        : `Группа: ${currentUser.group || 'Не выбрана'}`}
                     </span>
                   </div>
                 </div>

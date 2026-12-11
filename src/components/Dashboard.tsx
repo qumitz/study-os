@@ -31,6 +31,7 @@ interface DashboardProps {
   onOpenSubject?: () => void;
   onOpenSchedule: () => void;
   onOpenTests: () => void;
+  onOpenAdminPanel?: () => void;
 }
 
 const getSubjectMeta = (subjectId: string) => {
@@ -117,8 +118,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onSelectSubject,
   onOpenSubject,
   onOpenSchedule,
-  onOpenTests
+  onOpenTests,
+  onOpenAdminPanel
 }) => {
+  const isAdminMode = currentUser?.role === 'admin';
   const getFirstName = (fullName?: string) => {
     if (!fullName) return 'Студент';
     const cleaned = fullName.trim();
@@ -169,13 +172,42 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full animate-in fade-in duration-200">
+      {/* Site-Wide Admin Mode Callout (prevents feeling stuck inside a single student group) */}
+      {isAdminMode && onOpenAdminPanel && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                Режим администратора платформы
+              </h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] mt-0.5">
+                Добавляйте новые учреждения, группы, пароли доступа, предметы и расписание для всего сайта — без привязки к одной группе.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAdminPanel}
+            className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
+          >
+            <span>Открыть управление сайтом</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Welcome Banner */}
       <div className="flex flex-col gap-1">
         <h1 className="text-xl sm:text-3xl font-bold text-[#111827] dark:text-[#F3F3EF] tracking-tight">
           Привет, {getFirstName(currentUser?.name)}! 👋
         </h1>
         <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2]">
-          Учебная группа {currentUser?.group || primarySubject?.group || '37В'} • {currentUser?.institutionName || getInstitutionById(currentUser?.institutionId).name}
+          {isAdminMode
+            ? 'Администратор платформы Study OS • Глобальный обзор всех учреждений и дисциплин'
+            : `Учебная группа ${currentUser?.group || primarySubject?.group || '37В'} • ${currentUser?.institutionName || getInstitutionById(currentUser?.institutionId).name}`}
         </p>
       </div>
 
