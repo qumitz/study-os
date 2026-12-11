@@ -699,13 +699,14 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         </div>
       </div>
 
-      {/* Modal Dialog for Adding / Editing Lesson */}
+      {/* Modal Dialog for Adding / Editing Lesson (Bottom Sheet on Mobile) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div 
-            className="relative w-full max-w-lg bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] rounded-2xl shadow-2xl p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto"
+            className="relative w-full max-w-lg bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-7 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-7 space-y-5 max-h-[92dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="w-10 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto -mt-1 mb-2 sm:hidden" />
             {/* Header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">

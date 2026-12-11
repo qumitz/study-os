@@ -43,8 +43,25 @@
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
-    min-height: 100vh;
+    min-height: 100dvh;
     position: relative;
+  }
+}
+
+/* Prevent accidental iOS Safari auto-zoom on form fields in narrow viewports */
+@media (max-width: 639px) {
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

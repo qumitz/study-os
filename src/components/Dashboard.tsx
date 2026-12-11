@@ -319,8 +319,62 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
         </div>
 
-        {/* Subjects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {/* Mobile Telegram-style Chat-List Subjects (< md) */}
+        <div className="block md:hidden rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] divide-y divide-gray-100 dark:divide-[#262A32] overflow-hidden">
+          {subjectList.map((subj) => {
+            const meta = getSubjectMeta(subj.id);
+            const Icon = meta.icon;
+            const subjProgress = allProgress[subj.id] || (subj.id === securitySubject?.id ? progress : undefined);
+            const subjTotalTopics = subj.topics.length;
+            const subjCompletedTopics = subjProgress
+              ? subj.topics.filter(t => subjProgress.topicStatuses[t.id] === 'completed').length
+              : 0;
+            const subjPercent = subjTotalTopics > 0
+              ? Math.round((subjCompletedTopics / subjTotalTopics) * 100)
+              : 0;
+
+            return (
+              <button
+                key={subj.id}
+                type="button"
+                onClick={() => handleCardClick(subj)}
+                className="w-full text-left px-3.5 py-3 flex items-center gap-3 active:bg-gray-100 dark:active:bg-[#1E232B] hover:bg-gray-50 dark:hover:bg-[#181B21] transition-colors cursor-pointer"
+              >
+                <div className={`w-11 h-11 rounded-full ${meta.iconBg} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[#111827] dark:text-[#F3F3EF] truncate">
+                      {subj.title}
+                    </h3>
+                    <span className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums shrink-0">
+                      {subjPercent}%
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#6B7280] dark:text-[#8E95A2] truncate">
+                      {subj.teacher}
+                    </span>
+                    <span className="text-[10px] text-gray-400 shrink-0 tabular-nums">
+                      {subjCompletedTopics}/{subjTotalTopics} тем
+                    </span>
+                  </div>
+                  <div className="w-full h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                    <div
+                      className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
+                      style={{ width: `${subjPercent}%` }}
+                    />
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Subjects Grid (Tablet & Desktop >= md) */}
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {subjectList.map((subj) => {
             const meta = getSubjectMeta(subj.id);
             const Icon = meta.icon;

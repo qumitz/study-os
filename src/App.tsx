@@ -11,6 +11,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { OnboardingModal } from './components/OnboardingModal';
 import { SettingsView } from './components/SettingsView';
 import { MobileNav } from './components/MobileNav';
+import { MobileDrawer } from './components/MobileDrawer';
 import { allSubjects, getSubjectById, defaultSubjectId } from './data/allSubjects';
 import { applyGroupCheckpointsToProgress } from './lib/curriculumSync';
 import { attachSubjectToGroups } from './lib/groupRegistry';
@@ -100,6 +101,7 @@ export default function App() {
 
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
   const [isInstitutionSwitcherOpen, setIsInstitutionSwitcherOpen] = useState<boolean>(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
 
   // Automatically register student user in their group journal whenever user state updates
   useEffect(() => {
@@ -833,6 +835,48 @@ export default function App() {
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           isSuperAdmin={isSuperAdminEmail(currentUser.email, currentUser.name)}
+          onOpenMobileMenu={() => setIsMobileDrawerOpen(true)}
+          mobileTitle={
+            activeTab === 'admin'
+              ? 'Управление сайтом'
+              : activeTab === 'teacher'
+              ? 'Журнал групп'
+              : inSubjectView || activeTab === 'subjects'
+              ? currentSubject.shortTitle || currentSubject.title
+              : activeTab === 'schedule'
+              ? 'Расписание'
+              : activeTab === 'labs'
+              ? 'Практикум'
+              : activeTab === 'tests'
+              ? 'Тесты и ОКР'
+              : activeTab === 'settings'
+              ? 'Настройки'
+              : 'Study OS'
+          }
+          mobileSubtitle={
+            currentUser.role === 'admin'
+              ? 'Весь сайт • Все учреждения'
+              : currentUser.role === 'teacher'
+              ? 'Преподаватель • Все группы'
+              : `Группа ${currentUser.group || '37В'}`
+          }
+        />
+
+        <MobileDrawer
+          isOpen={isMobileDrawerOpen}
+          onClose={() => setIsMobileDrawerOpen(false)}
+          activeTab={inSubjectView ? 'subjects' : activeTab}
+          setActiveTab={(tab) => {
+            setActiveTab(tab);
+            setInSubjectView(tab === 'subjects');
+          }}
+          currentUser={currentUser}
+          isDarkMode={isDarkMode}
+          setIsDarkMode={setIsDarkMode}
+          onSwitchRole={handleSwitchRole}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenInstitutionSwitcher={() => setIsInstitutionSwitcherOpen(true)}
+          onLogout={handleLogout}
         />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full">

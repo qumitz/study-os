@@ -284,8 +284,8 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
       ) : viewMode === 'list' ? (
         /* List View (like on the moodboard) with left topics list and right progress panel */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Topics List Column (2 cols) */}
-          <div className="lg:col-span-2 space-y-4">
+          {/* Topics List Column (2 cols) — Telegram grouped rows on mobile, cards on desktop */}
+          <div className="lg:col-span-2 rounded-2xl sm:rounded-none bg-white dark:bg-[#15181E] sm:bg-transparent sm:dark:bg-transparent border border-[#E5E7EB] dark:border-[#262A32] sm:border-0 divide-y divide-gray-100 dark:divide-[#262A32] sm:divide-y-0 sm:space-y-4 overflow-hidden sm:overflow-visible">
             {subject.topics.map((topic, index) => {
               const status: TopicStatus = progress.topicStatuses[topic.id] || 'locked';
               const grade = progress.grades[topic.id];
@@ -295,14 +295,14 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                 <div
                   key={topic.id}
                   onClick={() => !isLocked && setSelectedTopic(topic)}
-                  className={`p-3.5 sm:p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center items-start justify-between gap-3 sm:gap-4 ${
+                  className={`p-3.5 sm:p-4 sm:rounded-xl sm:border transition-colors flex flex-col sm:flex-row sm:items-center items-start justify-between gap-2.5 sm:gap-4 ${
                     status === 'completed'
-                      ? 'bg-white dark:bg-[#15181E] border-emerald-500/40 hover:border-emerald-500 cursor-pointer'
+                      ? 'bg-white dark:bg-[#15181E] sm:border-emerald-500/40 sm:hover:border-emerald-500 active:bg-gray-50 dark:active:bg-[#1E232B] cursor-pointer'
                       : isTeacherOrAdmin
-                      ? 'bg-white dark:bg-[#15181E] border-indigo-500/40 hover:border-indigo-500 hover:shadow-sm cursor-pointer'
+                      ? 'bg-white dark:bg-[#15181E] sm:border-indigo-500/40 sm:hover:border-indigo-500 active:bg-gray-50 dark:active:bg-[#1E232B] cursor-pointer'
                       : status === 'in_progress'
-                      ? 'bg-blue-50/40 dark:bg-blue-950/20 border-[#2563EB] ring-1 ring-[#2563EB]/20 hover:border-[#2563EB] cursor-pointer'
-                      : 'bg-gray-50/70 dark:bg-[#121418]/60 border-gray-200 dark:border-gray-800/80 opacity-60 cursor-not-allowed'
+                      ? 'bg-blue-50/40 dark:bg-blue-950/20 sm:border-[#2563EB] sm:ring-1 sm:ring-[#2563EB]/20 sm:hover:border-[#2563EB] active:bg-blue-50 dark:active:bg-blue-950/40 cursor-pointer'
+                      : 'bg-gray-50/70 dark:bg-[#121418]/60 sm:border-gray-200 dark:sm:border-gray-800/80 opacity-60 cursor-not-allowed'
                   }`}
                 >
                   <div className="flex items-start gap-3.5">

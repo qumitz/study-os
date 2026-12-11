@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Sun, Moon, Sparkles, Bell, User as UserIcon, LogOut, RefreshCw, Shield, GraduationCap, Users, X } from 'lucide-react';
+import { Search, Sun, Moon, Sparkles, Bell, User as UserIcon, LogOut, RefreshCw, Shield, GraduationCap, Users, X, Menu } from 'lucide-react';
 import { User, UserRole } from '../types';
 import { isSuperAdminEmail } from '../lib/supabase';
 
@@ -13,6 +13,9 @@ interface HeaderProps {
   searchQuery?: string;
   setSearchQuery?: (q: string) => void;
   isSuperAdmin?: boolean;
+  onOpenMobileMenu?: () => void;
+  mobileTitle?: string;
+  mobileSubtitle?: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -24,7 +27,10 @@ export const Header: React.FC<HeaderProps> = ({
   onLogout,
   searchQuery = '',
   setSearchQuery,
-  isSuperAdmin = false
+  isSuperAdmin = false,
+  onOpenMobileMenu,
+  mobileTitle,
+  mobileSubtitle
 }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -55,16 +61,33 @@ export const Header: React.FC<HeaderProps> = ({
   const badge = getRoleBadge(currentUser.role);
 
   return (
-    <header className="sticky top-0 z-30 flex flex-col bg-[#FFFFFF]/90 dark:bg-[#121418]/90 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[#262A32] transition-colors duration-200">
-      <div className="flex items-center justify-between px-3 sm:px-4 lg:px-8 py-2.5 sm:py-3.5">
-        {/* Mobile brand (shown only on small screens) */}
-        <div className="flex md:hidden items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#2563EB] flex items-center justify-center text-white shrink-0">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-            </svg>
+    <header className="sticky top-0 z-30 flex flex-col bg-[#FFFFFF]/95 dark:bg-[#121418]/95 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[#262A32] pt-[env(safe-area-inset-top,0px)] transition-colors duration-200">
+      <div className="flex items-center justify-between px-2.5 sm:px-4 lg:px-8 py-2 sm:py-3.5 min-h-[54px]">
+        {/* Mobile Telegram-style Top Bar (Hamburger + Screen Title) */}
+        <div className="flex md:hidden items-center gap-2 min-w-0 flex-1 pr-2">
+          {onOpenMobileMenu && (
+            <button
+              type="button"
+              onClick={onOpenMobileMenu}
+              aria-label="Открыть меню навигации"
+              className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-100 dark:hover:bg-[#1A1E24] active:bg-gray-200 dark:active:bg-[#232833] transition-colors cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
+          <div className="min-w-0 flex flex-col">
+            <span className="font-bold text-[15px] text-[#111827] dark:text-[#F3F3EF] truncate leading-tight">
+              {mobileTitle || 'Study OS'}
+            </span>
+            <span className="text-[11px] text-[#6B7280] dark:text-[#8E95A2] truncate leading-tight">
+              {mobileSubtitle ||
+                (currentUser.role === 'admin'
+                  ? 'Весь сайт • Все учреждения'
+                  : currentUser.role === 'teacher'
+                  ? 'Преподаватель • Все группы'
+                  : `Группа ${currentUser.group || '37В'}`)}
+            </span>
           </div>
-          <span className="font-semibold text-sm text-[#111827] dark:text-[#F3F3EF] truncate">Study OS</span>
         </div>
 
         {/* Search Input (Desktop) */}

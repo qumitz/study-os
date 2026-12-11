@@ -1059,21 +1059,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
-      {/* Toast Feedback Notification */}
+    <div className="p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-4 sm:space-y-6">
+      {/* Toast Feedback Notification (clears mobile bottom bar) */}
       {toastMessage && (
-        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all animate-bounce ${
+        <div className={`fixed bottom-20 sm:bottom-6 right-3 sm:right-6 left-3 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all ${
           toastMessage.type === 'success'
             ? 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
             : 'bg-rose-50 dark:bg-rose-950 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
         }`}>
-          {toastMessage.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
+          {toastMessage.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> : <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />}
           <span>{toastMessage.text}</span>
         </div>
       )}
 
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-rose-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-rose-500/20">
             <Shield className="w-6 h-6" />
@@ -2378,8 +2378,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ПОЛЬЗОВАТЕЛЯ ИЗ БАЗЫ ДАННЫХ
           ===================================================================== */}
       {userToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
@@ -2439,8 +2439,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ГРУППЫ
           ===================================================================== */}
       {isAddGroupModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <FolderPlus className="w-5 h-5 text-blue-600" />
@@ -2594,8 +2594,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: УДАЛЕНИЕ ГРУППЫ
           ===================================================================== */}
       {groupToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
@@ -2637,8 +2637,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ УЧРЕЖДЕНИЯ
           ===================================================================== */}
       {isAddInstModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <Building2 className="w-5 h-5 text-blue-600" />
@@ -2735,8 +2735,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: УДАЛЕНИЕ УЧРЕЖДЕНИЯ
           ===================================================================== */}
       {instToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
@@ -2778,8 +2778,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПРЕДМЕТА
           ===================================================================== */}
       {isAddSubjectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4 my-8">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="w-5 h-5 text-blue-600" />
@@ -2981,8 +2981,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПРЕПОДАВАТЕЛЯ
           ===================================================================== */}
       {isAddTeacherModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4 my-8">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <GraduationCap className="w-5 h-5 text-indigo-600" />
@@ -3105,8 +3105,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПАРЫ В РАСПИСАНИЕ
           ===================================================================== */}
       {isAddPairModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4 my-8">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <Calendar className="w-5 h-5 text-blue-600" />
@@ -3276,8 +3276,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           MODAL: РУЧНОЕ ДОБАВЛЕНИЕ УЧАСТНИКА (СТУДЕНТА / ПРЕПОДАВАТЕЛЯ)
           ===================================================================== */}
       {isAddUserModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <UserPlus className="w-5 h-5 text-blue-600" />
@@ -3374,8 +3374,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* Confirmation Modal for Subject Deletion */}
       {subjectToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
@@ -3415,8 +3415,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* Confirmation Modal for Teacher Deletion */}
       {teacherToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
