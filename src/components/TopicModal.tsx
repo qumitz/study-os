@@ -125,13 +125,13 @@ export const TopicModal: React.FC<TopicModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-label={topic.title} onKeyDown={e=>{if(e.key==="Escape"&&!isEditorOpen&&!timerActive)onClose()}} className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-[#FFFFFF] dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] rounded-2xl shadow-2xl overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-canvas dark:bg-panel border border-rule rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between px-3.5 sm:px-6 py-3 sm:py-4 border-b border-[#E5E7EB] dark:border-[#262A32] bg-[#F9FAFB] dark:bg-[#181B21] gap-2">
+        <div className="flex items-center justify-between px-3.5 sm:px-6 py-3 sm:py-4 border-b border-rule bg-raised dark:bg-panel gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <span className={`px-2 sm:px-2.5 py-1 text-xs font-bold rounded-lg shrink-0 ${
               topic.isExam 
@@ -141,10 +141,10 @@ export const TopicModal: React.FC<TopicModalProps> = ({
               {topic.code}
             </span>
             <div className="flex flex-col min-w-0">
-              <h2 className="text-sm sm:text-lg font-semibold text-[#111827] dark:text-[#F3F3EF] leading-snug truncate">
+              <h2 className="text-sm sm:text-lg font-semibold text-ink leading-snug truncate">
                 {topic.title}
               </h2>
-              <span className="text-[11px] sm:text-xs text-[#6B7280] dark:text-[#8E95A2] truncate">
+              <span className="text-[11px] sm:text-xs text-muted truncate">
                 Объём: {topic.hours} ч. • {topic.isExam ? 'Обязательный контроль' : 'Теория и самопроверка'}
               </span>
             </div>
@@ -167,7 +167,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             {isTeacherOrAdmin && (
               <button
                 onClick={() => setIsEditorOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-900 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/80 transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/80 transition-colors shadow-xs"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Редактировать тему {isAdmin ? '(Админ)' : '(Преподаватель)'}</span>
@@ -176,7 +176,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             )}
 
             <button 
-              onClick={onClose}
+              aria-label="Закрыть тему" autoFocus onClick={onClose}
               className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             >
               <X className="w-5 h-5" />
@@ -185,13 +185,13 @@ export const TopicModal: React.FC<TopicModalProps> = ({
         </div>
 
         {/* Modal Navigation Tabs */}
-        <div className="flex items-center gap-2 px-3.5 sm:px-6 pt-2 sm:pt-3 border-b border-[#E5E7EB] dark:border-[#262A32] bg-[#FFFFFF] dark:bg-[#15181E] overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 px-3.5 sm:px-6 pt-2 sm:pt-3 border-b border-rule bg-canvas dark:bg-panel overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('synopsis')}
             className={`flex items-center gap-2 pb-3 px-2 text-sm font-medium border-b-2 transition-all ${
               activeTab === 'synopsis'
-                ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA]'
-                : 'border-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-muted hover:text-ink dark:hover:text-ink'
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -203,8 +203,8 @@ export const TopicModal: React.FC<TopicModalProps> = ({
               onClick={() => setActiveTab('test')}
               className={`flex items-center gap-2 pb-3 px-2 text-sm font-medium border-b-2 transition-all ${
                 activeTab === 'test'
-                  ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA]'
-                  : 'border-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+                  ? 'border-accent text-accent'
+                  : 'border-transparent text-muted hover:text-ink dark:hover:text-ink'
               }`}
             >
               <HelpCircle className="w-4 h-4" />
@@ -214,7 +214,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                   Сдано: {savedGrade?.score ?? testScore}/10
                 </span>
               ) : isTeacherOrAdmin ? (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                   Режим учителя
                 </span>
               ) : (
@@ -242,14 +242,14 @@ export const TopicModal: React.FC<TopicModalProps> = ({
               </div>
 
               {/* Key points bullets */}
-              <div className="p-4 rounded-xl bg-gray-50 dark:bg-[#1C2027] border border-[#E5E7EB] dark:border-[#2B313A]">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF] mb-3">
+              <div className="p-4 rounded-xl bg-gray-50 dark:bg-raised border border-rule">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
                   Ключевые тезисы для конспекта:
                 </h4>
                 <ul className="space-y-2">
                   {topic.synopsis.keyPoints.map((point, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#374151] dark:text-[#D1D5DB]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0 mt-2"></span>
+                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-ink">
+                      <span className="w-1.5 h-1.5 rounded-full bg-action shrink-0 mt-2"></span>
                       <span>{point}</span>
                     </li>
                   ))}
@@ -263,14 +263,14 @@ export const TopicModal: React.FC<TopicModalProps> = ({
 
               {/* Footer action to start test */}
               {test && (
-                <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#262A32] flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                <div className="pt-4 border-t border-rule flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs text-muted">
                     <Clock className="w-4 h-4" />
                     <span>Время на тест: {test.durationMinutes} мин • 10-балльная шкала</span>
                   </div>
                   <button
                     onClick={() => setActiveTab('test')}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold transition-colors shadow-sm"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-sm font-semibold transition-colors shadow-sm"
                   >
                     <span>
                       {isCompleted 
@@ -289,21 +289,21 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                 /* TEACHER INSPECTION VIEW */
                 <div className="space-y-6">
                   {/* Teacher Inspection Banner */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-indigo-100 dark:bg-indigo-900/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                         <BookOpen className="w-5 h-5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                          <span className="text-xs font-bold text-blue-900 dark:text-blue-200">
                             Режим преподавателя: Полный обзор теста и эталонов
                           </span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-200/70 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-300">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-200/70 dark:bg-blue-900 text-blue-800 dark:text-blue-300">
                             {test.questions.length} вопросов
                           </span>
                         </div>
-                        <span className="text-xs text-indigo-700 dark:text-indigo-300/80">
+                        <span className="text-xs text-blue-700 dark:text-blue-300/80">
                           Сдавать тест не требуется. Ниже представлены все вопросы, эталонные правильные ответы и пояснения.
                         </span>
                       </div>
@@ -312,14 +312,14 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => setIsEditorOpen(true)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-action hover:bg-action-hover text-white text-xs font-semibold shadow-xs transition-colors"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Редактировать тест</span>
                       </button>
                       <button
                         onClick={() => setIsTeacherPreviewMode(true)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/50 dark:hover:bg-indigo-950 text-xs font-semibold transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-100/50 dark:hover:bg-blue-950 text-xs font-semibold transition-colors"
                       >
                         <span>Симуляция студента</span>
                       </button>
@@ -331,14 +331,14 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                     {test.questions.map((q, qIdx) => (
                       <div 
                         key={q.id || qIdx} 
-                        className="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181B21] shadow-xs space-y-3"
+                        className="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-panel shadow-xs space-y-3"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-start gap-2.5">
-                            <span className="w-6 h-6 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0">
+                            <span className="w-6 h-6 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0">
                               {qIdx + 1}
                             </span>
-                            <h4 className="text-sm font-semibold text-[#111827] dark:text-[#F3F3EF] leading-snug">
+                            <h4 className="text-sm font-semibold text-ink leading-snug">
                               {q.question}
                             </h4>
                           </div>
@@ -357,7 +357,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                                 className={`p-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3 border transition-colors ${
                                   isCorrect
                                     ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-medium'
-                                    : 'bg-gray-50/60 dark:bg-[#121418] border-gray-200 dark:border-gray-800/80 text-gray-700 dark:text-gray-300'
+                                    : 'bg-gray-50/60 dark:bg-canvas border-gray-200 dark:border-gray-800/80 text-gray-700 dark:text-gray-300'
                                 }`}
                               >
                                 <div className="flex items-center gap-2.5">
@@ -404,7 +404,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                       </span>
                       <button
                         onClick={() => setIsTeacherPreviewMode(false)}
-                        className="text-xs font-bold text-indigo-600 hover:underline"
+                        className="text-xs font-bold text-blue-600 hover:underline"
                       >
                         ← Вернуться к обзору учителя
                       </button>
@@ -426,7 +426,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                     </div>
 
                     {!isCompleted && !testFinished && (
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#15181E] border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-400 text-xs font-mono font-bold shrink-0">
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-panel border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-400 text-xs font-mono font-bold shrink-0">
                         <Clock className="w-4 h-4" />
                         <span>{formatTime(timeLeft)}</span>
                       </div>
@@ -439,7 +439,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                   <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mb-2">
                     <Award className="w-8 h-8" />
                   </div>
-                  <h3 className="text-xl font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  <h3 className="text-xl font-bold text-ink">
                     Тест завершён!
                   </h3>
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-bold text-lg">
@@ -448,23 +448,23 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                       {savedGrade?.score ?? testScore} / 10
                     </span>
                   </div>
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] max-w-md mx-auto">
+                  <p className="text-xs text-muted max-w-md mx-auto">
                     Оценка сохранена в электронном журнале преподавателя Селедцова А.И. для студента группы 37В. Следующая тема разблокирована на древе предметов!
                   </p>
 
                   {/* Review questions */}
                   <div className="mt-8 text-left space-y-4">
-                    <h4 className="text-sm font-semibold text-[#111827] dark:text-[#F3F3EF] border-b pb-2 dark:border-gray-800">
+                    <h4 className="text-sm font-semibold text-ink border-b pb-2 dark:border-gray-800">
                       Разбор вопросов:
                     </h4>
                     {test?.questions.map((q, qIdx) => {
                       const userAns = selectedAnswers[qIdx];
                       const isCorrect = userAns === q.correctIndex;
                       return (
-                        <div key={q.id} className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#181B21] space-y-2">
+                        <div key={q.id} className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-panel space-y-2">
                           <div className="flex items-start gap-2">
                             <span className="text-xs font-bold text-gray-500">{qIdx + 1}.</span>
-                            <span className="text-xs sm:text-sm font-medium text-[#111827] dark:text-[#F3F3EF]">{q.question}</span>
+                            <span className="text-xs sm:text-sm font-medium text-ink">{q.question}</span>
                           </div>
                           <div className="text-xs space-y-1 pl-4">
                             {q.options.map((opt, optIdx) => {
@@ -493,14 +493,14 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                 /* Ongoing Question Form */
                 <div className="space-y-6">
                     {/* Question progress count */}
-                    <div className="flex items-center justify-between text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                    <div className="flex items-center justify-between text-xs text-muted">
                       <span>Вопрос {currentQuestionIndex + 1} из {test.questions.length}</span>
                       <span>Отвечено: {Object.keys(selectedAnswers).length} / {test.questions.length}</span>
                     </div>
 
                     {/* Question card */}
-                    <div className="p-5 rounded-2xl bg-gray-50 dark:bg-[#181B21] border border-[#E5E7EB] dark:border-[#262A32] space-y-4">
-                      <h3 className="text-base sm:text-lg font-semibold text-[#111827] dark:text-[#F3F3EF]">
+                    <div className="p-5 rounded-2xl bg-gray-50 dark:bg-panel border border-rule space-y-4">
+                      <h3 className="text-base sm:text-lg font-semibold text-ink">
                         {test.questions[currentQuestionIndex].question}
                       </h3>
 
@@ -514,13 +514,13 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                               onClick={() => handleSelectAnswer(currentQuestionIndex, optIdx)}
                               className={`w-full flex items-center gap-3 p-3.5 rounded-xl text-xs sm:text-sm text-left transition-all border ${
                                 isSelected
-                                  ? 'bg-blue-50 border-[#2563EB] text-[#2563EB] dark:bg-blue-950/40 dark:border-[#3B82F6] dark:text-blue-300 font-medium'
-                                  : 'bg-white dark:bg-[#121418] border-gray-200 dark:border-gray-800 text-[#374151] dark:text-[#D1D5DB] hover:border-gray-300 dark:hover:border-gray-700'
+                                  ? 'bg-blue-50 border-accent text-accent dark:bg-blue-950/40 dark:border-accent dark:text-blue-300 font-medium'
+                                  : 'bg-white dark:bg-canvas border-gray-200 dark:border-gray-800 text-ink hover:border-gray-300 dark:hover:border-gray-700'
                               }`}
                             >
                               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 border ${
                                 isSelected 
-                                  ? 'border-[#2563EB] bg-[#2563EB] text-white' 
+                                  ? 'border-accent bg-action text-white' 
                                   : 'border-gray-300 dark:border-gray-700 text-gray-500'
                               }`}>
                                 {String.fromCharCode(65 + optIdx)}
@@ -545,7 +545,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                       {currentQuestionIndex < test.questions.length - 1 ? (
                         <button
                           onClick={() => setCurrentQuestionIndex(prev => prev + 1)}
-                          className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shadow-xs"
+                          className="px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold shadow-xs"
                         >
                           Следующий вопрос →
                         </button>

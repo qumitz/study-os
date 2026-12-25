@@ -642,16 +642,16 @@ console.log("Практическая работа выполнена");</code><
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#F1F3F5] dark:bg-[#0B0D11] text-[#111827] dark:text-[#F3F3EF] animate-in fade-in duration-200 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex flex-col bg-raised text-ink animate-in fade-in duration-200 overflow-hidden">
       {/* Top Header / Ribbon Navigation */}
-      <header className="px-3 sm:px-4 py-2.5 bg-white dark:bg-[#15181E] border-b border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+      <header className="report-bar px-3 sm:px-4 py-2.5 bg-white dark:bg-panel border-b border-rule shadow-xs flex items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="w-8 h-8 sm:w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-xs shrink-0">
+          <div className="w-8 h-8 sm:w-9 h-9 rounded-xl bg-action text-white flex items-center justify-center font-bold shadow-xs shrink-0">
             <FileText className="w-4 h-4 sm:w-5 h-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <h2 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-[#F3F3EF] truncate max-w-[140px] sm:max-w-none">
+              <h2 className="text-xs sm:text-sm font-bold text-ink truncate max-w-[140px] sm:max-w-none">
                 № {work.number}: {work.title}
               </h2>
               {status === 'draft' && (
@@ -721,7 +721,7 @@ console.log("Практическая работа выполнена");</code><
             onClick={() => handleSaveDraft(false)}
             disabled={isSaving}
             title="Сохранить черновик"
-            className="px-2.5 sm:px-3.5 py-1.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1A1E24] hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+            className="px-2.5 sm:px-3.5 py-1.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-raised hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Сохранить</span>
@@ -732,7 +732,7 @@ console.log("Практическая работа выполнена");</code><
             onClick={handleSubmitToTeacher}
             disabled={isSaving || status === 'submitted'}
             title="Отправить на проверку преподавателю"
-            className="px-3 sm:px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-sm transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+            className="px-3 sm:px-4 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-sm transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{status === 'submitted' ? 'Сдано' : 'Сдать'}</span>
@@ -740,7 +740,7 @@ console.log("Практическая работа выполнена");</code><
 
           <button
             type="button"
-            onClick={onClose}
+            aria-label="Закрыть редактор" onClick={onClose}
             className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -749,7 +749,7 @@ console.log("Практическая работа выполнена");</code><
       </header>
 
       {/* Word Toolbar */}
-      <div className="px-4 py-2 bg-white dark:bg-[#12151B] border-b border-[#E5E7EB] dark:border-[#262A32] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 shadow-xs">
+      <div className="px-4 py-2 bg-white dark:bg-[#12151B] border-b border-rule flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 shadow-xs">
         {/* Font Family */}
         <select
           value={fontFamily}
@@ -757,7 +757,7 @@ console.log("Практическая работа выполнена");</code><
             setFontFamily(e.target.value);
             executeCmd('fontName', e.target.value);
           }}
-          className="px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#1A1E24] text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-raised text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
         >
           <option value="'Times New Roman', serif">Times New Roman (ГОСТ)</option>
           <option value="Arial, sans-serif">Arial</option>
@@ -772,7 +772,7 @@ console.log("Практическая работа выполнена");</code><
             setFontSize(e.target.value);
             executeCmd('fontSize', e.target.value === '18pt' ? '5' : e.target.value === '16pt' ? '4' : '3');
           }}
-          className="px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#1A1E24] text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-raised text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
         >
           <option value="12pt">12 pt</option>
           <option value="14pt">14 pt (ГОСТ)</option>
@@ -933,7 +933,7 @@ console.log("Практическая работа выполнена");</code><
           <button
             type="button"
             onClick={() => setShowTableModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50/80 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50/80 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-xs font-semibold text-accent transition-colors cursor-pointer"
             title="Вставить таблицу (настраиваемая сетка или готовые шаблоны для отчёта)"
           >
             <TableIcon className="w-3.5 h-3.5" />
@@ -957,10 +957,10 @@ console.log("Практическая работа выполнена");</code><
                 executeCmd('insertHTML', generateTitleBlockHtml());
               }
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-xs font-medium"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-medium"
             title="Вставить титульный лист отчёта"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-500" />
             <span>Титульный лист</span>
           </button>
         </div>
@@ -970,9 +970,9 @@ console.log("Практическая работа выполнена");</code><
       <div className="flex-1 flex overflow-hidden relative">
         {/* Collapsible Tasks & Guidelines Drawer */}
         {showTasksDrawer && (
-          <aside className="absolute inset-y-0 left-0 z-20 w-full sm:w-96 sm:relative border-r border-[#E5E7EB] dark:border-[#262A32] bg-white dark:bg-[#15181E] p-4 sm:p-5 overflow-y-auto shrink-0 shadow-2xl space-y-4">
+          <aside className="absolute inset-y-0 left-0 z-20 w-full sm:w-96 sm:relative border-r border-rule bg-white dark:bg-panel p-4 sm:p-5 overflow-y-auto shrink-0 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
-              <h3 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] flex items-center gap-2">
+              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-blue-500" />
                 Методические указания
               </h3>
@@ -1004,7 +1004,7 @@ console.log("Практическая работа выполнена");</code><
               {work.sampleReport && (
                 <div>
                   <strong className="text-gray-900 dark:text-white block mb-1">Пример оформления:</strong>
-                  <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[11px] font-mono whitespace-pre-wrap text-gray-600 dark:text-gray-400">
+                  <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-[11px] font-mono whitespace-pre-wrap text-gray-600 dark:text-gray-400">
                     {work.sampleReport}
                   </div>
                 </div>
@@ -1015,7 +1015,7 @@ console.log("Практическая работа выполнена");</code><
 
         {/* Center: A4 Paper Sheet Canvas */}
         <main 
-          className="flex-1 overflow-y-auto p-2 sm:p-6 md:p-8 flex flex-col items-center bg-[#EAECEF] dark:bg-[#0D0F14] relative"
+          className="flex-1 overflow-y-auto p-2 sm:p-6 md:p-8 flex flex-col items-center bg-[#EAECEF] dark:bg-canvas relative"
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
         >
@@ -1075,7 +1075,7 @@ console.log("Практическая работа выполнена");</code><
 
             {/* A4 Sheet Container */}
             <div 
-              className="bg-white dark:bg-[#161920] border border-[#D1D5DB] dark:border-[#2C313C] rounded-lg shadow-xl p-4 sm:p-8 md:p-14 min-h-[500px] sm:min-h-[1100px] transition-colors"
+              className="bg-white border border-rule rounded-lg shadow-sm p-4 sm:p-8 md:p-14 min-h-[500px] sm:min-h-[1100px] transition-colors"
               style={{
                 fontFamily: fontFamily,
                 fontSize: fontSize
@@ -1084,7 +1084,7 @@ console.log("Практическая работа выполнена");</code><
               {/* The contentEditable Word Canvas */}
               <div
                 ref={editorRef}
-                contentEditable={status !== 'graded'}
+                aria-label="Текст отчёта" role="textbox" aria-multiline="true" contentEditable={status !== 'graded'}
                 onPaste={handlePaste}
                 onInput={() => {
                   updateWordCount();
@@ -1098,7 +1098,7 @@ console.log("Практическая работа выполнена");</code><
                 onBlur={() => {
                   handleSaveDraft(true);
                 }}
-                className="outline-none min-h-[420px] sm:min-h-[900px] text-gray-900 dark:text-gray-100 leading-relaxed word-document-body"
+                className="outline-none min-h-[420px] sm:min-h-[900px] text-gray-900 leading-relaxed word-document-body"
                 style={{
                   lineHeight: '1.65'
                 }}
@@ -1123,3 +1123,4 @@ console.log("Практическая работа выполнена");</code><
     </div>
   );
 };
+

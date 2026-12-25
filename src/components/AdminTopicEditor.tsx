@@ -255,7 +255,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Hidden File Input for Device Upload */}
@@ -269,13 +269,13 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
         />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#1A1E24]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-raised">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Edit3 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h3 className="text-base font-bold text-ink">
                 Редактирование темы {topic.code}: «{topic.title}»
               </h3>
               <span className="text-xs text-gray-500">
@@ -303,7 +303,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="1.1"
-                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white font-mono font-bold"
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white font-mono font-bold"
               />
             </div>
             <div className="sm:col-span-4 space-y-1">
@@ -312,7 +312,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
               />
             </div>
             <div className="sm:col-span-1 space-y-1">
@@ -322,7 +322,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 min={0}
                 value={hours}
                 onChange={(e) => setHours(Number(e.target.value))}
-                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
               />
             </div>
           </div>
@@ -335,7 +335,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 <select
                   value={sectionId}
                   onChange={(e) => setSectionId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white cursor-pointer"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white cursor-pointer"
                 >
                   {sections.map(sec => (
                     <option key={sec.id} value={sec.id}>
@@ -346,7 +346,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
               </div>
             )}
 
-            <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 cursor-pointer">
+            <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isExam}
@@ -368,7 +368,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
               <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">
                 Предыдущие темы для открытия на карте (пререквизиты):
               </label>
-              <div className="max-h-28 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 flex flex-wrap gap-1.5">
+              <div className="max-h-28 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-700 flex flex-wrap gap-1.5">
                 {allTopics.filter(t => t.id !== topic.id).map(t => {
                   const checked = prerequisites.includes(t.id);
                   return (
@@ -382,8 +382,8 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                       }}
                       className={`px-2 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
                         checked
-                          ? 'bg-blue-600 border-blue-600 text-white'
-                          : 'bg-white dark:bg-[#15181E] border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'
+                          ? 'bg-action border-blue-600 text-white'
+                          : 'bg-white dark:bg-panel border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'
                       }`}
                     >
                       {t.code} {t.title.slice(0, 22)}{t.title.length > 22 ? '…' : ''}
@@ -401,7 +401,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
               type="text"
               value={shortDesc}
               onChange={(e) => setShortDesc(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
             />
           </div>
 
@@ -412,7 +412,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
               rows={2}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
             />
           </div>
 
@@ -423,7 +423,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
               rows={3}
               value={keyPointsText}
               onChange={(e) => setKeyPointsText(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
             />
           </div>
 
@@ -443,13 +443,13 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
               </div>
 
               {/* View mode toggle: Editor vs Preview */}
-              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-gray-100 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-800 text-xs font-medium">
+              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-gray-100 dark:bg-raised border border-gray-200 dark:border-gray-800 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setContentViewMode('editor')}
                   className={`px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1 ${
                     contentViewMode === 'editor'
-                      ? 'bg-white dark:bg-[#252B35] text-gray-900 dark:text-white shadow-xs font-semibold'
+                      ? 'bg-white dark:bg-raised text-gray-900 dark:text-white shadow-xs font-semibold'
                       : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -461,7 +461,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                   onClick={() => setContentViewMode('preview')}
                   className={`px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1 ${
                     contentViewMode === 'preview'
-                      ? 'bg-white dark:bg-[#252B35] text-gray-900 dark:text-white shadow-xs font-semibold'
+                      ? 'bg-white dark:bg-raised text-gray-900 dark:text-white shadow-xs font-semibold'
                       : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -472,14 +472,14 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
             </div>
 
             {/* Quick Action Toolbar for Images and Markdown */}
-            <div className="p-2 rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-2 rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {/* Upload from device button */}
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isProcessingImage}
-                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#252B35] border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-raised border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
                   title="Загрузить изображение с устройства (PNG, JPG, SVG, WebP)"
                 >
                   <Upload className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -491,7 +491,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                   type="button"
                   onClick={handlePasteButtonClick}
                   disabled={isProcessingImage}
-                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#252B35] border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-raised border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
                   title="Вставить скопированную картинку или скриншот (или нажмите Ctrl+V)"
                 >
                   <Clipboard className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -578,12 +578,12 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                   onChange={(e) => setContent(e.target.value)}
                   onPaste={handlePaste}
                   placeholder="Введите текст лекции в формате Markdown... Картинки можно вставлять нажатием Ctrl+V или перетаскиванием файлов сюда."
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
 
                 {/* Drag-over overlay */}
                 {isDragging && (
-                  <div className="absolute inset-0 bg-blue-600/10 backdrop-blur-xs border-2 border-dashed border-blue-500 rounded-xl flex items-center justify-center pointer-events-none">
+                  <div className="absolute inset-0 bg-action/10 backdrop-blur-xs border-2 border-dashed border-blue-500 rounded-xl flex items-center justify-center pointer-events-none">
                     <div className="px-4 py-2 rounded-xl bg-white dark:bg-gray-900 shadow-lg text-xs font-bold text-blue-600 dark:text-blue-400 flex items-center gap-2">
                       <Upload className="w-4 h-4 animate-bounce" />
                       <span>Отпустите файлы для вставки в конспект</span>
@@ -597,7 +597,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-gray-50/70 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 max-h-96 overflow-y-auto">
+              <div className="p-4 rounded-xl bg-gray-50/70 dark:bg-panel border border-gray-200 dark:border-gray-800 max-h-96 overflow-y-auto">
                 <SynopsisViewer content={content} />
               </div>
             )}
@@ -606,9 +606,9 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
           {/* Questions & Test / Самостойка Editor */}
           <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-800">
             {!hasTest ? (
-              <div className="p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-[#181B21] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-panel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  <h4 className="text-sm font-bold text-ink">
                     Тест / Самостоятельная работа не прикреплены
                   </h4>
                   <p className="text-xs text-gray-500 mt-0.5">
@@ -618,7 +618,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 <button
                   type="button"
                   onClick={handleEnableTest}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold shadow-xs cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Добавить тест / самостойку</span>
@@ -627,7 +627,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
             ) : (
               <>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  <h4 className="text-sm font-bold text-ink">
                     Тест / Самостойка ({questions.length} вопр.)
                   </h4>
                   <div className="flex items-center gap-2">
@@ -651,14 +651,14 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                 </div>
 
                 {/* Test metadata */}
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800">
                   <div className="sm:col-span-2 space-y-1">
                     <label className="text-[11px] font-semibold text-gray-500">Название теста / работы</label>
                     <input
                       type="text"
                       value={testTitle}
                       onChange={(e) => setTestTitle(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
                     />
                   </div>
                   <div className="space-y-1">
@@ -669,7 +669,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                       max={180}
                       value={testDuration}
                       onChange={(e) => setTestDuration(Number(e.target.value))}
-                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
                     />
                   </div>
                   <div className="space-y-1">
@@ -680,14 +680,14 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                       max={100}
                       value={testMaxScore}
                       onChange={(e) => setTestMaxScore(Number(e.target.value))}
-                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   {questions.map((q, qIdx) => (
-                    <div key={q.id || qIdx} className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#181B21] space-y-3">
+                    <div key={q.id || qIdx} className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-panel space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-gray-500">Вопрос №{qIdx + 1}</span>
                         <button
@@ -705,7 +705,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                         value={q.question}
                         onChange={(e) => handleUpdateQuestion(qIdx, { question: e.target.value })}
                         placeholder="Текст вопроса..."
-                        className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-medium"
+                        className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-medium"
                       />
 
                       {/* Options */}
@@ -731,7 +731,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                                 newOpts[optIdx] = e.target.value;
                                 handleUpdateQuestion(qIdx, { options: newOpts });
                               }}
-                              className="flex-1 px-2.5 py-1 text-xs rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                              className="flex-1 px-2.5 py-1 text-xs rounded-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
                             />
                             {q.options.length > 2 && (
                               <button
@@ -765,7 +765,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
                         value={q.explanation}
                         onChange={(e) => handleUpdateQuestion(qIdx, { explanation: e.target.value })}
                         placeholder="Пояснение к правильному ответу..."
-                        className="w-full px-3 py-1 text-[11px] rounded-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-700 text-gray-500 italic"
+                        className="w-full px-3 py-1 text-[11px] rounded-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-700 text-gray-500 italic"
                       />
                     </div>
                   ))}
@@ -776,7 +776,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#1A1E24]">
+        <div className="flex items-center justify-between px-6 py-3.5 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-raised">
           <div className="text-xs text-gray-500">
             {embeddedImagesCount > 0 ? (
               <span className="text-blue-600 dark:text-blue-400 font-semibold">
@@ -798,7 +798,7 @@ export const AdminTopicEditor: React.FC<AdminTopicEditorProps> = ({
             <button
               type="button"
               onClick={handleSave}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>Сохранить тему</span>

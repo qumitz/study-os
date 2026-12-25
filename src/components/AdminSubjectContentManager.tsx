@@ -380,7 +380,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
       {/* Top Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <button
             type="button"
@@ -395,7 +395,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
               <span className="px-2 py-0.5 rounded-md text-xs font-bold font-mono bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                 {subject.shortTitle || subject.code}
               </span>
-              <h2 className="text-base sm:text-lg font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h2 className="text-base sm:text-lg font-bold text-ink">
                 Конструктор контента: {subject.title}
               </h2>
             </div>
@@ -476,19 +476,19 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
       {/* SUBTAB 1: TOPICS, TEXTS & TESTS */}
       {subTab === 'topics' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по коду или названию темы..."
-                className="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
               <select
                 value={sectionFilter}
                 onChange={(e) => setSectionFilter(e.target.value)}
-                className="px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] cursor-pointer"
+                className="px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink cursor-pointer"
               >
                 <option value="all">Все разделы</option>
                 {(subject.sections || []).map((sec) => (
@@ -503,7 +503,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
               <button
                 type="button"
                 onClick={() => handleStartNewTopic(false)}
-                className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Добавить тему</span>
@@ -520,7 +520,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
           </div>
 
           {filteredTopics.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-white dark:bg-[#15181E] border border-dashed border-gray-300 dark:border-gray-700 text-center space-y-2">
+            <div className="p-10 rounded-2xl bg-white dark:bg-panel border border-dashed border-gray-300 dark:border-gray-700 text-center space-y-2">
               <BookOpen className="w-8 h-8 text-gray-400 mx-auto" />
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">Темы не найдены</p>
               <p className="text-xs text-gray-500">Добавьте новую тему с конспектом и тестом кнопкой выше.</p>
@@ -532,14 +532,14 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                 return (
                   <div
                     key={topic.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-blue-500/30 transition-colors"
+                    className="p-4 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-blue-500/30 transition-colors"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="px-2 py-0.5 rounded-md text-xs font-bold font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
                           {topic.code}
                         </span>
-                        <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] truncate">
+                        <h4 className="text-sm font-bold text-ink truncate">
                           {topic.title}
                         </h4>
                         {topic.isExam && (
@@ -621,9 +621,9 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
       {/* SUBTAB 2: PRACTICAL & INDEPENDENT WORKS */}
       {subTab === 'practicals' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h3 className="text-sm font-bold text-ink">
                 Практические, лабораторные и самостоятельные работы
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">
@@ -634,7 +634,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
               <button
                 type="button"
                 onClick={() => openAddPracticalModal('practical')}
-                className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Добавить практическую</span>
@@ -651,7 +651,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
           </div>
 
           {(!subject.practicalWorks || subject.practicalWorks.length === 0) ? (
-            <div className="p-10 rounded-2xl bg-white dark:bg-[#15181E] border border-dashed border-gray-300 dark:border-gray-700 text-center space-y-2">
+            <div className="p-10 rounded-2xl bg-white dark:bg-panel border border-dashed border-gray-300 dark:border-gray-700 text-center space-y-2">
               <FlaskConical className="w-8 h-8 text-gray-400 mx-auto" />
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">Работы пока не добавлены</p>
               <p className="text-xs text-gray-500">Создайте первую практическую или самостоятельную работу для этой дисциплины.</p>
@@ -661,7 +661,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
               {subject.practicalWorks.map((work) => (
                 <div
                   key={work.id}
-                  className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col justify-between gap-3"
+                  className="p-5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -683,7 +683,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                       <span className="text-xs text-gray-500">{work.hours} ч.</span>
                     </div>
 
-                    <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                    <h4 className="text-sm font-bold text-ink">
                       {work.title}
                     </h4>
                     <p className="text-xs text-gray-500 line-clamp-2">{work.goals}</p>
@@ -718,9 +718,9 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
       {/* SUBTAB 3: SECTIONS */}
       {subTab === 'sections' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h3 className="text-sm font-bold text-ink">
                 Разделы учебной программы ({subject.sections?.length || 0})
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">Группировка тем по тематическим разделам</p>
@@ -728,7 +728,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
             <button
               type="button"
               onClick={openAddSectionModal}
-              className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>Добавить раздел</span>
@@ -741,14 +741,14 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
               return (
                 <div
                   key={sec.id}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex items-center justify-between gap-3"
+                  className="p-4 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex items-center justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-mono">
                         {sec.romanNum}
                       </span>
-                      <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">{sec.title}</h4>
+                      <h4 className="text-sm font-bold text-ink">{sec.title}</h4>
                     </div>
                     <p className="text-xs text-gray-500 mt-1">
                       {sec.hours} ч. ({sec.practiceHours} ч. практ.) • Тем в разделе: {count}
@@ -800,11 +800,11 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
           onClick={() => setIsPracticalModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4 my-8"
+            className="w-full max-w-lg rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4 my-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-              <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h3 className="text-base font-bold text-ink">
                 {editingPractical ? `Редактирование работы №${editingPractical.number}` : 'Новая практическая / самостоятельная работа'}
               </h3>
               <button
@@ -823,7 +823,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                   <select
                     value={prType}
                     onChange={(e) => setPrType(e.target.value as 'practical' | 'lab' | 'independent')}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                   >
                     <option value="practical">Практическая</option>
                     <option value="lab">Лабораторная</option>
@@ -837,7 +837,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                     min={1}
                     value={prNumber}
                     onChange={(e) => setPrNumber(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                   />
                 </div>
                 <div>
@@ -847,7 +847,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                     min={1}
                     value={prHours}
                     onChange={(e) => setPrHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                   />
                 </div>
               </div>
@@ -859,7 +859,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                   required
                   value={prTitle}
                   onChange={(e) => setPrTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                 />
               </div>
 
@@ -869,7 +869,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                   rows={2}
                   value={prGoals}
                   onChange={(e) => setPrGoals(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                 />
               </div>
 
@@ -879,7 +879,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                   rows={4}
                   value={prTasksText}
                   onChange={(e) => setPrTasksText(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] font-mono"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink font-mono"
                 />
               </div>
 
@@ -889,7 +889,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                   type="text"
                   value={prSampleReport}
                   onChange={(e) => setPrSampleReport(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                 />
               </div>
 
@@ -903,7 +903,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>Сохранить работу</span>
@@ -921,11 +921,11 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
           onClick={() => setIsSectionModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-              <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h3 className="text-base font-bold text-ink">
                 {editingSection ? 'Редактировать раздел' : 'Новый раздел'}
               </h3>
               <button
@@ -946,7 +946,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                     value={secRoman}
                     onChange={(e) => setSecRoman(e.target.value)}
                     placeholder="Раздел I"
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                   />
                 </div>
                 <div>
@@ -956,7 +956,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                     min={0}
                     value={secHours}
                     onChange={(e) => setSecHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                   />
                 </div>
                 <div>
@@ -966,7 +966,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                     min={0}
                     value={secPracticeHours}
                     onChange={(e) => setSecPracticeHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                   />
                 </div>
               </div>
@@ -978,7 +978,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                   required
                   value={secTitle}
                   onChange={(e) => setSecTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                 />
               </div>
 
@@ -992,7 +992,7 @@ export const AdminSubjectContentManager: React.FC<AdminSubjectContentManagerProp
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>Сохранить</span>

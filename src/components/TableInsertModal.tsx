@@ -153,13 +153,13 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
       <div 
-        className="w-full max-w-lg bg-white dark:bg-[#161920] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-accent flex items-center justify-center">
               <TableIcon className="w-4 h-4" />
             </div>
             <div>
@@ -187,7 +187,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
             onClick={() => setTab('custom')}
             className={`pb-2 px-3 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
               tab === 'custom'
-                ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA]'
+                ? 'border-accent text-accent'
                 : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-gray-300'
             }`}
           >
@@ -198,11 +198,11 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
             onClick={() => setTab('preset')}
             className={`pb-2 px-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-all cursor-pointer ${
               tab === 'preset'
-                ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA]'
+                ? 'border-accent text-accent'
                 : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-gray-300'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-500" />
             <span>Шаблоны для отчёта</span>
           </button>
         </div>
@@ -234,8 +234,8 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
                             }}
                             className={`w-6 h-6 rounded-md transition-colors cursor-pointer border ${
                               isHovered
-                                ? 'bg-blue-500 border-blue-600 shadow-xs'
-                                : 'bg-white dark:bg-[#14161C] border-gray-200 dark:border-gray-700 hover:border-blue-400'
+                                ? 'bg-action border-blue-600 shadow-xs'
+                                : 'bg-white dark:bg-panel border-gray-200 dark:border-gray-700 hover:border-blue-400'
                             }`}
                           />
                         );
@@ -248,7 +248,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
               {/* Rows & Cols Inputs */}
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {/* Columns */}
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#181B22] border border-gray-200 dark:border-gray-800">
+                <div className="p-3 rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800">
                   <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
                     Столбцы (колонки)
                   </span>
@@ -256,7 +256,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCols(Math.max(1, cols - 1))}
-                      className="w-8 h-8 rounded-lg bg-white dark:bg-[#222630] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white dark:bg-raised border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
@@ -266,7 +266,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCols(Math.min(10, cols + 1))}
-                      className="w-8 h-8 rounded-lg bg-white dark:bg-[#222630] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white dark:bg-raised border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -274,7 +274,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
                 </div>
 
                 {/* Rows */}
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#181B22] border border-gray-200 dark:border-gray-800">
+                <div className="p-3 rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800">
                   <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
                     Строки (ряды)
                   </span>
@@ -282,7 +282,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setRows(Math.max(1, rows - 1))}
-                      className="w-8 h-8 rounded-lg bg-white dark:bg-[#222630] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white dark:bg-raised border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
@@ -292,7 +292,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setRows(Math.min(25, rows + 1))}
-                      className="w-8 h-8 rounded-lg bg-white dark:bg-[#222630] border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white dark:bg-raised border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 active:scale-95 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -301,7 +301,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
               </div>
 
               {/* Header Toggle */}
-              <label className="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-[#181B22] cursor-pointer transition-colors">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-panel cursor-pointer transition-colors">
                 <input
                   type="checkbox"
                   checked={hasHeader}
@@ -329,13 +329,13 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
                   onClick={() => setSelectedPreset(p.id)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer ${
                     selectedPreset === p.id
-                      ? 'border-[#2563EB] bg-blue-50/50 dark:bg-blue-950/30 ring-1 ring-[#2563EB]'
-                      : 'border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-[#181B22]'
+                      ? 'border-accent bg-blue-50/50 dark:bg-blue-950/30 ring-1 ring-accent'
+                      : 'border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-panel'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
-                      {selectedPreset === p.id && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
+                      {selectedPreset === p.id && <Check className="w-3.5 h-3.5 text-accent" />}
                       {p.name}
                     </span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
@@ -359,7 +359,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 px-4 sm:px-6 py-3.5 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-[#14161C] shrink-0">
+        <div className="flex items-center justify-end gap-2 px-4 sm:px-6 py-3.5 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-panel shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -370,7 +370,7 @@ export const TableInsertModal: React.FC<TableInsertModalProps> = ({
           <button
             type="button"
             onClick={handleApply}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#2563EB] hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-action hover:bg-action-hover text-white shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
           >
             <TableIcon className="w-3.5 h-3.5" />
             <span>Вставить в отчёт</span>

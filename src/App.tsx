@@ -1,15 +1,16 @@
+import {useAppearance} from './components/Optics'
 import React, { useState, useEffect, useMemo } from 'react';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Dashboard } from './components/Dashboard';
-import { SubjectDetail } from './components/SubjectDetail';
-import { ScheduleView } from './components/ScheduleView';
-import { TeacherDashboard } from './components/TeacherDashboard';
-import { AdminPanel } from './components/AdminPanel';
+const SubjectDetail = React.lazy(() => import('./components/SubjectDetail').then(m=>({default:m.SubjectDetail})))
+const ScheduleView = React.lazy(() => import('./components/ScheduleView').then(m=>({default:m.ScheduleView})))
+const TeacherDashboard = React.lazy(() => import('./components/TeacherDashboard').then(m=>({default:m.TeacherDashboard})))
+const AdminPanel = React.lazy(() => import('./components/AdminPanel').then(m=>({default:m.AdminPanel})))
 import { AuthModal } from './components/AuthModal';
 import { AuthScreen } from './components/AuthScreen';
 import { OnboardingModal } from './components/OnboardingModal';
-import { SettingsView } from './components/SettingsView';
+const SettingsView = React.lazy(() => import('./components/SettingsView').then(m=>({default:m.SettingsView})))
 import { MobileNav } from './components/MobileNav';
 import { MobileDrawer } from './components/MobileDrawer';
 import { allSubjects, getSubjectById, defaultSubjectId } from './data/allSubjects';
@@ -52,25 +53,10 @@ export const defaultGuestUser: User = {
 };
 
 export default function App() {
-  // 1. Color theme: light or dark (100% preserves original themes)
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('study_os_theme');
-    if (saved === 'dark') return true;
-    if (saved === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
 
-  useEffect(() => {
-    const root = document.documentElement;
-    localStorage.setItem('study_os_theme', isDarkMode ? 'dark' : 'light');
-
-    // Theme: dark / light
-    if (isDarkMode) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [isDarkMode]);
+  const appearance=useAppearance()
+  const isDarkMode=appearance.dark
+  const setIsDarkMode=(value:boolean)=>appearance.choose(value?'dark':'light')
 
   // User & Authentication state (real Supabase profile or guest)
   const [currentUser, setCurrentUser] = useState<User>(() => {
@@ -800,7 +786,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#FBFBFA] dark:bg-[#0F1115] text-[#111827] dark:text-[#F3F3EF] transition-colors duration-200 relative overflow-x-hidden w-full max-w-full">
+    <div className="app-frame flex bg-canvas dark:bg-canvas text-ink dark:text-ink transition-colors duration-200 relative overflow-x-hidden w-full max-w-full">
       {/* Onboarding / Institution & Group Picker Modal */}
       {(currentUser.needsOnboarding || isInstitutionSwitcherOpen) && (
         <OnboardingModal
@@ -825,7 +811,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 w-full max-w-full pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0 relative z-10 overflow-x-hidden">
-        <Header
+        <Header subjects={subjects} onPick={handleSelectSubject}
           isDarkMode={isDarkMode}
           setIsDarkMode={setIsDarkMode}
           currentUser={currentUser}
@@ -879,7 +865,8 @@ export default function App() {
           onLogout={handleLogout}
         />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full">
+        <main key={activeTab} className="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full">
+          <React.Suspense fallback={<p className="p-6 text-muted" role="status">Загрузка раздела…</p>}>
           {activeTab === 'admin' && (isSuperAdminEmail(currentUser.email, currentUser.name) || currentUser.role === 'admin') ? (
             <AdminPanel
               currentUser={currentUser}
@@ -955,7 +942,7 @@ export default function App() {
               />
             </div>
           ) : activeTab === 'settings' ? (
-            <SettingsView
+            <SettingsView appearance={appearance}
               currentUser={currentUser}
               isDarkMode={isDarkMode}
               setIsDarkMode={setIsDarkMode}
@@ -967,8 +954,8 @@ export default function App() {
               isSuperAdmin={isSuperAdminEmail(currentUser.email, currentUser.name)}
             />
           ) : (
-            <Dashboard
-              subjects={subjects}
+            <Dashboard schedule={scheduleItems} onOpenLabs={()=>{setInSubjectView(false);setActiveTab("labs")}}
+              subjects={subjects.map(s=>customSubjectTopics[s.id]?{...s,topics:customSubjectTopics[s.id]}:s)}
               allProgress={allProgress}
               currentUser={currentUser}
               onSelectSubject={handleSelectSubject}
@@ -977,16 +964,14 @@ export default function App() {
                 setActiveTab('subjects');
               }}
               onOpenSchedule={() => setActiveTab('schedule')}
-              onOpenTests={() => {
-                setInSubjectView(true);
-                setActiveTab('subjects');
-              }}
+              onOpenTests={()=>{setInSubjectView(false);setActiveTab('tests')}}
               onOpenAdminPanel={() => {
                 setActiveTab('admin');
                 setInSubjectView(false);
               }}
             />
           )}
+          </React.Suspense>
         </main>
 
         {/* Mobile Bottom Navigation */}

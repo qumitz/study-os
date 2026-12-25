@@ -140,16 +140,16 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-7 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-7 space-y-5 max-h-[92dvh] overflow-y-auto sm:my-auto"
+        className="w-full max-w-lg bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-7 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-7 space-y-5 max-h-[92dvh] overflow-y-auto sm:my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto sm:hidden" />
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] mx-auto flex items-center justify-center shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-accent mx-auto flex items-center justify-center shadow-xs">
             {step === 'institution' ? <Building2 className="w-6 h-6" /> : <GraduationCap className="w-6 h-6" />}
           </div>
-          <h2 className="text-xl font-bold text-[#111827] dark:text-[#F3F3EF] tracking-tight">
+          <h2 className="text-xl font-bold text-ink tracking-tight">
             {step === 'institution' ? 'Выберите учебное заведение' : 'Настройка профиля и группы'}
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
@@ -161,7 +161,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
         {/* Account email info */}
         {user.email && (
-          <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-100 dark:border-gray-800/80 flex items-center justify-between gap-2">
+          <div className="p-3 rounded-xl bg-gray-50 dark:bg-panel border border-gray-100 dark:border-gray-800/80 flex items-center justify-between gap-2">
             <span className="text-xs text-gray-500 truncate">{user.email}</span>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -190,15 +190,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
                         ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 ring-2 ring-blue-500/20'
-                        : 'border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-[#181B21] hover:border-blue-400 dark:hover:border-blue-700'
+                        : 'border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-panel hover:border-blue-400 dark:hover:border-blue-700'
                     }`}
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950 text-accent flex items-center justify-center shrink-0">
                         <Building2 className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 space-y-0.5">
-                        <div className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] leading-snug">
+                        <div className="text-sm font-bold text-ink leading-snug">
                           {inst.shortName || inst.name}
                         </div>
                         <div className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2">
@@ -255,7 +255,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <span className="text-[10px] uppercase font-bold text-blue-600 dark:text-blue-400 block">
                     Учреждение
                   </span>
-                  <span className="text-xs font-semibold text-[#111827] dark:text-[#F3F3EF] truncate block">
+                  <span className="text-xs font-semibold text-ink truncate block">
                     {selectedInstitution?.shortName || selectedInstitution?.name}
                   </span>
                 </div>
@@ -266,7 +266,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   setError(null);
                   setStep('institution');
                 }}
-                className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#15181E] border border-blue-200 dark:border-blue-800 text-[11px] font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 cursor-pointer shrink-0 flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg bg-white dark:bg-panel border border-blue-200 dark:border-blue-800 text-[11px] font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 cursor-pointer shrink-0 flex items-center gap-1"
               >
                 <ArrowLeft className="w-3 h-3" />
                 <span>Сменить</span>
@@ -284,7 +284,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Например: Иванов Иван Иванович"
-                className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-700 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
               />
             </div>
 
@@ -345,7 +345,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         setGroupPasswordInput('');
                         setError(null);
                       }}
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium cursor-pointer"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-700 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium cursor-pointer"
                     >
                       <option value="">— Выберите группу —</option>
                       {institutionGroups.map((g) => (
@@ -369,7 +369,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       value={groupPasswordInput}
                       onChange={(e) => setGroupPasswordInput(e.target.value)}
                       placeholder="Введите пароль группы"
-                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-[#15181E] border border-amber-300 dark:border-amber-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-panel border border-amber-300 dark:border-amber-800 text-ink focus:outline-none focus:ring-2 focus:ring-amber-500"
                     />
                     <span className="text-[11px] text-amber-700/80 dark:text-amber-300/80 block">
                       Эта группа защищена паролем. Уточните пароль у куратора или администратора.
@@ -396,7 +396,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading || !fullName.trim() || (selectedRole === 'student' && !selectedGroupObj)}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-xl bg-action hover:bg-action-hover text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isLoading ? (
                   <>

@@ -204,19 +204,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-lg bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-7 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-7 space-y-5 max-h-[92dvh] overflow-y-auto"
+        className="relative w-full max-w-lg bg-white dark:bg-panel border border-rule rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-7 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-7 space-y-5 max-h-[92dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto -mt-1 mb-1 sm:hidden" />
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center font-bold text-base shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-action text-white flex items-center justify-center font-bold text-base shadow-sm">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h2 className="text-lg font-bold text-ink">
                   {authMode === 'login' ? 'Вход в Study OS' : 'Регистрация в Study OS'}
                 </h2>
                 {hasSupabase ? (
@@ -230,7 +230,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </span>
                 )}
               </div>
-              <span className="text-xs text-[#6B7280] dark:text-[#8E95A2]">
+              <span className="text-xs text-muted">
                 Лидский колледж УО «ГрГУ им. Янки Купалы»
               </span>
             </div>
@@ -238,20 +238,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1E232B] transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-raised transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Switcher: Login / Register */}
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-gray-100 dark:bg-[#1A1E24] border border-gray-200/80 dark:border-gray-800 text-xs font-semibold">
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-gray-100 dark:bg-raised border border-gray-200/80 dark:border-gray-800 text-xs font-semibold">
           <button
             type="button"
             onClick={() => { setAuthMode('login'); setErrorMessage(null); }}
             className={`py-2 rounded-lg transition-all ${
               authMode === 'login'
-                ? 'bg-white dark:bg-[#252A34] text-[#111827] dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-raised text-ink dark:text-white shadow-xs'
                 : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -262,7 +262,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             onClick={() => { setAuthMode('register'); setErrorMessage(null); }}
             className={`py-2 rounded-lg transition-all ${
               authMode === 'register'
-                ? 'bg-white dark:bg-[#252A34] text-[#111827] dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-raised text-ink dark:text-white shadow-xs'
                 : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -289,7 +289,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* If registering, collect Name */}
           {authMode === 'register' && (
             <div>
-              <label className="text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1 block">
+              <label className="text-xs font-semibold text-muted mb-1 block">
                 ФИО (Фамилия Имя):
               </label>
               <div className="relative">
@@ -300,7 +300,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Иванов Алексей Сергеевич"
-                  className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 font-medium"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-rule text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent/40 font-medium"
                 />
               </div>
             </div>
@@ -308,7 +308,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           {/* Role selector */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] block">
+            <label className="text-xs font-semibold text-muted block">
               {authMode === 'register' ? 'Роль в колледже:' : 'Войти под ролью:'}
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -325,8 +325,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => handleRoleQuickSelect(r.id)}
                     className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border text-xs font-medium transition-all ${
                       isSelected
-                        ? 'border-[#2563EB] bg-blue-50/70 dark:bg-blue-950/40 text-[#2563EB] dark:text-[#60A5FA] font-bold shadow-xs'
-                        : 'border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1A1E24]'
+                        ? 'border-accent bg-blue-50/70 dark:bg-blue-950/40 text-accent font-bold shadow-xs'
+                        : 'border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-raised'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -349,7 +349,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           {/* Email input */}
           <div>
-            <label className="text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1 block">
+            <label className="text-xs font-semibold text-muted mb-1 block">
               Электронная почта:
             </label>
             <div className="relative">
@@ -360,14 +360,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="student@grsu.by"
-                className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 font-medium"
+                className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-rule text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent/40 font-medium"
               />
             </div>
           </div>
 
           {/* Password input */}
           <div>
-            <label className="text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1 block">
+            <label className="text-xs font-semibold text-muted mb-1 block">
               Пароль:
             </label>
             <div className="relative">
@@ -378,7 +378,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={authMode === 'register' ? 'Минимум 6 символов' : 'Ваш пароль'}
-                className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 font-medium"
+                className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-rule text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent/40 font-medium"
               />
             </div>
           </div>
@@ -387,7 +387,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs mt-2 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+            className="w-full py-2.5 px-4 rounded-xl bg-action hover:bg-action-hover text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs mt-2 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
           >
             {isLoading ? (
               <>
@@ -410,7 +410,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Social Login Options */}
         <div className="space-y-2 pt-1 border-t border-gray-100 dark:border-gray-800">
           <div className="relative flex items-center justify-center -mt-3.5 mb-2">
-            <span className="px-2 text-[10px] uppercase font-semibold text-gray-400 bg-white dark:bg-[#15181E]">
+            <span className="px-2 text-[10px] uppercase font-semibold text-gray-400 bg-white dark:bg-panel">
               Быстрый вход через сервисы
             </span>
           </div>
@@ -420,7 +420,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={handleGoogleLogin}
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1A1E24] text-xs font-semibold text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-50 dark:hover:bg-[#20252D] transition-colors shadow-xs"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-raised text-xs font-semibold text-ink hover:bg-gray-50 dark:hover:bg-raised transition-colors shadow-xs"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.03h3.88c2.27-2.09 3.665-5.17 3.665-9.12z"/>
@@ -435,7 +435,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={handleAppleLogin}
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1A1E24] text-xs font-semibold text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-50 dark:hover:bg-[#20252D] transition-colors shadow-xs"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-raised text-xs font-semibold text-ink hover:bg-gray-50 dark:hover:bg-raised transition-colors shadow-xs"
             >
               <svg className="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 1.01-2.87-.9.04-2 .6-2.65 1.36-.58.65-1.09 1.71-.96 2.74 1.01.08 2.02-.51 2.6-1.23z"/>
@@ -453,14 +453,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             className="w-full flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white py-1 transition-colors"
           >
             <span className="flex items-center gap-1.5 font-medium">
-              <Database className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Database className="w-3.5 h-3.5 text-accent" />
               Настройки подключения Supabase
             </span>
             {showDbConfig ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
           {showDbConfig && (
-            <form onSubmit={handleSaveDbConfig} className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-800 space-y-2.5 animate-in fade-in">
+            <form onSubmit={handleSaveDbConfig} className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-800 space-y-2.5 animate-in fade-in">
               <div className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
                 Введите URL и Anon Key из панели <a href="https://supabase.com" target="_blank" rel="noreferrer" className="text-blue-500 underline">supabase.com</a> (Project Settings &rarr; API) для подключения реальной базы данных:
               </div>
@@ -471,7 +471,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   placeholder="https://xyzcompany.supabase.co"
                   value={supabaseUrlInput}
                   onChange={(e) => setSupabaseUrlInput(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#121418] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-canvas border border-gray-200 dark:border-gray-700 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
                 />
               </div>
 
@@ -481,7 +481,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                   value={supabaseKeyInput}
                   onChange={(e) => setSupabaseKeyInput(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-[#121418] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-canvas border border-gray-200 dark:border-gray-700 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
                 />
               </div>
 
@@ -494,7 +494,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white transition-colors"
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-action hover:bg-action-hover text-white transition-colors"
                 >
                   Сохранить ключи
                 </button>

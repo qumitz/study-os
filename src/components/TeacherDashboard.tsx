@@ -618,9 +618,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full animate-in fade-in duration-200">
       {/* Teacher Header Banner */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="py-5 border-b border-rule flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -631,27 +631,27 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               setFastForwardTopicId(undefined);
               setShowFastForwardModal(true);
             }}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
             title="Перевести всех учеников на конкретную тему и зачесть предыдущие"
           >
             <FastForward className="w-3.5 h-3.5" />
             <span>Перевести группу к теме</span>
           </button>
-              <h1 className="text-xl sm:text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h1 className="order-first text-xl sm:text-2xl font-bold text-ink">
                 Журнал группы {activeGroup}
               </h1>
               {/* Group Selector */}
-              <div className="flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded-xl border border-indigo-200 dark:border-indigo-900/60">
-                <span className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">Группа:</span>
+              <div className="flex items-center gap-1.5 bg-blue-50 dark:bg-blue-950/80 px-2 py-0.5 rounded-xl border border-blue-200 dark:border-blue-900/60">
+                <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">Группа:</span>
                 <select
                   value={activeGroup}
                   onChange={(e) => handleGroupChange(e.target.value)}
-                  className="bg-transparent text-xs font-bold text-indigo-700 dark:text-indigo-300 focus:outline-none cursor-pointer"
+                  className="bg-transparent text-xs font-bold text-blue-700 dark:text-blue-300 focus:outline-none cursor-pointer"
                 >
                   {availableGroups.map((g) => {
                     const inst = getInstitutionById(g.institutionId);
                     return (
-                      <option key={g.id} value={g.name} className="bg-white dark:bg-[#15181E] text-gray-900 dark:text-white">
+                      <option key={g.id} value={g.name} className="bg-white dark:bg-panel text-gray-900 dark:text-white">
                         {g.name} ({g.course} курс • {inst.shortName || inst.name})
                       </option>
                     );
@@ -665,14 +665,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2] mt-0.5">
-              Преподаватель: <strong className="text-gray-900 dark:text-gray-200">{activeSubject.teacher}</strong> • Дисциплина: <strong className="text-indigo-600 dark:text-indigo-400">{activeSubject.title}</strong>
+            <p className="text-xs sm:text-sm text-muted mt-0.5">
+              Преподаватель: <strong className="text-gray-900 dark:text-gray-200">{activeSubject.teacher}</strong> • Дисциплина: <strong className="text-blue-600 dark:text-blue-400">{activeSubject.title}</strong>
             </p>
 
             {/* Quick Group Tabs for Teacher */}
             <div className="flex items-center gap-1.5 flex-wrap pt-2.5">
               <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 mr-1 flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-indigo-500" />
+                <Users className="w-3.5 h-3.5 text-blue-500" />
                 Группы:
               </span>
               {availableGroups.map((g) => {
@@ -685,8 +685,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     onClick={() => handleGroupChange(g.name)}
                     className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                       isSelected
-                        ? 'bg-indigo-600 text-white shadow-xs ring-2 ring-indigo-500/20'
-                        : 'bg-gray-100 dark:bg-[#1E232B] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200/80 dark:border-gray-800'
+                        ? 'bg-action text-white shadow-xs ring-2 ring-blue-500/20'
+                        : 'bg-gray-100 dark:bg-raised text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200/80 dark:border-gray-800'
                     }`}
                   >
                     <span>Группа {g.name}</span>
@@ -708,7 +708,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             onClick={() => refreshFromCloud(true)}
             disabled={isSyncing}
             title="Синхронизировать журнал, оценки и практические работы с облаком Supabase"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-white dark:bg-[#1A1E24] text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors shadow-xs cursor-pointer disabled:opacity-60"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-raised text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors shadow-xs cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
             <span>{isSyncing ? 'Синхронизация...' : 'Обновить из облака'}</span>
@@ -717,7 +717,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           {onSelectSubject && (
             <button
               onClick={() => onSelectSubject(activeSubject)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/30 text-xs font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors shadow-xs"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/30 text-xs font-semibold text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors shadow-xs"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Открыть темы предмета</span>
@@ -726,7 +726,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
           <button
             onClick={() => alert(`Ведомость группы ${activeGroup} по предмету "${activeSubject.title}" успешно сформирована в формате Excel/CSV!`)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors shadow-xs"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-raised text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors shadow-xs"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
             <span>Экспорт ведомости</span>
@@ -748,13 +748,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       )}
 
       {/* Main Subtabs Navigation */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 p-1.5 rounded-2xl bg-gray-100 dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 text-xs font-semibold">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 p-1.5 rounded-2xl bg-gray-100 dark:bg-panel border border-gray-200 dark:border-gray-800 text-xs font-semibold">
         <button
           type="button"
           onClick={() => setActiveSubTab('calendar_journal')}
           className={`py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeSubTab === 'calendar_journal'
-              ? 'bg-white dark:bg-[#20252F] text-indigo-600 dark:text-indigo-400 shadow-sm font-bold'
+              ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-sm font-bold'
               : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
           }`}
         >
@@ -767,7 +767,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           onClick={() => setActiveSubTab('test_results')}
           className={`py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeSubTab === 'test_results'
-              ? 'bg-white dark:bg-[#20252F] text-indigo-600 dark:text-indigo-400 shadow-sm font-bold'
+              ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-sm font-bold'
               : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
           }`}
         >
@@ -780,7 +780,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           onClick={() => setActiveSubTab('practical_reviews')}
           className={`py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer relative ${
             activeSubTab === 'practical_reviews'
-              ? 'bg-white dark:bg-[#20252F] text-indigo-600 dark:text-indigo-400 shadow-sm font-bold'
+              ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-sm font-bold'
               : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
           }`}
         >
@@ -798,7 +798,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           onClick={() => setActiveSubTab('curriculum_sync')}
           className={`py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeSubTab === 'curriculum_sync'
-              ? 'bg-white dark:bg-[#20252F] text-blue-600 dark:text-blue-400 shadow-sm font-bold'
+              ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-sm font-bold'
               : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
           }`}
         >
@@ -808,10 +808,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       </div>
 
       {/* Subject Filter Bar */}
-      <div className="flex flex-col gap-2 p-4 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+      <div className="flex flex-col gap-2 p-4 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF] flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-indigo-500" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-blue-500" />
             Выберите предмет для отображения:
           </span>
           <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hidden sm:inline">
@@ -829,13 +829,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 onClick={() => setActiveSubjectId(s.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-gray-100 dark:bg-[#1A1E24] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
+                    ? 'bg-action text-white shadow-sm'
+                    : 'bg-gray-100 dark:bg-raised text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
                 }`}
               >
                 <span>{friendlyName}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded-md ${
-                  isSelected ? 'bg-indigo-700 text-indigo-100' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
+                  isSelected ? 'bg-blue-700 text-blue-100' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
                 }`}>
                   {s.topics?.length || 0} тем
                 </span>
@@ -851,10 +851,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       {activeSubTab === 'calendar_journal' && (
         <div className="space-y-4">
           {/* Academic Months Ribbon (01.09 - 30.06) */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs space-y-3">
+          <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-indigo-500" />
+                <Calendar className="w-4 h-4 text-blue-500" />
                 Учебный календарь: выбор месяца обучения
               </span>
               <span className="text-[11px] text-gray-400">
@@ -873,12 +873,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     onClick={() => setSelectedMonthId(m.id)}
                     className={`px-3 py-2 rounded-xl text-center border transition-all cursor-pointer shrink-0 ${
                       isSelected
-                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs font-bold'
-                        : 'bg-gray-50 dark:bg-[#181B21] border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-indigo-300'
+                        ? 'bg-action border-blue-600 text-white shadow-xs font-bold'
+                        : 'bg-gray-50 dark:bg-panel border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-blue-300'
                     }`}
                   >
                     <span className="text-xs font-semibold block leading-tight">{m.name}</span>
-                    <span className={`text-[10px] block mt-0.5 ${isSelected ? 'text-indigo-100' : 'text-gray-400'}`}>
+                    <span className={`text-[10px] block mt-0.5 ${isSelected ? 'text-blue-100' : 'text-gray-400'}`}>
                       {m.semester}-й сем.
                     </span>
                   </button>
@@ -888,10 +888,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           </div>
 
           {/* Matrix Table */}
-          <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#262A32] bg-white dark:bg-[#15181E] shadow-sm overflow-hidden p-3.5 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-rule bg-white dark:bg-panel shadow-sm overflow-hidden p-3.5 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Журнал: {currentAcademicMonth.name} {currentAcademicMonth.year} • {activeSubject.title}
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
@@ -907,7 +907,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder="Поиск по фамилии..."
-                    className="w-full pl-9 pr-3 py-2 sm:py-1.5 text-base sm:text-xs rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-2 sm:py-1.5 text-base sm:text-xs rounded-xl bg-gray-50 dark:bg-raised border border-rule text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
                 <button
@@ -931,8 +931,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               <div className="overflow-x-auto relative">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-800 text-[#6B7280] dark:text-[#9CA3AF] bg-gray-50/50 dark:bg-[#181B21]">
-                      <th className="py-3 px-3 font-semibold sticky left-0 bg-gray-50 dark:bg-[#181B21] z-10 w-48 shadow-xs">
+                    <tr className="border-b border-gray-200 dark:border-gray-800 text-muted bg-gray-50/50 dark:bg-panel">
+                      <th className="py-3 px-3 font-semibold sticky left-0 bg-gray-50 dark:bg-panel z-10 w-48 shadow-xs">
                         Студент
                       </th>
 
@@ -954,10 +954,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         </th>
                       ))}
 
-                      <th className="py-3 px-3 text-center font-bold whitespace-nowrap bg-indigo-50/40 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-300">
+                      <th className="py-3 px-3 text-center font-bold whitespace-nowrap bg-blue-50/40 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300">
                         Ср. (мес)
                       </th>
-                      <th className="py-3 px-3 text-center font-bold whitespace-nowrap bg-gray-50 dark:bg-[#181B21]">
+                      <th className="py-3 px-3 text-center font-bold whitespace-nowrap bg-gray-50 dark:bg-panel">
                         Итог
                       </th>
                     </tr>
@@ -969,8 +969,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       const subjAvg = getSubjectAverage(student, activeSubject.id);
 
                       return (
-                        <tr key={student.studentId} className="hover:bg-indigo-50/20 dark:hover:bg-indigo-950/10 transition-colors">
-                          <td className="py-2.5 px-3 font-medium text-[#111827] dark:text-[#F3F3EF] whitespace-nowrap sticky left-0 bg-white dark:bg-[#15181E] z-10 shadow-xs">
+                        <tr key={student.studentId} className="hover:bg-blue-50/20 dark:hover:bg-blue-950/10 transition-colors">
+                          <td className="py-2.5 px-3 font-medium text-ink whitespace-nowrap sticky left-0 bg-white dark:bg-panel z-10 shadow-xs">
                             <div className="flex items-center gap-2">
                               <span className="text-gray-400 text-[11px] w-4">{sIdx + 1}.</span>
                               <button
@@ -978,7 +978,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                                   setSelectedStudent(student);
                                   setModalSubjectId(activeSubject.id);
                                 }}
-                                className="font-semibold text-left hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer truncate max-w-[170px]"
+                                className="font-semibold text-left hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer truncate max-w-[170px]"
                               >
                                 {student.studentName}
                               </button>
@@ -1012,7 +1012,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                                   </span>
                                   {isTestScore && (
                                     <span 
-                                      className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-blue-500 ring-1 ring-white dark:ring-gray-900" 
+                                      className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-action ring-1 ring-white dark:ring-gray-900" 
                                       title="Оценка за тест"
                                     />
                                   )}
@@ -1021,7 +1021,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                             );
                           })}
 
-                          <td className="py-2 px-2 text-center whitespace-nowrap bg-indigo-50/20 dark:bg-indigo-950/10">
+                          <td className="py-2 px-2 text-center whitespace-nowrap bg-blue-50/20 dark:bg-blue-950/10">
                             <span className={`font-bold font-mono text-xs px-2 py-0.5 rounded-md ${
                               monthAvg >= 9 ? 'text-emerald-600' : monthAvg >= 6 ? 'text-blue-600' : monthAvg >= 4 ? 'text-amber-600' : 'text-gray-400'
                             }`}>
@@ -1049,10 +1049,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           SUBTAB 2: РЕЗУЛЬТАТЫ ТЕСТОВ
           ===================================================================== */}
       {activeSubTab === 'test_results' && (
-        <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#262A32] bg-white dark:bg-[#15181E] shadow-sm p-6 space-y-5">
+        <div className="rounded-2xl border border-rule bg-white dark:bg-panel shadow-sm p-6 space-y-5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h3 className="text-base font-bold text-ink">
                 Результаты тестирования: {activeSubject.title}
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">
@@ -1067,7 +1067,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Поиск по фамилии..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-gray-50 dark:bg-raised border border-rule text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -1075,7 +1075,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-800 text-[#6B7280] dark:text-[#9CA3AF] bg-gray-50/50 dark:bg-[#181B21]">
+                <tr className="border-b border-gray-200 dark:border-gray-800 text-muted bg-gray-50/50 dark:bg-panel">
                   <th className="py-3 px-4 font-semibold">Студент</th>
                   <th className="py-3 px-3 font-semibold">Тема / Тест</th>
                   <th className="py-3 px-3 text-center font-semibold">Балл (1–10)</th>
@@ -1093,11 +1093,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   if (attempts.length > 0) {
                     return attempts.map((att, attIdx) => (
                       <tr key={`${student.studentId}-${att.topicId}-${attIdx}`} className="hover:bg-gray-50 dark:hover:bg-gray-800/40">
-                        <td className="py-3 px-4 font-medium text-[#111827] dark:text-[#F3F3EF]">
+                        <td className="py-3 px-4 font-medium text-ink">
                           {student.studentName}
                         </td>
                         <td className="py-3 px-3 text-gray-700 dark:text-gray-300">
-                          <span className="font-bold text-indigo-600 dark:text-indigo-400 mr-1.5">{att.topicCode}</span>
+                          <span className="font-bold text-blue-600 dark:text-blue-400 mr-1.5">{att.topicCode}</span>
                           <span>{att.topicTitle || 'Тестирование по теме'}</span>
                         </td>
                         <td className="py-3 px-3 text-center">
@@ -1137,11 +1137,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     const topicObj = activeSubject.topics?.find(t => t.id === topicId);
                     return (
                       <tr key={`${student.studentId}-${topicId}`} className="hover:bg-gray-50 dark:hover:bg-gray-800/40">
-                        <td className="py-3 px-4 font-medium text-[#111827] dark:text-[#F3F3EF]">
+                        <td className="py-3 px-4 font-medium text-ink">
                           {student.studentName}
                         </td>
                         <td className="py-3 px-3 text-gray-700 dark:text-gray-300">
-                          <span className="font-bold text-indigo-600 dark:text-indigo-400 mr-1.5">{topicObj?.code || 'Тест'}</span>
+                          <span className="font-bold text-blue-600 dark:text-blue-400 mr-1.5">{topicObj?.code || 'Тест'}</span>
                           <span>{topicObj?.title || 'Тестирование'}</span>
                         </td>
                         <td className="py-3 px-3 text-center">
@@ -1183,11 +1183,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           SUBTAB 3: ПРОВЕРКА ПРАКТИЧЕСКИХ И ЛАБОРАТОРНЫХ
           ===================================================================== */}
       {activeSubTab === 'practical_reviews' && (
-        <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#262A32] bg-white dark:bg-[#15181E] shadow-sm p-6 space-y-5">
+        <div className="rounded-2xl border border-rule bg-white dark:bg-panel shadow-sm p-6 space-y-5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Проверка практических и лабораторных работ
                 </h3>
                 {pendingSubmissionsCount > 0 && (
@@ -1205,7 +1205,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               type="button"
               onClick={loadSubmissions}
               disabled={isLoadingSubmissions}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-raised text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
               title="Обновить список работ из облачной базы данных"
             >
               <RotateCcw className={`w-3.5 h-3.5 ${isLoadingSubmissions ? 'animate-spin text-blue-600' : ''}`} />
@@ -1215,10 +1215,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
           {groupSubmissions.length === 0 ? (
             <div className="py-16 text-center space-y-3 flex flex-col items-center justify-center">
-              <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                 <FileText className="w-7 h-7" />
               </div>
-              <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h4 className="text-sm font-bold text-ink">
                 Сданных работ по предмету «{getSubjectFriendlyName(activeSubject)}» пока нет
               </h4>
               <p className="text-xs text-gray-500 max-w-sm">
@@ -1230,11 +1230,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               {groupSubmissions.map(sub => (
                 <div
                   key={sub.id}
-                  className="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181B21] shadow-xs flex flex-col justify-between space-y-4 hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors"
+                  className="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-panel shadow-xs flex flex-col justify-between space-y-4 hover:border-blue-300 dark:hover:border-blue-800 transition-colors"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                         Работа № {sub.workNumber}
                       </span>
                       {sub.status === 'submitted' && (
@@ -1257,7 +1257,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       )}
                     </div>
 
-                    <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] leading-snug">
+                    <h4 className="text-sm font-bold text-ink leading-snug">
                       {sub.workTitle}
                     </h4>
 
@@ -1285,7 +1285,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         setReviewGradeInput(sub.grade || 9);
                         setReviewFeedbackInput(sub.teacherFeedback || '');
                       }}
-                      className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                      className="px-4 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>{sub.status === 'graded' ? 'Посмотреть отчёт' : 'Проверить работу'}</span>
@@ -1304,14 +1304,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       {activeSubTab === 'curriculum_sync' && (
         <div className="space-y-4">
           {/* Checkpoint Status Banner */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                 <FastForward className="w-5 h-5" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm sm:text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  <h3 className="text-sm sm:text-base font-bold text-ink">
                     Синхронизация прогресса группы {activeGroup}
                   </h3>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
@@ -1319,7 +1319,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   </span>
                 </div>
                 {activeCheckpoint ? (
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
+                  <p className="text-xs text-muted leading-relaxed">
                     Текущая изучаемая тема группы:{' '}
                     <strong className="text-blue-600 dark:text-blue-400 font-semibold">
                       {activeCheckpoint.targetTopicCode} — {activeCheckpoint.targetTopicTitle}
@@ -1327,7 +1327,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     . Все предшествующие темы ({activeCheckpoint.completedTopicIds.length} шт.) автоматически зачтены ученикам.
                   </p>
                 ) : (
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
+                  <p className="text-xs text-muted leading-relaxed">
                     Чекпоинт для группы пока не установлен. Студенты начинают с первой темы. Выберите тему ниже, чтобы мгновенно зачесть все пройденные материалы колледжа.
                   </p>
                 )}
@@ -1340,7 +1340,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 setFastForwardTopicId(undefined);
                 setShowFastForwardModal(true);
               }}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs shrink-0 cursor-pointer"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs shrink-0 cursor-pointer"
             >
               <FastForward className="w-4 h-4" />
               <span>Перевести группу к теме</span>
@@ -1355,19 +1355,19 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               return (
                 <div
                   key={section.id}
-                  className="rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs overflow-hidden"
+                  className="rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs overflow-hidden"
                 >
                   {/* Section Header */}
-                  <div className="px-4 sm:px-5 py-3 bg-[#F9FAFB] dark:bg-[#1A1E26] border-b border-[#E5E7EB] dark:border-[#262A32] flex items-center justify-between">
+                  <div className="px-4 sm:px-5 py-3 bg-raised dark:bg-[#1A1E26] border-b border-rule flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold font-mono px-2 py-0.5 rounded-md bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
                         {section.romanNum}
                       </span>
-                      <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                      <h4 className="text-xs sm:text-sm font-bold text-ink">
                         {section.title}
                       </h4>
                     </div>
-                    <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                    <span className="text-xs text-muted">
                       {section.hours} ч. • {sectionTopics.length} тем
                     </span>
                   </div>
@@ -1392,7 +1392,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                           <div className="flex items-start gap-3">
                             <span className={`text-xs font-bold px-2 py-1 rounded-md shrink-0 font-mono ${
                               isTargetCheckpoint
-                                ? 'bg-blue-600 text-white shadow-xs'
+                                ? 'bg-action text-white shadow-xs'
                                 : isCompletedByCheckpoint
                                 ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                                 : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
@@ -1400,10 +1400,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                               {topic.code}
                             </span>
                             <div>
-                              <div className="text-xs sm:text-sm font-semibold text-[#111827] dark:text-[#F3F3EF] leading-snug">
+                              <div className="text-xs sm:text-sm font-semibold text-ink leading-snug">
                                 {topic.title}
                               </div>
-                              <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 line-clamp-1">
+                              <div className="text-xs text-muted mt-0.5 line-clamp-1">
                                 {topic.shortDescription}
                               </div>
                             </div>
@@ -1463,12 +1463,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           onClick={() => setActiveGradePopover(null)}
         >
           <div 
-            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#161920] border border-gray-200 dark:border-gray-800 p-5 shadow-2xl space-y-4"
+            className="w-full max-w-sm rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
               <div>
-                <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h4 className="text-sm font-bold text-ink">
                   Выставить оценку в журнал
                 </h4>
                 <p className="text-xs text-gray-500 mt-0.5">
@@ -1498,7 +1498,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       n >= 9 
                         ? 'bg-emerald-600 text-white shadow-xs' 
                         : n >= 6 
-                        ? 'bg-blue-600 text-white shadow-xs' 
+                        ? 'bg-action text-white shadow-xs' 
                         : n >= 4 
                         ? 'bg-amber-500 text-white shadow-xs' 
                         : 'bg-rose-600 text-white shadow-xs'
@@ -1559,13 +1559,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       {activeReviewSubmission && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
           <div 
-            className="w-full max-w-5xl h-[94vh] sm:h-[92vh] rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-5xl h-[94vh] sm:h-[92vh] rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#181B21] flex items-center justify-between shrink-0 gap-2">
+            <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-panel flex items-center justify-between shrink-0 gap-2">
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-[#111827] dark:text-[#F3F3EF] truncate">
+                <h3 className="text-sm sm:text-base font-bold text-ink truncate">
                   Проверка: Практическая работа № {activeReviewSubmission.workNumber}
                 </h3>
                 <p className="text-[11px] sm:text-xs text-gray-500 truncate">
@@ -1584,7 +1584,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             {/* Split Content: Left Document View, Right Grading Panel */}
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
               {/* Left Document View */}
-              <div className="flex-1 overflow-y-auto p-3 sm:p-8 bg-[#F1F3F5] dark:bg-[#0D0F14] flex justify-center">
+              <div className="flex-1 overflow-y-auto p-3 sm:p-8 bg-[#F1F3F5] dark:bg-canvas flex justify-center">
                 <div 
                   className="w-full max-w-[800px] bg-white dark:bg-[#1A1D24] border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg p-4 sm:p-12 text-gray-900 dark:text-gray-100 leading-relaxed font-serif"
                   style={{
@@ -1597,10 +1597,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               </div>
 
               {/* Right Grading & Feedback Panel */}
-              <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-[#15181E] p-4 sm:p-5 flex flex-col justify-between shrink-0 overflow-y-auto space-y-4">
+              <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-panel p-4 sm:p-5 flex flex-col justify-between shrink-0 overflow-y-auto space-y-4">
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                  <h4 className="text-sm font-bold text-ink flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600" />
                     Оценка и рецензия
                   </h4>
 
@@ -1617,7 +1617,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                           onClick={() => setReviewGradeInput(n)}
                           className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
                             reviewGradeInput === n
-                              ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-400 scale-105'
+                              ? 'bg-action text-white shadow-md ring-2 ring-blue-400 scale-105'
                               : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
                           }`}
                         >
@@ -1637,7 +1637,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       value={reviewFeedbackInput}
                       onChange={(e) => setReviewFeedbackInput(e.target.value)}
                       placeholder="Например: Работа выполнена в полном объёме, выводы сделаны корректно..."
-                      className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#1A1E24] text-base sm:text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-sans"
+                      className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-raised text-base sm:text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-sans"
                     />
                   </div>
 
@@ -1647,7 +1647,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       type="checkbox"
                       checked={syncGradeToJournalDate}
                       onChange={(e) => setSyncGradeToJournalDate(e.target.checked)}
-                      className="w-4 h-4 text-indigo-600 rounded"
+                      className="w-4 h-4 text-blue-600 rounded"
                     />
                     <span>Занести оценку в журнал на дату сдачи ({activeReviewSubmission.submittedAt.split('T')[0]})</span>
                   </label>
@@ -1685,17 +1685,17 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       {selectedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div 
-            className="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-gray-50/50 dark:bg-[#181B21]">
+            <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-gray-50/50 dark:bg-panel">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-action text-white font-bold flex items-center justify-center text-sm shadow-xs">
                   {selectedStudent.studentName.slice(0, 1)}
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  <h3 className="text-base sm:text-lg font-bold text-ink">
                     {selectedStudent.studentName}
                   </h3>
                   <span className="text-xs text-gray-500">
@@ -1726,7 +1726,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       onClick={() => setModalSubjectId(s.id)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all ${
                         modalSubjectId === s.id
-                          ? 'bg-indigo-600 text-white shadow-xs'
+                          ? 'bg-action text-white shadow-xs'
                           : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
                       }`}
                     >
@@ -1742,7 +1742,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   <span className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
                     Темы и срезы знаний: {modalSubject.title}
                   </span>
-                  <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
+                  <span className="text-xs text-blue-600 dark:text-blue-400 font-semibold">
                     Средний балл по предмету: {getSubjectAverage(selectedStudent, modalSubject.id) || '—'}
                   </span>
                 </div>
@@ -1755,11 +1755,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     return (
                       <div
                         key={t.id}
-                        className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#181B21] flex items-center justify-between gap-2"
+                        className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-panel flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{t.code}</span>
+                            <span className="text-xs font-bold text-blue-600 dark:text-blue-400">{t.code}</span>
                             <span className="text-xs font-medium text-gray-900 dark:text-gray-100 truncate block">
                               {t.title}
                             </span>
@@ -1776,7 +1776,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                                 onClick={() => handleSetGrade(selectedStudent.studentId, modalSubject.id, t.id, scoreVal)}
                                 className={`w-7 h-7 rounded-lg text-xs font-bold font-mono transition-all ${
                                   isSelectedScore
-                                    ? 'bg-indigo-600 text-white shadow-md scale-110 ring-2 ring-indigo-400'
+                                    ? 'bg-action text-white shadow-md scale-110 ring-2 ring-blue-400'
                                     : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                                 }`}
                               >
@@ -1802,7 +1802,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               </div>
 
               {/* Teacher Notes Section */}
-              <div className="p-4 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 space-y-2">
+              <div className="p-4 rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 space-y-2">
                 <span className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider block">
                   Заметки преподавателя по студенту ({getSubjectFriendlyName(modalSubject)}):
                 </span>
@@ -1811,13 +1811,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   defaultValue={selectedStudent.teacherNotes?.[modalSubject.id] || ''}
                   onBlur={(e) => handleSaveTeacherNote(selectedStudent.studentId, modalSubject.id, e.target.value)}
                   placeholder="Например: Назначить пересдачу ОКР в среду, сдать отчёт по практической работе №2..."
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-[#121418] border border-gray-300 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-canvas border border-gray-300 dark:border-gray-700 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#181B21] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-panel flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -1845,13 +1845,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       {/* Reset Attempt Confirmation Modal */}
       {selectedStudentForReset && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-amber-600 dark:text-amber-400">
               <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h4 className="text-base font-bold text-ink">
                   Сбросить попытку теста?
                 </h4>
                 <span className="text-xs text-gray-500">
@@ -1889,13 +1889,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           onClick={() => setIsAddStudentModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <UserPlus className="w-5 h-5 text-indigo-600" />
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Добавить студента в журнал ({activeGroup})
                 </h3>
               </div>
@@ -1919,7 +1919,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   placeholder="Например: Петров Иван Сергеевич"
                   value={newStudentName}
                   onChange={(e) => setNewStudentName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
@@ -1932,7 +1932,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   placeholder="student@lidacollege.by"
                   value={newStudentEmail}
                   onChange={(e) => setNewStudentEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 

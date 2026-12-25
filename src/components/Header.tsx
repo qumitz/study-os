@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Search, Sun, Moon, Sparkles, Bell, User as UserIcon, LogOut, RefreshCw, Shield, GraduationCap, Users, X, Menu } from 'lucide-react';
-import { User, UserRole } from '../types';
+import { Subject, User, UserRole } from '../types';
 import { isSuperAdminEmail } from '../lib/supabase';
 
 interface HeaderProps {
+  subjects:Subject[]; onPick:(s:Subject)=>void;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
   currentUser: User;
@@ -25,13 +26,27 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAuth,
   onSwitchRole,
   onLogout,
-  searchQuery = '',
+  subjects,onPick,searchQuery = '',
   setSearchQuery,
   isSuperAdmin = false,
   onOpenMobileMenu,
   mobileTitle,
   mobileSubtitle
 }) => {
+  const query=searchQuery.trim().toLowerCase()
+  const matches=query?subjects.filter(s=>[s.title,s.shortTitle,...s.topics.map(t=>t.title)].some(v=>v?.toLowerCase().includes(query))):[]
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>{
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+        e.preventDefault()
+        if(matchMedia('(min-width:768px)').matches)document.getElementById('course-search')?.focus()
+        else setMobileSearchOpen(true)
+      }
+      if(e.key==='Escape'){setSearchQuery?.('');setMobileSearchOpen(false);setProfileOpen(false)}
+    }
+    window.addEventListener('keydown',key)
+    return ()=>window.removeEventListener('keydown',key)
+  },[setSearchQuery])
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -50,7 +65,7 @@ export const Header: React.FC<HeaderProps> = ({
   const getRoleBadge = (role: UserRole) => {
     switch (role) {
       case 'teacher':
-        return { label: 'Преподаватель', bg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' };
+        return { label: 'Преподаватель', bg: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' };
       case 'admin':
         return { label: 'Администратор', bg: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' };
       default:
@@ -61,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
   const badge = getRoleBadge(currentUser.role);
 
   return (
-    <header className="sticky top-0 z-30 flex flex-col bg-[#FFFFFF]/95 dark:bg-[#121418]/95 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[#262A32] pt-[env(safe-area-inset-top,0px)] transition-colors duration-200">
+    <header className="sticky top-0 z-30 flex flex-col bg-canvas/95 dark:bg-canvas/95 backdrop-blur-md border-b border-rule pt-[env(safe-area-inset-top,0px)] transition-colors duration-200">
       <div className="flex items-center justify-between px-2.5 sm:px-4 lg:px-8 py-2 sm:py-3.5 min-h-[54px]">
         {/* Mobile Telegram-style Top Bar (Hamburger + Screen Title) */}
         <div className="flex md:hidden items-center gap-2 min-w-0 flex-1 pr-2">
@@ -70,16 +85,16 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenMobileMenu}
               aria-label="Открыть меню навигации"
-              className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-100 dark:hover:bg-[#1A1E24] active:bg-gray-200 dark:active:bg-[#232833] transition-colors cursor-pointer shrink-0"
+              className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-ink hover:bg-gray-100 dark:hover:bg-raised active:bg-gray-200 dark:active:bg-[#232833] transition-colors cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
           )}
           <div className="min-w-0 flex flex-col">
-            <span className="font-bold text-[15px] text-[#111827] dark:text-[#F3F3EF] truncate leading-tight">
+            <span className="font-bold text-[15px] text-ink truncate leading-tight">
               {mobileTitle || 'Study OS'}
             </span>
-            <span className="text-[11px] text-[#6B7280] dark:text-[#8E95A2] truncate leading-tight">
+            <span className="text-[11px] text-muted truncate leading-tight">
               {mobileSubtitle ||
                 (currentUser.role === 'admin'
                   ? 'Весь сайт • Все учреждения'
@@ -92,16 +107,16 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Search Input (Desktop) */}
         <div className="hidden md:flex items-center relative w-72 lg:w-96">
-          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 pointer-events-none" />
+          <Search className="w-4 h-4 text-muted absolute left-3 pointer-events-none" />
           <input
-            type="text"
+            type="text" id="course-search"
             value={searchQuery}
             onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
-            placeholder="Поиск по темам, тестам и конспектам..."
-            className="w-full pl-9 pr-12 py-2 text-xs lg:text-sm rounded-xl bg-[#F9FAFB] dark:bg-[#181B21] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 focus:border-[#2563EB] transition-all"
+            placeholder="Предмет или тема" aria-label="Поиск предмета"
+            className="w-full pl-9 pr-12 py-2 text-xs lg:text-sm rounded-xl bg-raised dark:bg-panel border border-rule text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-all"
           />
           <kbd className="hidden sm:inline-block absolute right-3 text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-            ⌘K
+            Ctrl K
           </kbd>
         </div>
 
@@ -110,10 +125,10 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Mobile search toggle button */}
           <button
             type="button"
-            onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+            onClick={() => {setSearchQuery?.("");setMobileSearchOpen(!mobileSearchOpen)}}
             title="Поиск"
             aria-label="Поиск по материалам"
-            className="md:hidden p-2 rounded-xl text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1A1E24] transition-all cursor-pointer"
+            className="md:hidden p-2 rounded-xl text-muted hover:bg-raised dark:hover:bg-raised transition-all cursor-pointer"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -123,31 +138,21 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setIsDarkMode(!isDarkMode)}
             title={isDarkMode ? 'Включить светлую тему' : 'Включить тёмную тему'}
-            className="p-2 rounded-xl text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1A1E24] hover:text-[#111827] dark:hover:text-[#F3F3EF] border border-transparent hover:border-[#E5E7EB] dark:hover:border-[#262A32] transition-all cursor-pointer"
+            className="p-2 rounded-xl text-muted hover:bg-raised dark:hover:bg-raised hover:text-ink dark:hover:text-ink border border-transparent hover:border-rule dark:hover:border-rule transition-all cursor-pointer"
           >
-            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#4B5563]" />}
-          </button>
-
-          {/* Notifications */}
-          <button
-            type="button"
-            title="Уведомления"
-            className="relative p-2 rounded-xl text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1A1E24] transition-all cursor-pointer"
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white dark:ring-[#121418]"></span>
+            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-muted" />}
           </button>
 
           {/* Quick Role Switcher (Visible only for Administrator) */}
           {isAdmin && (
             <>
-              <div className="hidden sm:flex items-center gap-1 p-0.5 rounded-xl bg-gray-100 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-xs">
+              <div className="hidden sm:flex items-center gap-1 p-0.5 rounded-xl bg-gray-100 dark:bg-panel border border-gray-200 dark:border-gray-800 text-xs">
                 <button
                   type="button"
                   onClick={() => onSwitchRole('student')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                     currentUser.role === 'student'
-                      ? 'bg-white dark:bg-[#252B35] text-blue-600 dark:text-blue-400 shadow-xs'
+                      ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-xs'
                       : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
                   }`}
                   title="Переключиться в режим Студента"
@@ -160,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => onSwitchRole('teacher')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                     currentUser.role === 'teacher'
-                      ? 'bg-white dark:bg-[#252B35] text-indigo-600 dark:text-indigo-400 shadow-xs'
+                      ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-xs'
                       : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
                   }`}
                   title="Переключиться в режим Преподавателя"
@@ -190,16 +195,10 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="relative" ref={dropdownRef}>
             <button
               type="button"
-              onClick={() => setProfileOpen(!profileOpen)}
+              aria-label="Меню профиля" aria-expanded={profileOpen} onClick={() => setProfileOpen(!profileOpen)}
               className="flex items-center gap-2 p-1 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
             >
-              <div className={`w-8 h-8 rounded-full text-white font-semibold text-xs flex items-center justify-center shadow-xs overflow-hidden shrink-0 ${
-                currentUser.role === 'teacher'
-                  ? 'bg-gradient-to-tr from-indigo-600 to-purple-600'
-                  : currentUser.role === 'admin'
-                  ? 'bg-gradient-to-tr from-rose-600 to-orange-500'
-                  : 'bg-gradient-to-tr from-blue-600 to-indigo-500'
-              }`}>
+              <div className={`w-8 h-8 rounded-full text-white font-semibold text-xs flex items-center justify-center shadow-xs overflow-hidden shrink-0 bg-action`}>
                 {currentUser.avatar ? (
                   <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
                 ) : (
@@ -207,7 +206,7 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </div>
               <div className="hidden sm:flex flex-col text-left">
-                <span className="text-xs font-semibold text-[#111827] dark:text-[#F3F3EF] leading-tight">
+                <span className="text-xs font-semibold text-ink leading-tight">
                   {currentUser.name || 'Студент'}
                 </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
@@ -227,8 +226,8 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Profile Popover Menu */}
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-24px)] rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 shadow-xl p-3 space-y-3 z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-100 dark:border-gray-800/80">
+              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-24px)] rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 shadow-xl p-3 space-y-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="p-3 rounded-xl bg-gray-50 dark:bg-raised border border-gray-100 dark:border-gray-800/80">
                   <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
                     {currentUser.name}
                   </p>
@@ -274,7 +273,7 @@ export const Header: React.FC<HeaderProps> = ({
                           currentUser.role === r
                             ? r === 'admin'
                               ? 'bg-rose-600 text-white shadow-xs'
-                              : 'bg-blue-600 text-white shadow-xs'
+                              : 'bg-action text-white shadow-xs'
                             : r === 'admin'
                             ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100'
                             : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -326,19 +325,19 @@ export const Header: React.FC<HeaderProps> = ({
       {mobileSearchOpen && (
         <div className="md:hidden px-3 pb-3 pt-1 border-t border-gray-100 dark:border-gray-800 animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-muted absolute left-3 pointer-events-none" />
             <input
               type="text"
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
-              placeholder="Поиск по темам, тестам..."
-              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-[#E5E7EB] dark:border-[#262A32] text-[#111827] dark:text-[#F3F3EF] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 font-medium"
+              placeholder="Поиск предмета по названию или теме" aria-label="Поиск предмета"
+              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-rule text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent/40 font-medium"
             />
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery && setSearchQuery('')}
+                aria-label="Очистить поиск" onClick={() => setSearchQuery && setSearchQuery('')}
                 className="absolute right-2.5 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
               >
                 <X className="w-3.5 h-3.5" />
@@ -347,6 +346,11 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       )}
+      {query && <div className="course-results">
+        {!matches.length && <p>Подходящих предметов нет</p>}
+        {matches.map(s=><button key={s.id} onClick={()=>{setSearchQuery?.('');setMobileSearchOpen(false);onPick(s)}}>{s.title}</button>)}
+        <button onClick={()=>setSearchQuery?.('')}>Закрыть</button>
+      </div>}
     </header>
   );
 };

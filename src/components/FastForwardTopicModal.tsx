@@ -129,7 +129,7 @@ export const FastForwardTopicModal: React.FC<FastForwardTopicModalProps> = ({
               <FastForward className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#111827] dark:text-[#F3F3EF]">
+              <h3 className="text-base font-semibold text-ink">
                 Быстрый перевод группы к теме
               </h3>
               <p className="text-xs text-[#666661] dark:text-[#B0B0A9]">
@@ -161,7 +161,7 @@ export const FastForwardTopicModal: React.FC<FastForwardTopicModalProps> = ({
               <select
                 value={selectedGroup}
                 onChange={(e) => setSelectedGroup(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111110] text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111110] text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
               >
                 {availableGroups.map((g) => (
                   <option key={g.id} value={g.name}>
@@ -175,13 +175,13 @@ export const FastForwardTopicModal: React.FC<FastForwardTopicModalProps> = ({
             {/* Subject Selector */}
             <div>
               <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
+                <BookOpen className="w-3.5 h-3.5 text-blue-500" />
                 <span>Учебный предмет</span>
               </label>
               <select
                 value={selectedSubjectId}
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111110] text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111110] text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
               >
                 {subjectsList.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -206,7 +206,7 @@ export const FastForwardTopicModal: React.FC<FastForwardTopicModalProps> = ({
             <select
               value={selectedTopicId}
               onChange={(e) => setSelectedTopicId(e.target.value)}
-              className="w-full px-3 py-2.5 text-sm rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/30 dark:bg-blue-950/20 text-[#111827] dark:text-[#F3F3EF] font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              className="w-full px-3 py-2.5 text-sm rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/30 dark:bg-blue-950/20 text-ink font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               {activeSubject.topics.map((t, idx) => (
                 <option key={t.id} value={t.id}>
@@ -226,7 +226,7 @@ export const FastForwardTopicModal: React.FC<FastForwardTopicModalProps> = ({
             {/* Target active topic */}
             {targetTopic && (
               <div className="flex items-start gap-2.5 p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60">
-                <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">
+                <div className="w-5 h-5 rounded-full bg-action text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">
                   ▶
                 </div>
                 <div>
@@ -305,7 +305,7 @@ export const FastForwardTopicModal: React.FC<FastForwardTopicModalProps> = ({
                   max="10"
                   value={defaultScore}
                   onChange={(e) => setDefaultScore(Math.max(1, Math.min(10, parseInt(e.target.value) || 8)))}
-                  className="w-16 px-2 py-1 text-xs font-semibold text-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111110] text-[#111827] dark:text-[#F3F3EF]"
+                  className="w-16 px-2 py-1 text-xs font-semibold text-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111110] text-ink"
                 />
                 <span className="text-[11px] text-gray-400">баллов (по 10-балльной системе)</span>
               </div>
@@ -345,7 +345,7 @@ export const FastForwardTopicModal: React.FC<FastForwardTopicModalProps> = ({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting || !targetTopic}
-            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

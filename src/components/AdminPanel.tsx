@@ -1073,21 +1073,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       )}
 
       {/* Header Banner */}
-      <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-rose-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-rose-500/20">
+          <div className="w-12 h-12 rounded-xl bg-action text-white flex items-center justify-center shrink-0 ">
             <Shield className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold text-[#111827] dark:text-[#F3F3EF] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
                 Панель управления сайтом
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300">
                 Super Admin
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2] mt-1">
+            <p className="text-xs sm:text-sm text-muted mt-1">
               Глобальное управление всей платформой (без привязки к группе): учреждения, группы, пароли, участники, дисциплины и расписание
             </p>
           </div>
@@ -1133,86 +1133,86 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('institutions')}
-          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-blue-400/60 shadow-xs transition-colors cursor-pointer"
+          className="text-left p-4 rounded-xl bg-white dark:bg-panel border border-rule hover:border-blue-400/60 shadow-xs transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
+          <div className="flex items-center justify-between text-muted mb-1">
             <span className="text-xs font-medium">Учреждений</span>
             <Building2 className="w-4 h-4 text-blue-600" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{institutionsList.length}</span>
+          <span className="text-2xl font-bold text-ink">{institutionsList.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">Колледжи и школы</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('groups')}
-          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-emerald-400/60 shadow-xs transition-colors cursor-pointer"
+          className="text-left p-4 rounded-xl bg-white dark:bg-panel border border-rule hover:border-emerald-400/60 shadow-xs transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
+          <div className="flex items-center justify-between text-muted mb-1">
             <span className="text-xs font-medium">Групп</span>
             <FolderPlus className="w-4 h-4 text-emerald-500" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{scopedCollegeGroups.length}</span>
+          <span className="text-2xl font-bold text-ink">{scopedCollegeGroups.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">Учебные группы</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('users')}
-          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-blue-400/60 shadow-xs transition-colors cursor-pointer"
+          className="text-left p-4 rounded-xl bg-white dark:bg-panel border border-rule hover:border-blue-400/60 shadow-xs transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
+          <div className="flex items-center justify-between text-muted mb-1">
             <span className="text-xs font-medium">Участников</span>
             <Users className="w-4 h-4 text-blue-500" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{filteredUsers.length}</span>
+          <span className="text-2xl font-bold text-ink">{filteredUsers.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">Студенты и препод.</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('subjects')}
-          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-indigo-400/60 shadow-xs transition-colors cursor-pointer"
+          className="text-left p-4 rounded-xl bg-white dark:bg-panel border border-rule hover:border-indigo-400/60 shadow-xs transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
+          <div className="flex items-center justify-between text-muted mb-1">
             <span className="text-xs font-medium">Предметов</span>
-            <BookOpen className="w-4 h-4 text-indigo-500" />
+            <BookOpen className="w-4 h-4 text-blue-500" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{allSubjects.length}</span>
+          <span className="text-2xl font-bold text-ink">{allSubjects.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">В учебном плане</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('teachers')}
-          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-amber-400/60 shadow-xs transition-colors cursor-pointer"
+          className="text-left p-4 rounded-xl bg-white dark:bg-panel border border-rule hover:border-amber-400/60 shadow-xs transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
+          <div className="flex items-center justify-between text-muted mb-1">
             <span className="text-xs font-medium">Преподавателей</span>
             <GraduationCap className="w-4 h-4 text-amber-500" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{teachersList.length}</span>
+          <span className="text-2xl font-bold text-ink">{teachersList.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">ЦК / кафедры</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('schedule')}
-          className="text-left p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] hover:border-rose-400/60 shadow-xs transition-colors cursor-pointer"
+          className="text-left p-4 rounded-xl bg-white dark:bg-panel border border-rule hover:border-rose-400/60 shadow-xs transition-colors cursor-pointer"
         >
-          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E95A2] mb-1">
+          <div className="flex items-center justify-between text-muted mb-1">
             <span className="text-xs font-medium">Пар</span>
             <Calendar className="w-4 h-4 text-rose-500" />
           </div>
-          <span className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF]">{scopedScheduleItems.length}</span>
+          <span className="text-2xl font-bold text-ink">{scopedScheduleItems.length}</span>
           <span className="text-[11px] text-gray-400 block mt-0.5">Активные занятия</span>
         </button>
       </div>
 
       {/* Global Institution Scope Selector + Quick Create Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-          <span className="text-xs font-semibold text-[#6B7280] dark:text-[#8E95A2] shrink-0 flex items-center gap-1.5 pr-1">
+          <span className="text-xs font-semibold text-muted shrink-0 flex items-center gap-1.5 pr-1">
             <Building2 className="w-3.5 h-3.5 text-blue-600" />
             Область:
           </span>
@@ -1221,8 +1221,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setSelectedInstitutionScope('all')}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               selectedInstitutionScope === 'all'
-                ? 'bg-[#2563EB] text-white shadow-xs'
-                : 'bg-gray-100 dark:bg-[#181B21] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
+                ? 'bg-action text-white shadow-xs'
+                : 'bg-gray-100 dark:bg-panel text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
             }`}
           >
             Все учреждения (весь сайт)
@@ -1234,8 +1234,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               onClick={() => setSelectedInstitutionScope(inst.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                 selectedInstitutionScope === inst.id
-                  ? 'bg-[#2563EB] text-white shadow-xs'
-                  : 'bg-gray-100 dark:bg-[#181B21] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
+                  ? 'bg-action text-white shadow-xs'
+                  : 'bg-gray-100 dark:bg-panel text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
               }`}
             >
               {inst.shortName || inst.name}
@@ -1255,7 +1255,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <button
             type="button"
             onClick={() => openCreateGroupModal()}
-            className="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
           >
             <FolderPlus className="w-3.5 h-3.5" />
             <span>Новая группа</span>
@@ -1264,14 +1264,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-[#E5E7EB] dark:border-[#262A32] pb-2 overflow-x-auto no-scrollbar py-1">
+      <div className="flex items-center gap-2 border-b border-rule pb-2 overflow-x-auto no-scrollbar py-1">
         <button
           type="button"
           onClick={() => setActiveTab('institutions')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'institutions'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-accent shadow-xs'
+              : 'text-muted hover:text-ink dark:hover:text-ink'
           }`}
         >
           <Building2 className="w-4 h-4" />
@@ -1283,8 +1283,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('groups')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'groups'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-accent shadow-xs'
+              : 'text-muted hover:text-ink dark:hover:text-ink'
           }`}
         >
           <FolderPlus className="w-4 h-4" />
@@ -1296,8 +1296,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('users')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'users'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-accent shadow-xs'
+              : 'text-muted hover:text-ink dark:hover:text-ink'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -1309,8 +1309,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('subjects')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'subjects'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-accent shadow-xs'
+              : 'text-muted hover:text-ink dark:hover:text-ink'
           }`}
         >
           <BookOpen className="w-4 h-4" />
@@ -1322,8 +1322,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('teachers')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'teachers'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-accent shadow-xs'
+              : 'text-muted hover:text-ink dark:hover:text-ink'
           }`}
         >
           <GraduationCap className="w-4 h-4" />
@@ -1335,8 +1335,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('schedule')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'schedule'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-accent shadow-xs'
+              : 'text-muted hover:text-ink dark:hover:text-ink'
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -1348,8 +1348,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('journal')}
           className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'journal'
-              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-              : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F3EF]'
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-accent shadow-xs'
+              : 'text-muted hover:text-ink dark:hover:text-ink'
           }`}
         >
           <FileSpreadsheet className="w-4 h-4" />
@@ -1363,7 +1363,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {activeTab === 'users' && (
         <div className="space-y-4">
           {/* Controls: Search and Filters */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-panel border border-rule shadow-xs">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" />
               <input
@@ -1371,17 +1371,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 placeholder="Поиск по ФИО, email или группе..."
                 value={userSearchQuery}
                 onChange={e => setUserSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 sm:py-1.5 text-base sm:text-sm rounded-lg bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pl-9 pr-4 py-2 sm:py-1.5 text-base sm:text-sm rounded-lg bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
 
-            <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#181B21] p-1 rounded-lg border border-gray-200 dark:border-gray-800 text-xs font-semibold overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1 bg-gray-100 dark:bg-panel p-1 rounded-lg border border-gray-200 dark:border-gray-800 text-xs font-semibold overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setUserRoleFilter('all')}
                 className={`px-3 py-1.5 sm:py-1 rounded-md transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   userRoleFilter === 'all'
-                    ? 'bg-white dark:bg-[#252B35] text-blue-600 dark:text-blue-400 shadow-xs'
+                    ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-xs'
                     : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
@@ -1392,7 +1392,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 onClick={() => setUserRoleFilter('student')}
                 className={`px-3 py-1.5 sm:py-1 rounded-md transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   userRoleFilter === 'student'
-                    ? 'bg-white dark:bg-[#252B35] text-blue-600 dark:text-blue-400 shadow-xs'
+                    ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-xs'
                     : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
@@ -1403,7 +1403,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 onClick={() => setUserRoleFilter('teacher')}
                 className={`px-3 py-1.5 sm:py-1 rounded-md transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   userRoleFilter === 'teacher'
-                    ? 'bg-white dark:bg-[#252B35] text-blue-600 dark:text-blue-400 shadow-xs'
+                    ? 'bg-white dark:bg-raised text-blue-600 dark:text-blue-400 shadow-xs'
                     : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
@@ -1414,7 +1414,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <button
               type="button"
               onClick={() => setIsAddUserModalOpen(true)}
-              className="px-3.5 py-2 sm:py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
+              className="px-3.5 py-2 sm:py-1.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
             >
               <UserPlus className="w-4 h-4" />
               <span>Добавить участника</span>
@@ -1422,7 +1422,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
 
           {/* Users Table / List */}
-          <div className="rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs overflow-hidden">
+          <div className="rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs overflow-hidden">
             {isLoadingUsers ? (
               <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
                 <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
@@ -1446,13 +1446,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               user.role === 'admin'
                                 ? 'bg-rose-600'
                                 : user.role === 'teacher'
-                                ? 'bg-indigo-600'
-                                : 'bg-[#2563EB]'
+                                ? 'bg-action'
+                                : 'bg-action'
                             }`}>
                               {user.name ? user.name.slice(0, 2).toUpperCase() : 'УЧ'}
                             </div>
                             <div className="min-w-0">
-                              <span className="font-semibold text-sm text-[#111827] dark:text-[#F3F3EF] block truncate">
+                              <span className="font-semibold text-sm text-ink block truncate">
                                 {user.name || 'Без имени'}
                               </span>
                               <span className="text-xs font-mono text-gray-500 dark:text-gray-400 block truncate">
@@ -1480,7 +1480,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 user.role === 'admin'
                                   ? 'bg-rose-50 dark:bg-rose-950/70 border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300'
                                   : user.role === 'teacher'
-                                  ? 'bg-indigo-50 dark:bg-indigo-950/70 border-indigo-200 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300'
+                                  ? 'bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300'
                                   : 'bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300'
                               }`}
                             >
@@ -1498,7 +1498,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               value={user.group || '37В'}
                               disabled={isSelf || user.role === 'teacher'}
                               onChange={(e) => handleUserGroupChange(user, e.target.value)}
-                              className="w-full px-2.5 py-2 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 font-medium"
+                              className="w-full px-2.5 py-2 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 font-medium"
                             >
                               {collegeGroups.map(g => (
                                 <option key={g.id} value={g.name}>
@@ -1543,7 +1543,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
-                      <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-[#181B21]/50 text-gray-500 font-semibold text-[11px] uppercase tracking-wider">
+                      <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-panel/50 text-gray-500 font-semibold text-[11px] uppercase tracking-wider">
                         <th className="py-3 px-4">Участник</th>
                         <th className="py-3 px-4">Email</th>
                         <th className="py-3 px-4">Роль</th>
@@ -1555,20 +1555,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {filteredUsers.map(user => {
                         const isSelf = user.id === currentUser.id || isSuperAdminEmail(user.email, user.name);
                         return (
-                          <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-[#181B21]/40 transition-colors">
+                          <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-panel/40 transition-colors">
                             <td className="py-3 px-4">
                               <div className="flex items-center gap-3">
                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${
                                   user.role === 'admin'
                                     ? 'bg-rose-600'
                                     : user.role === 'teacher'
-                                    ? 'bg-indigo-600'
-                                    : 'bg-[#2563EB]'
+                                    ? 'bg-action'
+                                    : 'bg-action'
                                 }`}>
                                   {user.name ? user.name.slice(0, 2).toUpperCase() : 'УЧ'}
                                 </div>
                                 <div>
-                                  <span className="font-semibold text-[#111827] dark:text-[#F3F3EF] block">
+                                  <span className="font-semibold text-ink block">
                                     {user.name || 'Без имени'}
                                   </span>
                                   {isSelf && (
@@ -1594,7 +1594,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   user.role === 'admin'
                                     ? 'bg-rose-50 dark:bg-rose-950/70 border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300'
                                     : user.role === 'teacher'
-                                    ? 'bg-indigo-50 dark:bg-indigo-950/70 border-indigo-200 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300'
+                                    ? 'bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300'
                                     : 'bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300'
                                 }`}
                               >
@@ -1609,7 +1609,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 value={user.group || '37В'}
                                 disabled={isSelf || user.role === 'teacher'}
                                 onChange={(e) => handleUserGroupChange(user, e.target.value)}
-                                className="px-2 py-1 text-xs rounded-lg bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer font-medium"
+                                className="px-2 py-1 text-xs rounded-lg bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer font-medium"
                                 title="Перевести в другую учебную группу"
                               >
                                 {collegeGroups.map(g => (
@@ -1669,12 +1669,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {activeTab === 'institutions' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-panel border border-rule shadow-xs">
             <div>
-              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h2 className="text-base font-bold text-ink">
                 Учебные заведения ({institutionsList.length})
               </h2>
-              <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 Добавление колледжей/школ и распределение учебных групп по учреждениям
               </p>
             </div>
@@ -1682,7 +1682,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <button
               type="button"
               onClick={openCreateInstModal}
-              className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
+              className="px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Добавить учреждение</span>
@@ -1701,21 +1701,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               return (
                 <div
                   key={inst.id}
-                  className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col justify-between gap-4 hover:border-blue-500/30 transition-all"
+                  className="p-5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col justify-between gap-4 hover:border-blue-500/30 transition-all"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/40">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-accent flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/40">
                           <Building2 className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-sm sm:text-base font-bold text-[#111827] dark:text-[#F3F3EF] leading-snug">
+                          <h3 className="text-sm sm:text-base font-bold text-ink leading-snug">
                             {inst.name}
                           </h3>
                           <div className="flex flex-wrap items-center gap-1.5 mt-1">
                             {inst.city && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-[#181B21] text-gray-600 dark:text-gray-300">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-panel text-gray-600 dark:text-gray-300">
                                 <MapPin className="w-2.5 h-2.5" />
                                 {inst.city}
                               </span>
@@ -1746,7 +1746,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
 
                     {inst.description && (
-                      <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] leading-relaxed">
+                      <p className="text-xs text-muted leading-relaxed">
                         {inst.description}
                       </p>
                     )}
@@ -1774,7 +1774,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 setSelectedInstitutionScope(inst.id);
                                 setActiveTab('groups');
                               }}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 dark:bg-[#181B21] hover:bg-blue-50 dark:hover:bg-blue-950/40 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 dark:bg-panel hover:bg-blue-50 dark:hover:bg-blue-950/40 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
                             >
                               {g.accessPassword && <Lock className="w-2.5 h-2.5 text-amber-500" />}
                               {g.name}
@@ -1789,7 +1789,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => openEditInstModal(inst)}
-                      className="py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-raised text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Изменить</span>
@@ -1800,7 +1800,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         setSelectedInstitutionScope(inst.id);
                         setActiveTab('groups');
                       }}
-                      className="py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-raised text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <span>Группы ({instGroups.length})</span>
                     </button>
@@ -1825,14 +1825,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {activeTab === 'groups' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-panel border border-rule shadow-xs">
             <div>
-              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h2 className="text-base font-bold text-ink">
                 {selectedInstitutionScope === 'all'
                   ? `Учебные группы платформы (${scopedCollegeGroups.length})`
                   : `Группы учреждения «${getInstitutionById(selectedInstitutionScope).shortName || getInstitutionById(selectedInstitutionScope).name}» (${scopedCollegeGroups.length})`}
               </h2>
-              <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 Создание учебных групп, привязка к учреждениям, установка пароля и дисциплин
               </p>
             </div>
@@ -1840,7 +1840,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <button
               type="button"
               onClick={() => openCreateGroupModal()}
-              className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
+              className="px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Создать группу</span>
@@ -1849,10 +1849,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           {/* Groups Grid */}
           {scopedCollegeGroups.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] text-center space-y-3">
+            <div className="p-10 rounded-2xl bg-white dark:bg-panel border border-rule text-center space-y-3">
               <FolderPlus className="w-8 h-8 text-gray-300 dark:text-gray-700 mx-auto" />
               <div className="space-y-1">
-                <p className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <p className="text-sm font-bold text-ink">
                   В выбранном учреждении пока нет учебных групп
                 </p>
                 <p className="text-xs text-gray-500">
@@ -1862,7 +1862,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <button
                 type="button"
                 onClick={() => openCreateGroupModal()}
-                className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Создать первую группу</span>
@@ -1878,20 +1878,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               return (
                 <div 
                   key={group.id}
-                  className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col justify-between gap-4 hover:border-blue-500/30 transition-all"
+                  className="p-5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col justify-between gap-4 hover:border-blue-500/30 transition-all"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center font-bold text-base border border-blue-100 dark:border-blue-900/40 shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-accent flex items-center justify-center font-bold text-base border border-blue-100 dark:border-blue-900/40 shrink-0">
                           {group.name}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                          <h3 className="text-base font-bold text-ink">
                             Группа {group.name}
                           </h3>
                           <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-[#181B21] text-gray-600 dark:text-gray-300">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-panel text-gray-600 dark:text-gray-300">
                               {group.course} курс
                             </span>
                             {group.accessPassword ? (
@@ -1925,12 +1925,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-accent">
                       <Building2 className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{inst.shortName || inst.name}</span>
                     </div>
 
-                    <p className="text-xs text-[#6B7280] dark:text-[#8E95A2] leading-relaxed line-clamp-2">
+                    <p className="text-xs text-muted leading-relaxed line-clamp-2">
                       {group.specialty || 'Специальность не указана'}
                     </p>
 
@@ -1965,7 +1965,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         setUserSearchQuery(group.name);
                         setActiveTab('users');
                       }}
-                      className="flex-1 py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#1A1E24] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center transition-colors cursor-pointer"
+                      className="flex-1 py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-raised text-xs font-semibold text-gray-700 dark:text-gray-300 text-center transition-colors cursor-pointer"
                     >
                       Состав ({studentsInGroup.length})
                     </button>
@@ -1996,7 +1996,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h2 className="text-base font-bold text-ink">
                 Учебные дисциплины ({allSubjects.length})
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
@@ -2006,7 +2006,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <button
               type="button"
               onClick={openAddSubjectModal}
-              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors self-start sm:self-auto"
+              className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors self-start sm:self-auto"
             >
               <Plus className="w-4 h-4" />
               <span>Добавить предмет</span>
@@ -2021,16 +2021,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               return (
                 <div 
                   key={subj.id}
-                  className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs flex flex-col justify-between gap-4"
+                  className="p-5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center font-bold text-xs shrink-0 px-1 text-center">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-accent flex items-center justify-center font-bold text-xs shrink-0 px-1 text-center">
                           {subj.shortTitle || (subj.title ? subj.title.slice(0, 4).toUpperCase() : 'ПР')}
                         </div>
                         <div>
-                          <h3 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] leading-snug">
+                          <h3 className="text-sm font-bold text-ink leading-snug">
                             {subj.title}
                           </h3>
                           <span className="text-[11px] text-gray-400">
@@ -2077,7 +2077,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setManagingSubjectId(subj.id)}
-                      className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                      className="px-3 py-1.5 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                     >
                       <Sliders className="w-3.5 h-3.5" />
                       <span>Темы, тексты и самостойки</span>
@@ -2120,13 +2120,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {activeTab === 'teachers' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+            <h2 className="text-base font-bold text-ink">
               Преподавательский состав колледжа ({teachersList.length})
             </h2>
             <button
               type="button"
               onClick={openAddTeacherModal}
-              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+              className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Добавить преподавателя</span>
@@ -2138,15 +2138,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               return (
                 <div 
                   key={teacher.id}
-                  className="p-5 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs space-y-4"
+                  className="p-5 rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs space-y-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0 border border-indigo-100 dark:border-indigo-900/40">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm shrink-0 border border-blue-100 dark:border-blue-900/40">
                         <GraduationCap className="w-5 h-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                        <h3 className="text-sm font-bold text-ink">
                           {teacher.name}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5">{teacher.department}</p>
@@ -2220,7 +2220,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h2 className="text-base font-bold text-ink">
                 Управление расписанием занятий
               </h2>
               <p className="text-xs text-gray-500">Добавление, редактирование и удаление пар по дням недели</p>
@@ -2238,7 +2238,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <button
                 type="button"
                 onClick={() => openAddPairModal(selectedDayIndex)}
-                className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+                className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Добавить пару в расписание</span>
@@ -2258,7 +2258,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                     selectedDayIndex === idx
                       ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/20 shadow-xs'
-                      : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-[#15181E] text-gray-600 dark:text-gray-400 hover:border-gray-300'
+                      : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-panel text-gray-600 dark:text-gray-400 hover:border-gray-300'
                   }`}
                 >
                   <span className="text-xs font-bold block">{dayName}</span>
@@ -2269,9 +2269,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
 
           {/* Schedule for the selected day */}
-          <div className="rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs p-5 space-y-3">
+          <div className="rounded-2xl bg-white dark:bg-panel border border-rule shadow-xs p-5 space-y-3">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <span className="text-sm font-bold text-ink">
                 Расписание на {DAYS[selectedDayIndex]}
               </span>
               <span className="text-xs text-gray-400">
@@ -2297,7 +2297,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 {daySchedule.map(pair => (
                   <div
                     key={pair.id}
-                    className="p-3.5 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-[#181B21]/50 flex items-center justify-between gap-3 hover:border-gray-200 transition-all"
+                    className="p-3.5 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-panel/50 flex items-center justify-between gap-3 hover:border-gray-200 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-16 py-1 px-2 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-xs font-bold text-center shrink-0">
@@ -2305,7 +2305,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs sm:text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                          <span className="text-xs sm:text-sm font-bold text-ink">
                             {pair.title}
                           </span>
                           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
@@ -2379,13 +2379,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {userToDelete && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Удаление участника
                 </h3>
                 <span className="text-xs text-gray-500">Безвозвратное действие</span>
@@ -2440,11 +2440,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {isAddGroupModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <FolderPlus className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   {editingGroup ? `Настройка группы ${editingGroup.name}` : 'Создание учебной группы'}
                 </h3>
               </div>
@@ -2470,7 +2470,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Например: 38В"
                     value={newGroupName}
                     onChange={e => setNewGroupName(e.target.value.toUpperCase())}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-mono font-bold disabled:opacity-60"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-mono font-bold disabled:opacity-60"
                   />
                 </div>
 
@@ -2481,7 +2481,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={newGroupCourse}
                     onChange={e => setNewGroupCourse(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value={1}>1 курс</option>
                     <option value={2}>2 курс</option>
@@ -2498,7 +2498,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={newGroupInstitutionId}
                   onChange={e => setNewGroupInstitutionId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
                   {institutionsList.map(inst => (
                     <option key={inst.id} value={inst.id}>
@@ -2518,7 +2518,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="ПОИТ — Программное обеспечение информационных технологий"
                   value={newGroupSpecialty}
                   onChange={e => setNewGroupSpecialty(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -2533,7 +2533,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Оставьте пустым для свободного входа"
                     value={newGroupPassword}
                     onChange={e => setNewGroupPassword(e.target.value)}
-                    className="w-full pl-8 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                    className="w-full pl-8 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
                   />
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
@@ -2545,7 +2545,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
                   Дисциплины группы ({newGroupSelectedSubjs.length}):
                 </label>
-                <div className="max-h-36 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 space-y-1">
+                <div className="max-h-36 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 space-y-1">
                   {allSubjects.map(s => {
                     const isChecked = newGroupSelectedSubjs.includes(s.id);
                     return (
@@ -2579,7 +2579,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Save className="w-4 h-4" />
                   <span>{editingGroup ? 'Сохранить изменения' : 'Создать группу'}</span>
@@ -2595,13 +2595,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {groupToDelete && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Удаление учебной группы
                 </h3>
                 <span className="text-xs text-gray-500">Подтверждение действия</span>
@@ -2638,11 +2638,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {isAddInstModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <Building2 className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   {editingInst ? 'Редактирование учреждения' : 'Новое учебное заведение'}
                 </h3>
               </div>
@@ -2666,7 +2666,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Например: Лидский колледж УО «ГрГУ им. Янки Купалы»"
                   value={newInstName}
                   onChange={e => setNewInstName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -2680,7 +2680,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="ЛК ГрГУ"
                     value={newInstShortName}
                     onChange={e => setNewInstShortName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -2692,7 +2692,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="г. Лида"
                     value={newInstCity}
                     onChange={e => setNewInstCity(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -2706,7 +2706,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Факультеты, отделения, примечание для поступающих..."
                   value={newInstDescription}
                   onChange={e => setNewInstDescription(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
                 />
               </div>
 
@@ -2720,7 +2720,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Save className="w-4 h-4" />
                   <span>{editingInst ? 'Сохранить' : 'Добавить'}</span>
@@ -2736,13 +2736,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {instToDelete && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Удаление учебного заведения
                 </h3>
                 <span className="text-xs text-gray-500">Подтверждение действия</span>
@@ -2779,11 +2779,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {isAddSubjectModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
+          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   {editingSubject ? `Параметры дисциплины: ${editingSubject.title}` : 'Добавление нового предмета в программу'}
                 </h3>
               </div>
@@ -2807,7 +2807,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Например: Архитектура вычислительных систем"
                   value={newSubjTitle}
                   onChange={e => setNewSubjTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -2822,7 +2822,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Например: АВС"
                     value={newSubjCode}
                     onChange={e => setNewSubjCode(e.target.value.toUpperCase())}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-mono"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-mono"
                   />
                 </div>
 
@@ -2835,7 +2835,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Например: АВС"
                     value={newSubjShortTitle}
                     onChange={e => setNewSubjShortTitle(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -2849,7 +2849,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder="Селедцов А.И."
                     value={newSubjTeacher}
                     onChange={e => setNewSubjTeacher(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -2865,7 +2865,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     max="400"
                     value={newSubjTotalHours}
                     onChange={e => setNewSubjTotalHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -2879,7 +2879,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     max="300"
                     value={newSubjTheoryHours}
                     onChange={e => setNewSubjTheoryHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -2893,7 +2893,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     max="300"
                     value={newSubjPracticeHours}
                     onChange={e => setNewSubjPracticeHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -2907,7 +2907,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Учебная дисциплина специальности ПОИТ / ТЭСВТ"
                   value={newSubjDescription}
                   onChange={e => setNewSubjDescription(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -2922,7 +2922,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       placeholder="Введение в дисциплину, цели и задачи курса"
                       value={newSubjIntroTopic}
                       onChange={e => setNewSubjIntroTopic(e.target.value)}
-                      className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
 
@@ -2934,7 +2934,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {collegeGroups.map(g => {
                         const checked = newSubjTargetGroups.includes(g.name);
                         return (
-                          <label key={g.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-700 text-xs cursor-pointer">
+                          <label key={g.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-700 text-xs cursor-pointer">
                             <input
                               type="checkbox"
                               checked={checked}
@@ -2966,7 +2966,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Save className="w-4 h-4" />
                   <span>{editingSubject ? 'Сохранить изменения' : 'Создать дисциплину'}</span>
@@ -2982,11 +2982,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {isAddTeacherModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <GraduationCap className="w-5 h-5 text-indigo-600" />
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   {editingTeacher ? 'Редактирование преподавателя' : 'Добавление преподавателя'}
                 </h3>
               </div>
@@ -3010,7 +3010,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Например: Иванов Петр Сергеевич"
                   value={newTeacherName}
                   onChange={e => setNewTeacherName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -3023,7 +3023,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="p.ivanov@lidacollege.by"
                   value={newTeacherEmail}
                   onChange={e => setNewTeacherEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -3036,7 +3036,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     type="text"
                     value={newTeacherDept}
                     onChange={e => setNewTeacherDept(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -3047,7 +3047,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     type="text"
                     value={newTeacherRoom}
                     onChange={e => setNewTeacherRoom(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -3056,7 +3056,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
                   Закреплённые дисциплины ({newTeacherSelectedSubjs.length}):
                 </label>
-                <div className="max-h-36 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 space-y-1">
+                <div className="max-h-36 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 space-y-1">
                   {allSubjects.map(s => {
                     const isChecked = newTeacherSelectedSubjs.includes(s.id);
                     return (
@@ -3090,7 +3090,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Save className="w-4 h-4" />
                   <span>Сохранить</span>
@@ -3106,11 +3106,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {isAddPairModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 sm:my-8">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <Calendar className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   {editingPairId ? 'Редактировать пару' : 'Добавить пару в расписание'}
                 </h3>
               </div>
@@ -3132,7 +3132,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={pairDay}
                     onChange={e => setPairDay(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     {DAYS.map((d, i) => (
                       <option key={i} value={i}>{d}</option>
@@ -3147,7 +3147,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={pairGroup}
                     onChange={e => setPairGroup(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     {collegeGroups.map(g => (
                       <option key={g.id} value={g.name}>{g.name}</option>
@@ -3164,7 +3164,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={pairTime}
                     onChange={e => setPairTime(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer font-mono"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer font-mono"
                   >
                     {TIME_SLOTS.map((t, i) => (
                       <option key={i} value={t}>{i + 1} пара ({t})</option>
@@ -3179,7 +3179,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={pairType}
                     onChange={e => setPairType(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="Лекция">Лекция</option>
                     <option value="Практическое занятие">Практика</option>
@@ -3197,7 +3197,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={pairSubject}
                   onChange={e => setPairSubject(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
                   {allSubjects.map(s => (
                     <option key={s.id} value={s.title}>{s.title} ({s.code})</option>
@@ -3214,7 +3214,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     type="text"
                     value={pairRoom}
                     onChange={e => setPairRoom(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -3227,7 +3227,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     list="admin-teachers-datalist"
                     value={pairTeacher}
                     onChange={e => setPairTeacher(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   <datalist id="admin-teachers-datalist">
                     <option value="Селедцов Александр Игоревич" />
@@ -3247,7 +3247,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Например: Принести отчёт или ноутбук"
                   value={pairNotes}
                   onChange={e => setPairNotes(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -3261,7 +3261,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Save className="w-4 h-4" />
                   <span>{editingPairId ? 'Сохранить' : 'Добавить пару'}</span>
@@ -3277,11 +3277,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           ===================================================================== */}
       {isAddUserModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2.5">
                 <UserPlus className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Добавить участника
                 </h3>
               </div>
@@ -3305,7 +3305,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="Например: Сидоров Алексей Павлович"
                   value={manualUserName}
                   onChange={e => setManualUserName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                 />
               </div>
 
@@ -3318,7 +3318,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder="user@lidacollege.by"
                   value={manualUserEmail}
                   onChange={e => setManualUserEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                 />
               </div>
 
@@ -3328,7 +3328,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={manualUserRole}
                     onChange={e => setManualUserRole(e.target.value as UserRole)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF]"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink"
                   >
                     <option value="student">Студент</option>
                     <option value="teacher">Преподаватель</option>
@@ -3342,7 +3342,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     value={manualUserGroup}
                     disabled={manualUserRole === 'teacher'}
                     onChange={e => setManualUserGroup(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-[#111827] dark:text-[#F3F3EF] disabled:opacity-50"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink disabled:opacity-50"
                   >
                     {collegeGroups.map(g => (
                       <option key={g.id} value={g.name}>{g.name}</option>
@@ -3361,7 +3361,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Добавить</span>
@@ -3375,13 +3375,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Confirmation Modal for Subject Deletion */}
       {subjectToDelete && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Удаление дисциплины
                 </h3>
                 <span className="text-xs text-gray-500">Удаление добавленного предмета</span>
@@ -3416,13 +3416,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Confirmation Modal for Teacher Deletion */}
       {teacherToDelete && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h3 className="text-base font-bold text-ink">
                   Удаление преподавателя
                 </h3>
                 <span className="text-xs text-gray-500">Удаление профиля</span>
@@ -3456,3 +3456,4 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     </div>
   );
 };
+

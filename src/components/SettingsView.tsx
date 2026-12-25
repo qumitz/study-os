@@ -1,3 +1,4 @@
+import {Appearance,AppearanceOptions} from './Optics'
 import React, { useState, useEffect } from 'react';
 import { 
   User as UserIcon, 
@@ -26,6 +27,7 @@ import {
 import { getInstitutionById } from '../lib/groupRegistry';
 
 interface SettingsViewProps {
+  appearance: Appearance;
   currentUser: User;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
@@ -39,7 +41,7 @@ interface SettingsViewProps {
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   currentUser,
-  isDarkMode,
+  appearance, isDarkMode,
   setIsDarkMode,
   onOpenAuth,
   onOpenInstitutionSwitcher,
@@ -128,36 +130,36 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="flex flex-col gap-8 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full animate-in fade-in duration-200">
       {/* Header */}
-      <div className="flex flex-col gap-1 border-b border-[#E5E7EB] dark:border-[#262A32] pb-5">
+      <div className="flex flex-col gap-1 border-b border-rule pb-5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-accent flex items-center justify-center">
             <Sliders className="w-4 h-4" />
           </div>
-          <h1 className="text-2xl font-bold text-[#111827] dark:text-[#F3F3EF] tracking-tight">
+          <h1 className="text-2xl font-bold text-ink tracking-tight">
             Настройки
           </h1>
         </div>
-        <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2]">
+        <p className="text-xs sm:text-sm text-muted">
           Управление профилем, оформлением и параметрами обучения
         </p>
       </div>
 
       <div className="space-y-6">
         {/* Section 1: Профиль и учебная группа */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs space-y-5">
+        <div className="py-6 border-b border-rule space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <UserIcon className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
-              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <UserIcon className="w-4 h-4 text-accent" />
+              <h2 className="text-base font-bold text-ink">
                 Профиль и учебная группа
               </h2>
             </div>
             <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
               currentUser.role === 'teacher'
-                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
                 : currentUser.role === 'admin'
                 ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
-                : 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA]'
+                : 'bg-blue-50 dark:bg-blue-950/60 text-accent'
             }`}>
               {currentUser.role === 'teacher' ? 'Преподаватель' : currentUser.role === 'admin' ? 'Администратор' : 'Студент'}
             </span>
@@ -165,10 +167,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {!isEditingName ? (
-              <div className="p-4 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-100 dark:border-gray-800 flex items-start justify-between gap-3">
+              <div className="p-4 rounded-xl bg-gray-50 dark:bg-panel border border-gray-100 dark:border-gray-800 flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <span className="text-[11px] font-medium text-gray-500">ФИО пользователя</span>
-                  <p className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  <p className="text-sm font-bold text-ink">
                     {currentUser.name}
                   </p>
                   <span className="text-xs text-gray-400 block">{currentUser.email || 'Вход не выполнен'}</span>
@@ -181,14 +183,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsEditingName(true)}
-                  className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-[#20252D] transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-raised transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Edit2 className="w-3 h-3 text-[#2563EB]" />
+                  <Edit2 className="w-3 h-3 text-accent" />
                   <span>Изменить</span>
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSaveFullName} className="p-4 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-blue-200 dark:border-blue-900/60 space-y-2.5 animate-in fade-in">
+              <form onSubmit={handleSaveFullName} className="p-4 rounded-xl bg-gray-50 dark:bg-panel border border-blue-200 dark:border-blue-900/60 space-y-2.5 animate-in fade-in">
                 <label className="text-[11px] font-semibold text-gray-700 dark:text-gray-300 block">
                   Изменить ФИО:
                 </label>
@@ -198,14 +200,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   value={fullNameInput}
                   onChange={(e) => setFullNameInput(e.target.value)}
                   placeholder="Ваше ФИО"
-                  className="w-full px-3 py-2 sm:py-1.5 text-base sm:text-sm rounded-lg bg-white dark:bg-[#121418] border border-gray-300 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                  className="w-full px-3 py-2 sm:py-1.5 text-base sm:text-sm rounded-lg bg-white dark:bg-canvas border border-gray-300 dark:border-gray-700 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                   autoFocus
                 />
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     type="submit"
                     disabled={isSavingName || !fullNameInput.trim()}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-action hover:bg-action-hover text-white transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>{isSavingName ? 'Сохранение...' : 'Сохранить'}</span>
@@ -224,7 +226,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </form>
             )}
 
-            <div className="p-4 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-100 dark:border-gray-800 space-y-1">
+            <div className="p-4 rounded-xl bg-gray-50 dark:bg-panel border border-gray-100 dark:border-gray-800 space-y-1">
               <span className="text-[11px] font-medium text-gray-500">
                 {currentUser.role === 'admin'
                   ? 'Область доступа'
@@ -233,7 +235,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   : 'Учебная группа'}
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-[#2563EB] dark:text-[#60A5FA]">
+                <span className="text-sm font-bold text-accent">
                   {currentUser.role === 'admin'
                     ? 'Весь сайт (Все учреждения)'
                     : currentUser.role === 'teacher'
@@ -287,14 +289,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         {/* Role & Access Mode Management - Strictly for Administrator */}
         {isAdmin ? (
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 shadow-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-accent flex items-center justify-center">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                  <h2 className="text-base font-bold text-ink">
                     Режим доступа и роль в системе
                   </h2>
                   <p className="text-xs text-gray-500">
@@ -307,7 +309,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-100 dark:border-gray-800 space-y-2">
+            <div className="p-4 rounded-xl bg-gray-50 dark:bg-panel border border-gray-100 dark:border-gray-800 space-y-2">
               <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 block">
                 Выберите активный режим:
               </span>
@@ -318,7 +320,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     currentUser.role === 'student'
                       ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/20'
-                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-[#1E232B]'
+                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-raised'
                   }`}
                 >
                   <GraduationCap className="w-3.5 h-3.5" />
@@ -330,8 +332,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   onClick={() => onSwitchRole && onSwitchRole('teacher')}
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     currentUser.role === 'teacher'
-                      ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20'
-                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-[#1E232B]'
+                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/20'
+                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-raised'
                   }`}
                 >
                   <Users className="w-3.5 h-3.5" />
@@ -344,7 +346,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     currentUser.role === 'admin'
                       ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 ring-2 ring-rose-500/20'
-                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-[#1E232B]'
+                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-raised'
                   }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
@@ -366,7 +368,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyKey}
-                  className="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-white dark:bg-[#1E232B] border border-rose-200 dark:border-rose-800 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/40 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  className="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-white dark:bg-raised border border-rose-200 dark:border-rose-800 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/40 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                 >
                   {copiedKey ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey ? 'Скопировано!' : 'Скопировать ключ'}</span>
@@ -384,13 +386,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         ) : (
           /* Activation box for non-admin users */
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-gray-200 dark:border-gray-800 shadow-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-white dark:bg-panel border border-gray-200 dark:border-gray-800 shadow-xs space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                 <KeyRound className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+                <h2 className="text-base font-bold text-ink">
                   Активация прав администратора
                 </h2>
                 <p className="text-xs text-gray-500">
@@ -409,7 +411,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     setAdminPasskeyError(null);
                   }}
                   placeholder="Введите ключ (например: STUDY-OS-ADMIN-2026)"
-                  className="flex-1 px-3.5 py-2.5 text-xs rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white font-mono uppercase tracking-wider placeholder:normal-case placeholder:font-sans placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                  className="flex-1 px-3.5 py-2.5 text-xs rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white font-mono uppercase tracking-wider placeholder:normal-case placeholder:font-sans placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
                 />
                 <button
                   type="submit"
@@ -435,91 +437,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
 
         {/* Section 2: Оформление и тема */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs space-y-6">
+        <div className="py-6 border-b border-rule space-y-6">
           <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800/80 pb-4">
             <div className="flex items-center gap-2.5">
-              <Sun className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
-              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <Sun className="w-4 h-4 text-accent" />
+              <h2 className="text-base font-bold text-ink">
                 Оформление интерфейса
               </h2>
             </div>
-            <span className="text-xs text-[#6B7280] dark:text-[#8E95A2]">
-              Тема: {isDarkMode ? 'Тёмная' : 'Светлая'}
+            <span className="text-xs text-muted">
+              {appearance.theme==='system'?'Системная':isDarkMode?'Тёмная':'Светлая'}
             </span>
           </div>
 
-          {/* Выбор цветовой темы */}
-          <div className="space-y-4">
-            <div>
-              <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 block">
-                Цветовая тема оформления:
-              </span>
-              <span className="text-[11px] text-gray-500">
-                Выберите комфортную тему для работы с конспектами и тестированием
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Светлая тема */}
-              <button
-                type="button"
-                onClick={() => setIsDarkMode(false)}
-                className={`p-4 rounded-xl border text-left transition-all flex items-center justify-between cursor-pointer ${
-                  !isDarkMode
-                    ? 'border-[#2563EB] bg-blue-50/50 dark:bg-blue-950/20 ring-2 ring-[#2563EB]/25 shadow-xs'
-                    : 'border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-gray-800 text-amber-600 flex items-center justify-center">
-                    <Sun className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] block">
-                      Светлая тема
-                    </span>
-                    <span className="text-[11px] text-gray-500 leading-snug block mt-0.5">
-                      Чистый светлый фон для дневных занятий
-                    </span>
-                  </div>
-                </div>
-                {!isDarkMode && <Check className="w-4 h-4 text-[#2563EB]" />}
-              </button>
-
-              {/* Тёмная тема */}
-              <button
-                type="button"
-                onClick={() => setIsDarkMode(true)}
-                className={`p-4 rounded-xl border text-left transition-all flex items-center justify-between cursor-pointer ${
-                  isDarkMode
-                    ? 'border-[#3B82F6] bg-blue-950/30 ring-2 ring-[#3B82F6]/30 shadow-xs'
-                    : 'border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                    <Moon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] block">
-                      Тёмная тема
-                    </span>
-                    <span className="text-[11px] text-gray-500 leading-snug block mt-0.5">
-                      Глубокий контрастный фон, снижает нагрузку на зрение
-                    </span>
-                  </div>
-                </div>
-                {isDarkMode && <Check className="w-4 h-4 text-[#60A5FA]" />}
-              </button>
-            </div>
-          </div>
+          <AppearanceOptions appearance={appearance}/>
         </div>
 
         {/* Section 3: Комфорт чтения конспектов */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs space-y-5">
+        <div className="py-6 border-b border-rule space-y-5">
           <div className="flex items-center gap-2.5">
-            <Type className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
-            <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+            <Type className="w-4 h-4 text-accent" />
+            <h2 className="text-base font-bold text-ink">
               Чтение конспектов и тестирование
             </h2>
           </div>
@@ -536,7 +474,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onClick={() => setFontSize(size)}
                     className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       fontSize === size
-                        ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
+                        ? 'bg-action text-white border-accent shadow-xs'
                         : 'border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}
                   >
@@ -548,7 +486,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             <div className="pt-3 border-t border-gray-100 dark:border-gray-800/80 flex items-center justify-between">
               <div>
-                <span className="text-xs sm:text-sm font-semibold text-[#111827] dark:text-[#F3F3EF] block">
+                <span className="text-xs sm:text-sm font-semibold text-ink block">
                   Звуковые сигналы при завершении теста
                 </span>
                 <span className="text-xs text-gray-500">
@@ -559,13 +497,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="checkbox"
                 checked={soundEnabled}
                 onChange={(e) => setSoundEnabled(e.target.checked)}
-                className="w-4 h-4 text-[#2563EB] rounded border-gray-300 focus:ring-[#2563EB] cursor-pointer"
+                className="w-4 h-4 text-accent rounded border-gray-300 focus:ring-accent cursor-pointer"
               />
             </div>
 
             <div className="pt-3 border-t border-gray-100 dark:border-gray-800/80 flex items-center justify-between">
               <div>
-                <span className="text-xs sm:text-sm font-semibold text-[#111827] dark:text-[#F3F3EF] block">
+                <span className="text-xs sm:text-sm font-semibold text-ink block">
                   Предупреждение о дедлайне таймера
                 </span>
                 <span className="text-xs text-gray-500">
@@ -576,18 +514,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="checkbox"
                 checked={timerAlert}
                 onChange={(e) => setTimerAlert(e.target.checked)}
-                className="w-4 h-4 text-[#2563EB] rounded border-gray-300 focus:ring-[#2563EB] cursor-pointer"
+                className="w-4 h-4 text-accent rounded border-gray-300 focus:ring-accent cursor-pointer"
               />
             </div>
           </div>
         </div>
 
         {/* Section 4: Защита данных и прогресса */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E5E7EB] dark:border-[#262A32] shadow-xs space-y-4">
+        <div className="py-6 border-b border-rule space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-base font-bold text-[#111827] dark:text-[#F3F3EF]">
+              <h2 className="text-base font-bold text-ink">
                 Сохранность учебного прогресса
               </h2>
             </div>
@@ -597,18 +535,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E95A2] leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted leading-relaxed">
             Ваш прогресс прохождения предметов и полученные баллы за тесты автоматически кэшируются в защищённом хранилище браузера и мгновенно синхронизируются с базой данных Supabase при подключении.
           </p>
 
-          <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#181B21] border border-gray-100 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-400 flex items-center gap-2.5">
+          <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-panel border border-gray-100 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-400 flex items-center gap-2.5">
             <Info className="w-4 h-4 text-blue-500 shrink-0" />
             <span>Тест сдаётся 1 раз. При необходимости пересдачи преподаватель может сбросить попытку в журнале оценок.</span>
           </div>
         </div>
 
         {/* Section 5: О платформе */}
-        <div className="p-5 rounded-2xl bg-gray-50/70 dark:bg-[#14161C] border border-[#E5E7EB] dark:border-[#262A32] flex items-center justify-between text-xs text-gray-500">
+        <div className="p-5 rounded-2xl bg-gray-50/70 dark:bg-panel border border-rule flex items-center justify-between text-xs text-gray-500">
           <div className="flex items-center gap-2">
             <GraduationCap className="w-4 h-4 text-blue-500" />
             <span>Study OS • Версия 1.3 (Supabase Cloud + 37В)</span>

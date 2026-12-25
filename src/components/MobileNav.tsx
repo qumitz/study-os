@@ -46,20 +46,20 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   return (
     <nav 
       aria-label="Мобильная навигация"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#121418]/95 backdrop-blur-md border-t border-[#E5E7EB] dark:border-[#262A32] px-1.5 pt-1 pb-[calc(0.35rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around transition-colors"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-canvas/95 backdrop-blur-md border-t border-rule px-1.5 pt-1 pb-[calc(0.35rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around transition-colors"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;
         return (
           <button
-            key={tab.id}
+            key={tab.id} aria-current={isActive?'page':undefined}
             type="button"
             onClick={() => setActiveTab(tab.id)}
             className={`flex-1 flex flex-col items-center justify-center min-h-[48px] py-1 px-1 rounded-xl transition-colors cursor-pointer active:opacity-75 ${
               isActive
-                ? 'text-[#2563EB] dark:text-[#60A5FA]'
-                : 'text-[#6B7280] dark:text-[#8E95A2] hover:text-[#111827] dark:hover:text-gray-200'
+                ? 'text-accent'
+                : 'text-muted hover:text-ink dark:hover:text-gray-200'
             }`}
           >
             <div className={`px-3 py-1 rounded-full transition-colors ${isActive ? 'bg-blue-50 dark:bg-blue-950/60' : ''}`}>

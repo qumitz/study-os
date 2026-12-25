@@ -188,3 +188,11 @@ References are inspiration for hierarchy, spacing, and interaction quality only.
 - Any proposed change to tokens, typography, layout principles, or component patterns must be applied consistently and documented here when it changes the system.
 - A page-specific exception must have a clear functional reason and must not silently establish a new visual language.
 - Before calling a UI task complete, verify the implementation against this document and the checklist in `AGENTS.md`.
+
+## 13. Optics — local redesign
+
+The approved direction uses a dark optical-glass illustration to frame actual progress. Keep the art on the dashboard and sign-in page. Keep reading, grading and editing surfaces quiet. The overview has a large progress figure above ruled discipline rows and the weekly agenda. The same dark illustration field remains in light mode.
+
+Use the shared Tailwind tokens in src/styles/optics.css. Canvas, panel, raised, ink, muted and rule define surfaces and text. Accent is warm and reserved for selection and focus. Preserve semantic status colors with labels. Use Manrope for controls and reading, Prata by default for display type. Lora and Manrope are selectable alternatives. Use a single entrance reveal with no blocking overlay. Respect reduced motion.
+
+The local development server can preview both release covers. The build uses the book by default. VITE_COVER=astro selects the orbits for the next release. A release cover is independent of student progress and theme.

@@ -105,10 +105,10 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
       />
 
       {/* Telegram-style Side Drawer */}
-      <aside className="relative z-10 w-[82vw] max-w-[320px] h-[100dvh] bg-[#FFFFFF] dark:bg-[#121418] border-r border-[#E5E7EB] dark:border-[#262A32] shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-left duration-200">
+      <aside className="relative z-10 w-[82vw] max-w-[320px] h-[100dvh] bg-canvas border-r border-rule shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-left duration-200">
         <div>
           {/* Drawer Profile Header (Telegram style) */}
-          <div className="p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] bg-[#F9FAFB] dark:bg-[#15181E] border-b border-[#E5E7EB] dark:border-[#262A32] space-y-3.5">
+          <div className="p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] bg-raised dark:bg-panel border-b border-rule space-y-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-12 h-12 rounded-full text-white font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden ${
@@ -116,7 +116,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     ? 'bg-indigo-600'
                     : currentUser.role === 'admin'
                     ? 'bg-rose-600'
-                    : 'bg-[#2563EB]'
+                    : 'bg-action'
                 }`}>
                   {currentUser.avatar ? (
                     <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
@@ -125,10 +125,10 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] truncate">
+                  <p className="text-sm font-bold text-ink truncate">
                     {currentUser.name || 'Студент'}
                   </p>
-                  <p className="text-[11px] text-[#6B7280] dark:text-[#8E95A2] truncate">
+                  <p className="text-[11px] text-muted truncate">
                     {isAdminMode
                       ? 'Администратор • Весь сайт'
                       : currentUser.role === 'teacher'
@@ -143,7 +143,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   type="button"
                   onClick={() => setIsDarkMode(!isDarkMode)}
                   aria-label={isDarkMode ? 'Включить светлую тему' : 'Включить тёмную тему'}
-                  className="p-2 rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-gray-200/70 dark:hover:bg-[#1E232B] transition-colors cursor-pointer"
+                  className="p-2 rounded-full text-muted hover:bg-gray-200/70 dark:hover:bg-raised transition-colors cursor-pointer"
                 >
                   {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
                 </button>
@@ -151,7 +151,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Закрыть меню"
-                  className="p-2 rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-gray-200/70 dark:hover:bg-[#1E232B] transition-colors cursor-pointer"
+                  className="p-2 rounded-full text-muted hover:bg-gray-200/70 dark:hover:bg-raised transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -173,8 +173,8 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                       currentUser.role === r
                         ? r === 'admin'
                           ? 'bg-rose-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-[#262B35] text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
-                        : 'text-[#6B7280] dark:text-[#9CA3AF]'
+                          : 'bg-white dark:bg-[#262B35] text-accent shadow-xs'
+                        : 'text-muted'
                     }`}
                   >
                     {r === 'student' ? 'Студент' : r === 'teacher' ? 'Препод.' : 'Админ'}
@@ -195,14 +195,14 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectNav(item.id)}
-                    className={`w-full flex items-center justify-between px-4 min-h-[48px] text-left transition-colors cursor-pointer active:bg-gray-100 dark:active:bg-[#1E232B] ${
+                    className={`w-full flex items-center justify-between px-4 min-h-[48px] text-left transition-colors cursor-pointer active:bg-gray-100 dark:active:bg-raised ${
                       isActive
-                        ? 'bg-blue-50/80 dark:bg-blue-950/30 text-[#2563EB] dark:text-[#60A5FA]'
-                        : 'text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-50 dark:hover:bg-[#181B21]'
+                        ? 'bg-blue-50/80 dark:bg-blue-950/30 text-accent'
+                        : 'text-ink hover:bg-gray-50 dark:hover:bg-panel'
                     }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#2563EB] dark:text-[#60A5FA]' : 'text-[#6B7280] dark:text-[#9CA3AF]'}`} />
+                      <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-accent' : 'text-muted'}`} />
                       <span className={`text-sm truncate ${isActive ? 'font-semibold' : 'font-medium'}`}>
                         {item.label}
                       </span>
@@ -229,9 +229,9 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     onClose();
                     onOpenInstitutionSwitcher();
                   }}
-                  className="w-full flex items-center gap-3.5 px-4 min-h-[48px] text-left text-sm font-medium text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-50 dark:hover:bg-[#181B21] active:bg-gray-100 dark:active:bg-[#1E232B] transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-3.5 px-4 min-h-[48px] text-left text-sm font-medium text-ink hover:bg-gray-50 dark:hover:bg-panel active:bg-gray-100 dark:active:bg-raised transition-colors cursor-pointer"
                 >
-                  <Building2 className="w-5 h-5 text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
+                  <Building2 className="w-5 h-5 text-muted shrink-0" />
                   <span className="truncate">Сменить учреждение / группу</span>
                 </button>
               )}
@@ -243,7 +243,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     onClose();
                     onOpenAuth();
                   }}
-                  className="w-full flex items-center gap-3.5 px-4 min-h-[48px] text-left text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50/60 dark:hover:bg-blue-950/30 transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-3.5 px-4 min-h-[48px] text-left text-sm font-semibold text-accent hover:bg-blue-50/60 dark:hover:bg-blue-950/30 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-5 h-5 shrink-0" />
                   <span>Войти / Сохранить прогресс</span>
@@ -254,9 +254,9 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
         </div>
 
         {/* Bottom Footer */}
-        <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] border-t border-[#E5E7EB] dark:border-[#262A32] bg-[#F9FAFB] dark:bg-[#15181E] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 text-[11px] text-[#6B7280] dark:text-[#8E95A2]">
-            <GraduationCap className="w-4 h-4 text-[#2563EB] shrink-0" />
+        <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] border-t border-rule bg-raised dark:bg-panel flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 text-[11px] text-muted">
+            <GraduationCap className="w-4 h-4 text-accent shrink-0" />
             <span className="truncate">Study OS • Mobile</span>
           </div>
           <button

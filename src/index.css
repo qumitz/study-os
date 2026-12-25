@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/optics.css";
 /* Liquid Glass styles temporarily disabled per user instruction (file preserved in src/styles/liquid-glass.css) */
 /* @import "./styles/liquid-glass.css"; */
 
@@ -118,22 +119,11 @@ button, a, input, select, textarea {
   transition: background-color 0.15s ease, outline 0.15s ease;
 }
 
-.dark .word-document-body th,
-.dark .word-document-body td {
-  border-color: #475569;
-}
-
 .word-document-body th {
   background-color: #f1f5f9;
   color: #0f172a !important;
   font-weight: 600;
   text-align: left;
-}
-
-.dark .word-document-body th {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #475569 !important;
 }
 
 .word-document-body td {
@@ -145,17 +135,9 @@ button, a, input, select, textarea {
   color: inherit;
 }
 
-.dark .word-document-body td {
-  border-color: #475569 !important;
-}
-
 /* Zebra striping hover on table rows */
 .word-document-body tr:hover td {
   background-color: rgba(59, 130, 246, 0.04);
-}
-
-.dark .word-document-body tr:hover td {
-  background-color: rgba(59, 130, 246, 0.08);
 }
 
 /* Active Cell Focus ring */
@@ -164,12 +146,6 @@ button, a, input, select, textarea {
   outline: 2px solid #2563eb !important;
   outline-offset: -2px !important;
   background-color: rgba(37, 99, 235, 0.06);
-}
-
-.dark .word-document-body td:focus,
-.dark .word-document-body th:focus {
-  outline-color: #60a5fa !important;
-  background-color: rgba(96, 165, 250, 0.1);
 }
 
 /* Table Responsive Wrapper */
@@ -212,3 +188,5 @@ button, a, input, select, textarea {
   background-image: 
     radial-gradient(circle, rgba(156, 163, 175, 0.12) 1px, transparent 1px);
 }
+
+

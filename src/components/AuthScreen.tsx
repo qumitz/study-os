@@ -1,3 +1,4 @@
+import {Cover} from './Optics'
 import React, { useState } from 'react';
 import { 
   GraduationCap, 
@@ -147,18 +148,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#FBFBFA] dark:bg-[#0D0F14] text-[#111827] dark:text-[#F3F3EF] transition-colors duration-200 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen flex flex-col justify-between bg-canvas text-ink transition-colors duration-200 p-4 sm:p-6 lg:p-8">
       {/* Top Navbar */}
       <header className="max-w-5xl mx-auto w-full flex items-center justify-between py-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#2563EB] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+          <div className="w-8 h-8 rounded-xl bg-action text-white flex items-center justify-center font-bold text-sm shadow-xs">
             <GraduationCap className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-sm font-bold text-[#111827] dark:text-[#F3F3EF] block leading-tight">
+            <span className="text-sm font-bold text-ink block leading-tight">
               Study OS
             </span>
-            <span className="text-[11px] text-[#6B7280] dark:text-[#8E95A2]">
+            <span className="text-[11px] text-muted">
               Лидский колледж УО «ГрГУ им. Янки Купалы»
             </span>
           </div>
@@ -168,19 +169,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <button
           onClick={() => setIsDarkMode(!isDarkMode)}
           title={isDarkMode ? 'Включить светлую тему' : 'Включить тёмную тему'}
-          className="p-2 rounded-xl text-[#4B5563] dark:text-[#9CA3AF] hover:bg-gray-100 dark:hover:bg-[#1A1E24] hover:text-[#111827] dark:hover:text-[#F3F3EF] border border-gray-200 dark:border-gray-800 transition-all cursor-pointer"
+          className="p-2 rounded-xl text-muted hover:bg-gray-100 dark:hover:bg-raised hover:text-ink dark:hover:text-ink border border-gray-200 dark:border-gray-800 transition-all cursor-pointer"
         >
-          {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#4B5563]" />}
+          {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-muted" />}
         </button>
       </header>
 
       {/* Main Login / Register Card */}
-      <main className="w-full max-w-md mx-auto my-auto py-6">
-        <div className="bg-white dark:bg-[#15181E] border border-gray-200 dark:border-[#262A32] rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
+      <main className="auth-layout">
+        <section className="auth-art"><Cover/><span>Study OS</span></section>
+        <div className="bg-white dark:bg-panel border border-gray-200 dark:border-rule rounded-3xl auth-form p-6 sm:p-8 space-y-6">
           
           {/* Card Title */}
           <div className="text-center space-y-1.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111827] dark:text-[#F3F3EF]">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
               {authMode === 'login' ? 'Вход в аккаунт' : 'Регистрация в Study OS'}
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -191,7 +193,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
 
           {/* Mode Switcher Segmented Control */}
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-gray-100 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-800 text-xs font-semibold">
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-gray-100 dark:bg-raised border border-gray-200 dark:border-gray-800 text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -200,7 +202,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               }}
               className={`py-2 rounded-lg transition-all cursor-pointer ${
                 authMode === 'login'
-                  ? 'bg-white dark:bg-[#252B35] text-gray-900 dark:text-white shadow-xs font-bold'
+                  ? 'bg-white dark:bg-raised text-gray-900 dark:text-white shadow-xs font-bold'
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
               }`}
             >
@@ -214,7 +216,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               }}
               className={`py-2 rounded-lg transition-all cursor-pointer ${
                 authMode === 'register'
-                  ? 'bg-white dark:bg-[#252B35] text-gray-900 dark:text-white shadow-xs font-bold'
+                  ? 'bg-white dark:bg-raised text-gray-900 dark:text-white shadow-xs font-bold'
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
               }`}
             >
@@ -223,12 +225,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
 
           {/* Fast Social Login Buttons */}
-          <div className="space-y-2.5">
+          {hasSupabase && <><div className="space-y-2.5">
             <button
               type="button"
               onClick={handleGoogleLogin}
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1A1E24] text-xs font-semibold text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-50 dark:hover:bg-[#20252D] transition-colors shadow-xs cursor-pointer disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-raised text-xs font-semibold text-ink hover:bg-gray-50 dark:hover:bg-raised transition-colors shadow-xs cursor-pointer disabled:opacity-60"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.03h3.88c2.27-2.09 3.665-5.17 3.665-9.12z"/>
@@ -243,7 +245,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleAppleLogin}
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1A1E24] text-xs font-semibold text-[#111827] dark:text-[#F3F3EF] hover:bg-gray-50 dark:hover:bg-[#20252D] transition-colors shadow-xs cursor-pointer disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-raised text-xs font-semibold text-ink hover:bg-gray-50 dark:hover:bg-raised transition-colors shadow-xs cursor-pointer disabled:opacity-60"
             >
               <svg className="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 1.01-2.87-.9.04-2 .6-2.65 1.36-.58.65-1.09 1.71-.96 2.74 1.01.08 2.02-.51 2.6-1.23z"/>
@@ -254,12 +256,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
           <div className="relative flex items-center justify-center">
             <div className="border-t border-gray-200 dark:border-gray-800 w-full"></div>
-            <span className="absolute px-3 text-[11px] uppercase tracking-wider font-semibold text-gray-400 bg-white dark:bg-[#15181E]">
+            <span className="absolute px-3 text-[11px] uppercase tracking-wider font-semibold text-gray-400 bg-white dark:bg-panel">
               или по почте
             </span>
           </div>
 
-          {/* Feedback Messages */}
+          </>} {/* Feedback Messages */}
           {errorMessage && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300">
               {errorMessage}
@@ -285,10 +287,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <input
                     type="text"
                     required
-                    value={name}
+                    aria-label="ФИО" value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Иванов Иван Иванович"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-700 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                   />
                 </div>
               </div>
@@ -302,17 +304,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <div className="relative">
                 <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
                 <input
-                  type="email"
+                  aria-label="Электронная почта" type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@gmail.com"
-                  className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-700 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                 />
               </div>
             </div>
 
-            {/* Password */}
+            {hasSupabase && <>
             <div className="space-y-1">
               <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block">
                 Пароль:
@@ -320,16 +322,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <div className="relative">
                 <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
                 <input
-                  type="password"
+                  aria-label="Пароль" type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={authMode === 'register' ? 'Минимум 6 символов' : 'Ваш пароль'}
-                  className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-[#1A1E24] border border-gray-200 dark:border-gray-700 text-[#111827] dark:text-[#F3F3EF] focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-raised border border-gray-200 dark:border-gray-700 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                 />
               </div>
             </div>
 
+            </>}
             {/* Register specifics: Role & Group */}
             {authMode === 'register' && (
               <div className="space-y-3 pt-1">
@@ -355,7 +358,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       onClick={() => setSelectedRole('teacher')}
                       className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                         selectedRole === 'teacher'
-                          ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20'
+                          ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/20'
                           : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
                       }`}
                     >
@@ -380,7 +383,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs mt-3 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+              className="w-full py-2.5 px-4 rounded-xl bg-action hover:bg-action-hover text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs mt-3 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
             >
               {isLoading ? (
                 <>
@@ -420,3 +423,4 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     </div>
   );
 };
+

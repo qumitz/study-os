@@ -57,7 +57,7 @@ export const TableContextMenu: React.FC<TableContextMenuProps> = ({
       {/* ======================================================== */}
       {/* MOBILE BAR (< 640px): Fixed bottom touch-friendly dock   */}
       {/* ======================================================== */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161922]/95 backdrop-blur-md border-t border-[#E5E7EB] dark:border-[#262A32] shadow-2xl p-2.5 flex flex-col gap-2 animate-in slide-in-from-bottom duration-200">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161922]/95 backdrop-blur-md border-t border-rule shadow-2xl p-2.5 flex flex-col gap-2 animate-in slide-in-from-bottom duration-200">
         {/* Info header */}
         <div className="flex items-center justify-between text-xs px-1 text-gray-600 dark:text-gray-300">
           <div className="flex items-center gap-1.5 font-semibold">
@@ -92,7 +92,7 @@ export const TableContextMenu: React.FC<TableContextMenuProps> = ({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={onAddRowBelow}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-900 text-xs font-semibold shrink-0 active:scale-95 cursor-pointer"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-accent border border-blue-200 dark:border-blue-900 text-xs font-semibold shrink-0 active:scale-95 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>+ Стр. снизу</span>
@@ -123,7 +123,7 @@ export const TableContextMenu: React.FC<TableContextMenuProps> = ({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={onAddColRight}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 text-xs font-semibold shrink-0 active:scale-95 cursor-pointer"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900 text-xs font-semibold shrink-0 active:scale-95 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>+ Стлб. справа</span>
@@ -174,7 +174,7 @@ export const TableContextMenu: React.FC<TableContextMenuProps> = ({
       {/* ======================================================== */}
       {/* DESKTOP BAR (>= 640px): Floating top action pill         */}
       {/* ======================================================== */}
-      <div className="hidden sm:flex sticky top-2 z-30 mx-auto w-fit bg-white/95 dark:bg-[#181B21]/95 backdrop-blur-md border border-[#E5E7EB] dark:border-[#262A32] rounded-2xl shadow-xl px-3 py-1.5 items-center gap-2 text-xs animate-in slide-in-from-top-2 duration-150">
+      <div className="hidden sm:flex sticky top-2 z-30 mx-auto w-fit bg-white/95 dark:bg-panel/95 backdrop-blur-md border border-rule rounded-2xl shadow-xl px-3 py-1.5 items-center gap-2 text-xs animate-in slide-in-from-top-2 duration-150">
         <div className="flex items-center gap-1.5 font-semibold text-gray-700 dark:text-gray-200 pr-2 border-r border-gray-200 dark:border-gray-800">
           <TableIcon className="w-3.5 h-3.5 text-blue-500" />
           <span>Таблица: стр. <strong className="font-mono text-blue-600 dark:text-blue-400">{info.rowIndex + 1}</strong>/{info.totalRows}, стлб. <strong className="font-mono text-blue-600 dark:text-blue-400">{info.colIndex + 1}</strong>/{info.totalCols}</span>
@@ -220,7 +220,7 @@ export const TableContextMenu: React.FC<TableContextMenuProps> = ({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={onAddColRight}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-semibold transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40 font-semibold transition-colors cursor-pointer"
             title="Добавить столбец справа"
           >
             <Plus className="w-3 h-3" />

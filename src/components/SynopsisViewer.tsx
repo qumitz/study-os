@@ -30,7 +30,7 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
       if (!text) return;
 
       elements.push(
-        <div key={key} className="text-sm leading-relaxed text-[#374151] dark:text-[#D1D5DB]">
+        <div key={key} className="text-sm leading-relaxed text-ink">
           {renderInlineFormatting(text)}
         </div>
       );
@@ -76,7 +76,7 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
         elements.push(
           <figure 
             key={`img-${idx}`} 
-            className="my-4 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-[#181B21] p-2 sm:p-3 shadow-xs group transition-all"
+            className="my-4 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-panel p-2 sm:p-3 shadow-xs group transition-all"
           >
             <div 
               className="relative rounded-xl overflow-hidden bg-white dark:bg-[#111317] flex items-center justify-center cursor-pointer min-h-[140px] max-h-[500px]"
@@ -111,8 +111,8 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
       if (line.startsWith('### ')) {
         flushParagraph(`p-before-h3-${idx}`);
         elements.push(
-          <h3 key={`h3-${idx}`} className="text-base font-bold text-[#111827] dark:text-[#F3F3EF] mt-5 mb-2 flex items-center gap-2">
-            <span className="w-1.5 h-4 rounded-full bg-blue-600 inline-block"></span>
+          <h3 key={`h3-${idx}`} className="text-base font-bold text-ink mt-5 mb-2 flex items-center gap-2">
+            <span className="w-1.5 h-4 rounded-full bg-action inline-block"></span>
             <span>{line.replace('### ', '')}</span>
           </h3>
         );
@@ -122,7 +122,7 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
       if (line.startsWith('## ')) {
         flushParagraph(`p-before-h2-${idx}`);
         elements.push(
-          <h2 key={`h2-${idx}`} className="text-lg font-bold text-[#111827] dark:text-[#F3F3EF] mt-6 mb-3 pb-1 border-b border-gray-100 dark:border-gray-800">
+          <h2 key={`h2-${idx}`} className="text-lg font-bold text-ink mt-6 mb-3 pb-1 border-b border-gray-100 dark:border-gray-800">
             {line.replace('## ', '')}
           </h2>
         );
@@ -132,7 +132,7 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
       if (line.startsWith('# ')) {
         flushParagraph(`p-before-h1-${idx}`);
         elements.push(
-          <h1 key={`h1-${idx}`} className="text-xl font-bold text-[#111827] dark:text-[#F3F3EF] mt-6 mb-4">
+          <h1 key={`h1-${idx}`} className="text-xl font-bold text-ink mt-6 mb-4">
             {line.replace('# ', '')}
           </h1>
         );
@@ -155,8 +155,8 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
         flushParagraph(`p-before-li-${idx}`);
         const itemText = line.trim().replace(/^[-•*]\s+/, '');
         elements.push(
-          <div key={`li-${idx}`} className="flex items-start gap-2.5 my-1 text-sm text-[#374151] dark:text-[#D1D5DB]">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
+          <div key={`li-${idx}`} className="flex items-start gap-2.5 my-1 text-sm text-ink">
+            <span className="w-1.5 h-1.5 rounded-full bg-action mt-2 shrink-0" />
             <span>{renderInlineFormatting(itemText)}</span>
           </div>
         );
@@ -168,7 +168,7 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
       if (numMatch) {
         flushParagraph(`p-before-num-${idx}`);
         elements.push(
-          <div key={`num-${idx}`} className="flex items-start gap-2 my-1 text-sm text-[#374151] dark:text-[#D1D5DB]">
+          <div key={`num-${idx}`} className="flex items-start gap-2 my-1 text-sm text-ink">
             <span className="font-bold text-blue-600 dark:text-blue-400 text-xs mt-0.5 shrink-0 w-4 text-right">
               {numMatch[1]}.
             </span>
@@ -224,7 +224,7 @@ export const SynopsisViewer: React.FC<SynopsisViewerProps> = ({ content, classNa
           {boldParts.map((bPart, bIdx) => {
             if (bPart.startsWith('**') && bPart.endsWith('**')) {
               return (
-                <strong key={`b-${bIdx}`} className="font-semibold text-[#111827] dark:text-[#F3F3EF]">
+                <strong key={`b-${bIdx}`} className="font-semibold text-ink">
                   {bPart.slice(2, -2)}
                 </strong>
               );

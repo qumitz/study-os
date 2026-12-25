@@ -9,9 +9,20 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const course = id.match(/\/data\/(\w+Subject)\.ts$/)
+          if (course) return course[1]
+          if (id.includes('/node_modules/@supabase/')) return 'supabase'
+        }
+      }
+    }
+  },
   server: {
-    port: 5173,
-    host: true,
+    port: 4199,
+    host: '127.0.0.1',
     watch: {
       ignored: [
         '**/KTP/**',

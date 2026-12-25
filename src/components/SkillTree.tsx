@@ -227,8 +227,8 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
     <div 
       className={`skill-tree-container transition-all duration-200 ${
         isExpanded
-          ? 'fixed inset-0 z-50 p-2 sm:p-4 bg-[#0F1115]/95 backdrop-blur-xl flex flex-col'
-          : 'relative w-full max-w-full h-[450px] sm:h-[620px] rounded-2xl border border-[#E5E7EB] dark:border-[#262A32] bg-[#FBFBFA] dark:bg-[#0F1115] overflow-hidden select-none shadow-inner'
+          ? 'fixed inset-0 z-50 p-2 sm:p-4 bg-black/95 backdrop-blur-xl flex flex-col'
+          : 'relative w-full max-w-full h-[450px] sm:h-[620px] rounded-2xl border border-rule bg-canvas overflow-hidden select-none shadow-inner'
       }`}
       style={{
         contain: 'paint',
@@ -287,12 +287,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
             height={canvasHeight} 
             className="absolute inset-0 pointer-events-none z-0"
           >
-            <defs>
-              <linearGradient id="activeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#2563EB" />
-                <stop offset="100%" stopColor="#10B981" />
-              </linearGradient>
-            </defs>
+            
 
             {topics.map(topic => {
               return topic.prerequisites.map(prereqId => {
@@ -323,11 +318,11 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
                 const isPrereqDone = topicStatuses[prereq.id] === 'completed';
                 const isCurrentActive = isTeacher || topicStatuses[topic.id] !== 'locked';
                 const strokeColor = isPrereqDone && isCurrentActive
-                  ? '#10B981'
+                  ? 'var(--color-emerald-500)'
                   : isTeacher
-                  ? '#6366F1'
+                  ? 'var(--color-accent)'
                   : isCurrentActive
-                  ? '#2563EB'
+                  ? 'var(--color-accent)'
                   : 'rgba(156, 163, 175, 0.35)';
 
                 return (
@@ -380,6 +375,13 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
                 className="z-10"
               >
                 <div
+                  role="button" tabIndex={isLocked?-1:0} aria-disabled={isLocked}
+                  onKeyDown={event=>{
+                    if(!isLocked && (event.key==='Enter'||event.key===' ')){
+                      event.preventDefault()
+                      onSelectTopic(topic)
+                    }
+                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (hasMovedRef.current) {
@@ -392,12 +394,12 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
                   }}
                   className={`skill-tree-node-card group relative flex flex-col w-64 p-3.5 rounded-2xl border transition-all duration-200 select-none ${
                     isCompleted
-                      ? 'bg-white dark:bg-[#181B21] border-emerald-500/50 shadow-md shadow-emerald-500/10 hover:border-emerald-500 hover:shadow-lg cursor-pointer'
+                      ? 'bg-white dark:bg-panel border-emerald-500/50 shadow-md shadow-emerald-500/10 hover:border-emerald-500 hover:shadow-lg cursor-pointer'
                       : isTeacher
-                      ? 'bg-white dark:bg-[#181B21] border-indigo-500/50 shadow-md shadow-indigo-500/10 hover:border-indigo-500 hover:scale-[1.02] cursor-pointer'
+                      ? 'bg-white dark:bg-panel border-blue-500/50 shadow-md shadow-blue-500/10 hover:border-blue-500 hover:scale-[1.02] cursor-pointer'
                       : isAvailable
-                      ? 'bg-white dark:bg-[#181B21] border-[#2563EB] shadow-lg shadow-blue-500/15 ring-2 ring-[#2563EB]/30 hover:scale-[1.02] cursor-pointer'
-                      : 'bg-gray-100/80 dark:bg-[#14161C]/80 border-gray-200 dark:border-gray-800/80 opacity-60 cursor-not-allowed'
+                      ? 'bg-white dark:bg-panel border-accent shadow-lg shadow-blue-500/15 ring-2 ring-accent/30 hover:scale-[1.02] cursor-pointer'
+                      : 'bg-gray-100/80 dark:bg-panel/80 border-gray-200 dark:border-gray-800/80 opacity-85 cursor-not-allowed'
                   }`}
                 >
                   {/* Exam badge glow */}
@@ -414,7 +416,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
                       isCompleted
                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
                         : isTeacher
-                        ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300'
+                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300'
                         : isAvailable
                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300'
                         : 'bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
@@ -429,12 +431,12 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
                           {grade && <span>{grade.score}/10</span>}
                         </div>
                       ) : isTeacher ? (
-                        <div className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
+                        <div className="flex items-center gap-1 text-blue-600 dark:text-blue-400 text-xs font-semibold">
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>Просмотр</span>
                         </div>
                       ) : isAvailable ? (
-                        <div className="flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA] text-xs font-semibold animate-pulse">
+                        <div className="flex items-center gap-1 text-accent text-xs font-semibold animate-pulse">
                           <Play className="w-3.5 h-3.5 fill-current" />
                           <span>Начать</span>
                         </div>
@@ -447,17 +449,17 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
                   {/* Title */}
                   <h4 className={`text-xs font-semibold line-clamp-2 leading-snug mb-2 ${
                     isCompleted || isAvailable || isTeacher
-                      ? 'text-[#111827] dark:text-[#F3F3EF]'
+                      ? 'text-ink'
                       : 'text-gray-500 dark:text-gray-500'
                   }`}>
                     {topic.title}
                   </h4>
 
                   {/* Footer Meta */}
-                  <div className="flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#8E95A2] pt-2 border-t border-gray-100 dark:border-gray-800/60 mt-auto">
+                  <div className="flex items-center justify-between text-[11px] text-muted pt-2 border-t border-gray-100 dark:border-gray-800/60 mt-auto">
                     <div className="flex items-center gap-1">
                       {topic.practicalWorkRef ? (
-                        <FlaskConical className="w-3 h-3 text-purple-500" />
+                        <FlaskConical className="w-3 h-3 text-blue-500" />
                       ) : (
                         <BookOpen className="w-3 h-3 text-blue-500" />
                       )}
@@ -474,7 +476,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
       </div>
 
       {/* Floating Canvas Controls (Quick-Jump pills + Pan Buttons + Zoom + Fullscreen) */}
-      <div className="absolute bottom-2.5 right-2.5 left-2.5 sm:left-auto flex flex-wrap items-center justify-between sm:justify-end gap-1.5 p-1.5 rounded-2xl bg-white/95 dark:bg-[#181B21]/95 backdrop-blur-md border border-[#E5E7EB] dark:border-[#262A32] shadow-xl z-20">
+      <div className="absolute bottom-2.5 right-2.5 left-2.5 sm:left-auto flex flex-wrap items-center justify-between sm:justify-end gap-1.5 p-1.5 rounded-2xl bg-white/95 dark:bg-panel/95 backdrop-blur-md border border-rule shadow-xl z-20">
         
         {/* Quick-Jump Navigation Pills for Fast Exploration */}
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
@@ -495,7 +497,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
               title={`Перейти к текущей теме: ${firstActiveTopic.title}`}
               className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40 active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              <Target className="w-3 h-3 text-[#2563EB]" />
+              <Target className="w-3 h-3 text-accent" />
               <span className="truncate max-w-[90px] xs:max-w-[120px]">{firstActiveTopic.code}</span>
             </button>
           )}
@@ -589,7 +591,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
             title={isExpanded ? 'Свернуть' : 'Развернуть на весь экран'}
-            className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950 active:scale-95 transition-all cursor-pointer"
+            className="p-1.5 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 active:scale-95 transition-all cursor-pointer"
           >
             {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -606,7 +608,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="pointer-events-auto sm:hidden px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold flex items-center gap-1 shadow-md active:scale-95 transition-all cursor-pointer"
+            className="pointer-events-auto sm:hidden px-2.5 py-1 rounded-xl bg-action hover:bg-action-hover text-white text-[10px] font-semibold flex items-center gap-1 shadow-md active:scale-95 transition-all cursor-pointer"
           >
             <Maximize2 className="w-3 h-3" />
             <span>На весь экран</span>
@@ -615,18 +617,18 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
       )}
 
       {/* Floating Legend Bar (Desktop) */}
-      <div className="absolute top-4 left-4 hidden sm:flex items-center gap-4 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#181B21]/90 backdrop-blur border border-[#E5E7EB] dark:border-[#262A32] text-[11px] shadow-sm z-20">
+      <div className="absolute top-4 left-4 hidden sm:flex items-center gap-4 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-panel/90 backdrop-blur border border-rule text-[11px] shadow-sm z-20">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span className="text-[#374151] dark:text-[#D1D5DB] font-medium">Пройдено</span>
+          <span className="text-ink font-medium">Пройдено</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] ring-2 ring-blue-300 dark:ring-blue-900"></span>
-          <span className="text-[#374151] dark:text-[#D1D5DB] font-medium">Доступно к сдаче</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-action ring-2 ring-blue-300 dark:ring-blue-900"></span>
+          <span className="text-ink font-medium">Доступно к сдаче</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-          <span className="text-[#6B7280] dark:text-[#9CA3AF]">Заблокировано</span>
+          <span className="text-muted">Заблокировано</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
