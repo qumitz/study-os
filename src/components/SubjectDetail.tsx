@@ -57,6 +57,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
       setViewMode(initialViewMode);
     }
   }, [initialViewMode]);
+  const [topicTab, setTopicTab] = useState<'synopsis' | 'test'>('synopsis');
   const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null);
   const [showFastForwardModal, setShowFastForwardModal] = useState<boolean>(false);
   const [fastForwardTopicId, setFastForwardTopicId] = useState<string | undefined>(undefined);
@@ -586,7 +587,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                         Оценка: {grade?.score}/10
                       </span>
                       <button
-                        onClick={() => setSelectedTopic(topic)}
+                        onClick={() => { setTopicTab('test'); setSelectedTopic(topic); }}
                         className="px-3 py-1.5 rounded-xl border border-gray-300 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
                       >
                         {isTeacherOrAdmin ? 'Просмотр вопросов' : 'Разбор'}
@@ -595,7 +596,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                   ) : (
                     <button
                       disabled={isLocked}
-                      onClick={() => setSelectedTopic(topic)}
+                      onClick={() => { setTopicTab('test'); setSelectedTopic(topic); }}
                       className={`px-5 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors ${
                         isTeacherOrAdmin
                           ? 'bg-action hover:bg-action-hover text-white'
@@ -616,9 +617,10 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
       {selectedTopic && (
         <TopicModal
           topic={selectedTopic}
+          initialTab={topicTab}
           isAdmin={currentUser.role === 'admin'}
           isTeacher={currentUser.role === 'teacher'}
-          onClose={() => setSelectedTopic(null)}
+          onClose={() => { setSelectedTopic(null); setTopicTab('synopsis'); }}
           onCompleteTopic={(topicId, score, answers, correctCount, totalQuestions) => {
             onUpdateProgress(topicId, score, answers, correctCount, totalQuestions);
           }}
@@ -630,6 +632,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
           savedGrade={progress.grades[selectedTopic.id]}
           onFastForward={(topicId) => {
             setSelectedTopic(null);
+            setTopicTab('synopsis');
             setFastForwardTopicId(topicId);
             setShowFastForwardModal(true);
           }}

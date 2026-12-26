@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react'
 import {RotateCcw} from 'lucide-react'
+import {GlassFolio} from './GlassFolio'
 
 const fonts = ['Prata','Lora','Manrope']
 const themes = ['dark','light','system']
@@ -43,11 +44,11 @@ export function Cover({controls=false}:{controls?:boolean}){
   const [play,replay]=useState(0)
   const [failed,fail]=useState(false)
   return <>
-    {!failed && <img alt="" key={cover+play} className={'optics-art '+cover} fetchPriority="high"
+    {cover==='glass' ? <GlassFolio key={'glass'+play}/> : !failed && <img alt="" key={cover+play} className={'optics-art '+cover} fetchPriority="high"
       src={import.meta.env.BASE_URL+cover+'.png'} onLoad={e=>e.currentTarget.classList.add('lit')} onError={()=>fail(true)}/>}
     {controls && <div className="cover-tools">
       {import.meta.env.DEV && <button onClick={()=>{fail(false);setCover(cover===covers[0]?covers[1]:covers[0])}} title="Предпросмотр другой обложки">Обложка № 0{cover==='glass'?1:2}</button>}
-      <button aria-label="Повторить анимацию" title="Повторить анимацию" onClick={()=>{fail(false);replay(play+1)}}><RotateCcw size={16}/></button>
+      <button aria-label="Повторить анимацию" title="Повторить анимацию" onClick={()=>{fail(false);replay(n=>n+1)}}><RotateCcw size={16}/></button>
     </div>}
   </>
 }

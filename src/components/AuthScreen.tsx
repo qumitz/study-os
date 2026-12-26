@@ -83,7 +83,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             return;
           }
 
-          const { user, error } = await signUpWithSupabase({
+          const { user, error, confirmationPending } = await signUpWithSupabase({
             email,
             password,
             name: name.trim(),
@@ -95,6 +95,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
           if (error) {
             setErrorMessage(error);
+          } else if (confirmationPending) {
+            setAuthMode('login');
+            setPassword('');
+            setSuccessMessage('Проверьте почту: если требуется подтверждение, откройте ссылку из письма. Затем войдите с паролем.');
           } else if (user) {
             setSuccessMessage('Аккаунт создан! Выберите учебное заведение...');
             setTimeout(() => {
@@ -199,6 +203,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               onClick={() => {
                 setAuthMode('login');
                 setErrorMessage(null);
+                setSuccessMessage(null);
               }}
               className={`py-2 rounded-lg transition-all cursor-pointer ${
                 authMode === 'login'
@@ -213,6 +218,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               onClick={() => {
                 setAuthMode('register');
                 setErrorMessage(null);
+                setSuccessMessage(null);
               }}
               className={`py-2 rounded-lg transition-all cursor-pointer ${
                 authMode === 'register'

@@ -20,6 +20,7 @@ import { SynopsisViewer } from './SynopsisViewer';
 
 interface TopicModalProps {
   topic: Topic | null;
+  initialTab?: 'synopsis' | 'test';
   onClose: () => void;
   onCompleteTopic: (
     topicId: string, 
@@ -38,6 +39,7 @@ interface TopicModalProps {
 
 export const TopicModal: React.FC<TopicModalProps> = ({
   topic,
+  initialTab = 'synopsis',
   onClose,
   onCompleteTopic,
   isCompleted,
@@ -50,7 +52,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
   if (!topic) return null;
 
   const isTeacherOrAdmin = isAdmin || isTeacher;
-  const [activeTab, setActiveTab] = useState<'synopsis' | 'test'>('synopsis');
+  const [activeTab, setActiveTab] = useState<'synopsis' | 'test'>(initialTab);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isTeacherPreviewMode, setIsTeacherPreviewMode] = useState(false);
   

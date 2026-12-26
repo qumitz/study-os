@@ -1,3 +1,4 @@
+import { journalCsv } from '../lib/journalCsv';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Users, 
@@ -584,6 +585,27 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     s.studentName.toLowerCase().includes(searchFilter.toLowerCase())
   );
 
+  const exportJournal = () => {
+    const dates = monthDays.map(day => day.fullDateStr);
+    const rows = [
+      ['Группа', activeGroup, 'Предмет', activeSubject.title],
+      ['Учащийся', ...dates, 'Средний за месяц', 'Средний по предмету'],
+      ...filteredStudents.map(student => {
+        const grades = getStudentDateGrades(student, activeSubject.id);
+        return [student.studentName, ...dates.map(date => grades[date] ?? ''),
+          calculateMonthAverage(student, activeSubject.id) || '', getSubjectAverage(student, activeSubject.id) || ''];
+      })
+    ];
+    const url = URL.createObjectURL(new Blob([journalCsv(rows)], {type: 'text/csv;charset=utf-8;'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = ['Ведомость', activeGroup, activeSubject.shortTitle || activeSubject.title, dates[0]?.slice(0, 7)].join('_').replace(/[<>:"/\\|?*]/g, '_') + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const activeSubjectAvgGroup = useMemo(() => {
     if (totalStudents === 0) return '—';
     const studentsWithGrades = students.filter(s => getSubjectAverage(s, activeSubject.id) > 0);
@@ -725,7 +747,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           )}
 
           <button
-            onClick={() => alert(`Ведомость группы ${activeGroup} по предмету "${activeSubject.title}" успешно сформирована в формате Excel/CSV!`)}
+            onClick={exportJournal}
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-raised text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors shadow-xs"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />

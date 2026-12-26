@@ -133,7 +133,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           }
 
           const safeRole: UserRole = (selectedRole === 'admin' && !isSuperAdminEmail(email, name)) ? 'student' : selectedRole;
-          const { user, error } = await signUpWithSupabase({
+          const { user, error, confirmationPending } = await signUpWithSupabase({
             email,
             password,
             name: name.trim(),
@@ -145,6 +145,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           if (error) {
             setErrorMessage(error);
+          } else if (confirmationPending) {
+            setAuthMode('login');
+            setPassword('');
+            setSuccessMessage('Проверьте почту: если требуется подтверждение, откройте ссылку из письма. Затем войдите с паролем.');
           } else if (user) {
             setSuccessMessage('Аккаунт создан! Выберите учреждение и группу...');
             setTimeout(() => {
@@ -248,7 +252,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="grid grid-cols-2 p-1 rounded-xl bg-gray-100 dark:bg-raised border border-gray-200/80 dark:border-gray-800 text-xs font-semibold">
           <button
             type="button"
-            onClick={() => { setAuthMode('login'); setErrorMessage(null); }}
+            onClick={() => { setAuthMode('login'); setErrorMessage(null); setSuccessMessage(null); }}
             className={`py-2 rounded-lg transition-all ${
               authMode === 'login'
                 ? 'bg-white dark:bg-raised text-ink dark:text-white shadow-xs'
@@ -259,7 +263,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => { setAuthMode('register'); setErrorMessage(null); }}
+            onClick={() => { setAuthMode('register'); setErrorMessage(null); setSuccessMessage(null); }}
             className={`py-2 rounded-lg transition-all ${
               authMode === 'register'
                 ? 'bg-white dark:bg-raised text-ink dark:text-white shadow-xs'

@@ -87,7 +87,7 @@ export interface SignUpData {
 /**
  * Register a new user with Supabase Auth & create their profile record
  */
-export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User | null; error: string | null }> {
+export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User | null; error: string | null; confirmationPending?: boolean }> {
   const client = getSupabaseClient();
   if (!client) {
     return { user: null, error: 'Supabase не настроен. Укажите URL и Anon Key в настройках.' };
@@ -123,6 +123,9 @@ export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User
     if (!authData.user) {
       return { user: null, error: 'Не удалось создать пользователя.' };
     }
+
+    // A user object without a session is not a signed-in account.
+    if (!authData.session) return { user: null, error: null, confirmationPending: true };
 
     if (!needsOnboarding && typeof window !== 'undefined') {
       localStorage.setItem(`study_os_onboarded_${authData.user.id}`, '1');

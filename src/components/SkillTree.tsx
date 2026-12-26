@@ -113,12 +113,6 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
     // Only primary mouse click or any touch
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch (_) {
-      // ignore
-    }
-
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (activePointersRef.current.size === 1) {
@@ -135,6 +129,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
       const pts = Array.from(activePointersRef.current.values());
       pinchStartDistRef.current = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       pinchStartScaleRef.current = scaleRef.current;
+      hasMovedRef.current = true;
       isDraggingRef.current = false;
       setIsDragging(false);
     }
@@ -148,8 +143,12 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
 
     if (activePointersRef.current.size === 1 && isDraggingRef.current) {
       const dist = Math.hypot(e.clientX - clickStartRef.current.x, e.clientY - clickStartRef.current.y);
-      if (dist > 6) {
-        hasMovedRef.current = true;
+      if (dist <= 6 && !hasMovedRef.current) return;
+      hasMovedRef.current = true;
+      // Capture only a real drag. Capturing on pointerdown redirected a
+      // regular click/tap from the topic card to its canvas parent.
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.setPointerCapture(e.pointerId);
       }
       const nextX = e.clientX - dragStartRef.current.x;
       const nextY = e.clientY - dragStartRef.current.y;
@@ -179,10 +178,7 @@ export const SkillTree: React.FC<SkillTreeProps> = ({
       isDraggingRef.current = false;
       setIsDragging(false);
       pinchStartDistRef.current = null;
-      // Retain hasMovedRef briefly so any trailing synthetic click is ignored
-      setTimeout(() => {
-        hasMovedRef.current = false;
-      }, 160);
+      // Keep suppressing a trailing click; the next pointerdown resets it.
     } else if (activePointersRef.current.size === 1) {
       // Revert from pinch back to 1-finger drag smoothly
       const remainingPt = Array.from(activePointersRef.current.values())[0];

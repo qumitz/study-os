@@ -1,3 +1,4 @@
+import {useRouteMotion} from './hooks/useRouteMotion'
 import {useAppearance} from './components/Optics'
 import React, { useState, useEffect, useMemo } from 'react';
 import { Sidebar, NavTab } from './components/Sidebar';
@@ -101,62 +102,52 @@ export default function App() {
     const client = getSupabaseClient();
     if (!client) return;
 
-    // Check active session on startup
-    client.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.user) {
-        const profile = await syncUserSession(session.user);
-        const assigned = getUserAssignedRole(profile.id, profile.email);
-        if (assigned) {
-          profile.role = assigned;
-        }
-        setCurrentUser(profile);
-        localStorage.setItem('study_os_user', JSON.stringify(profile));
-        if (profile.role === 'student') {
-          registerStudentInGroup(profile);
-        }
-        if (profile.role === 'admin' || isSuperAdminEmail(profile.email, profile.name)) {
-          setActiveTab((prev) => (prev === 'dashboard' ? 'admin' : prev));
-        } else if (profile.role === 'teacher') {
-          setActiveTab((prev) => (prev === 'dashboard' ? 'teacher' : prev));
-        }
-      } else {
-        const saved = localStorage.getItem('study_os_user');
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            if (parsed.id === 'usr-student-1') {
-              localStorage.removeItem('study_os_user');
-              setCurrentUser(defaultGuestUser);
-            }
-          } catch (e) {}
-        }
-      }
-    });
-
-    const { data: { subscription } } = client.auth.onAuthStateChange(async (event, session) => {
-      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session?.user) {
-        const profile = await syncUserSession(session.user);
-        const assigned = getUserAssignedRole(profile.id, profile.email);
-        if (assigned) {
-          profile.role = assigned;
-        }
-        setCurrentUser(profile);
-        localStorage.setItem('study_os_user', JSON.stringify(profile));
-        if (profile.role === 'student') {
-          registerStudentInGroup(profile);
-        }
-        if (profile.role === 'admin' || isSuperAdminEmail(profile.email, profile.name)) {
-          setActiveTab((prev) => (prev === 'dashboard' ? 'admin' : prev));
-        } else if (profile.role === 'teacher') {
-          setActiveTab((prev) => (prev === 'dashboard' ? 'teacher' : prev));
-        }
-      } else if (event === 'SIGNED_OUT') {
-        setCurrentUser(defaultGuestUser);
+    // Supabase holds its auth lock while dispatching these events. A profile
+    // query inside that callback would wait on the very same lock.
+    let generation = 0;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    let signedInId: string | undefined;
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        generation++;
+        clearTimeout(pending);
+        signedInId = undefined;
         localStorage.removeItem('study_os_user');
+        setCurrentUser(defaultGuestUser);
+        setInSubjectView(false);
+        setSearchQuery('');
+        setIsAuthOpen(false);
+        setIsMobileDrawerOpen(false);
+        return;
       }
+      if (!session?.user || !['INITIAL_SESSION', 'SIGNED_IN', 'USER_UPDATED'].includes(event)) return;
+      if (event === 'SIGNED_IN' && signedInId === session.user.id) return;
+      const user = session.user;
+      const firstForUser = signedInId !== user.id;
+      signedInId = user.id;
+      const version = ++generation;
+      clearTimeout(pending);
+      pending = setTimeout(async () => {
+        try {
+          const profile = await syncUserSession(user);
+          if (version !== generation) return;
+          const assigned = getUserAssignedRole(profile.id, profile.email);
+          if (assigned) profile.role = assigned;
+          setCurrentUser(profile);
+          localStorage.setItem('study_os_user', JSON.stringify(profile));
+          if (firstForUser && (profile.role === 'admin' || isSuperAdminEmail(profile.email, profile.name))) {
+            setActiveTab(prev => prev === 'dashboard' ? 'admin' : prev);
+          } else if (firstForUser && profile.role === 'teacher') {
+            setActiveTab(prev => prev === 'dashboard' ? 'teacher' : prev);
+          }
+        } catch {
+          if (version === generation) signedInId = undefined;
+        }
+      }, 0);
     });
-
     return () => {
+      generation++;
+      clearTimeout(pending);
       subscription.unsubscribe();
     };
   }, []);
@@ -352,6 +343,7 @@ export default function App() {
     }
     return 'dashboard';
   });
+  const routeMain = useRouteMotion(activeTab)
   const [inSubjectView, setInSubjectView] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -654,10 +646,13 @@ export default function App() {
   };
 
   // Subject switching
-  const handleSelectSubject = (subjectOrId: Subject | string) => {
+  const changeSubject = (subjectOrId: Subject | string) => {
     const id = typeof subjectOrId === 'string' ? subjectOrId : subjectOrId.id;
     setActiveSubjectId(id);
     localStorage.setItem('study_os_active_subject_id', id);
+  };
+  const handleSelectSubject = (subjectOrId: Subject | string) => {
+    changeSubject(subjectOrId);
     setInSubjectView(true);
     setActiveTab('subjects');
   };
@@ -716,6 +711,8 @@ export default function App() {
 
   // Authentication Login
   const handleLogin = (user: User) => {
+    setInSubjectView(false);
+    setSearchQuery('');
     setCurrentUser(user);
     localStorage.setItem('study_os_user', JSON.stringify(user));
     if (user.role === 'student') {
@@ -865,7 +862,7 @@ export default function App() {
           onLogout={handleLogout}
         />
 
-        <main key={activeTab} className="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full">
+        <main key={activeTab} ref={routeMain} className="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full">
           <React.Suspense fallback={<p className="p-6 text-muted" role="status">Загрузка раздела…</p>}>
           {activeTab === 'admin' && (isSuperAdminEmail(currentUser.email, currentUser.name) || currentUser.role === 'admin') ? (
             <AdminPanel
@@ -920,7 +917,7 @@ export default function App() {
                 progress={currentProgress}
                 currentUser={currentUser}
                 allSubjects={subjects}
-                onSelectSubject={handleSelectSubject}
+                onSelectSubject={changeSubject}
                 onBack={() => setActiveTab(currentUser.role === 'teacher' ? 'teacher' : currentUser.role === 'admin' ? 'admin' : 'dashboard')}
                 onUpdateProgress={handleUpdateProgress}
                 onSaveTopic={handleSaveTopic}
@@ -934,7 +931,7 @@ export default function App() {
                 progress={currentProgress}
                 currentUser={currentUser}
                 allSubjects={subjects}
-                onSelectSubject={handleSelectSubject}
+                onSelectSubject={changeSubject}
                 onBack={() => setActiveTab(currentUser.role === 'teacher' ? 'teacher' : currentUser.role === 'admin' ? 'admin' : 'dashboard')}
                 onUpdateProgress={handleUpdateProgress}
                 onSaveTopic={handleSaveTopic}
