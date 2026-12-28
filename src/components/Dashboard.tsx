@@ -1,3 +1,4 @@
+import {modules,planById,planUrl} from '../data/plan40'
 import {upcoming} from '../lib/upcoming'
 import React from 'react'
 import {ArrowUpRight, CalendarDays} from 'lucide-react'
@@ -25,6 +26,8 @@ export function Dashboard({subjects,allProgress,currentUser,schedule,onSelectSub
   },[])
   const events=upcoming(schedule,now)
   const rows=subjects.map(s=>({s,done:s.topics.filter(t=>allProgress[s.id]?.topicStatuses[t.id]==='completed').length}))
+  const [moduleName,setModuleName]=React.useState('')
+  const filtered=rows.filter(({s})=>!moduleName || (planById.get(s.id)?.module ?? 'Другие предметы')===moduleName)
   const done=rows.reduce((n,r)=>n+r.done,0)
   const total=subjects.reduce((n,s)=>n+s.topics.length,0)
   const labs=subjects.reduce((n,s)=>n+s.practicalWorks.length,0)
@@ -44,11 +47,20 @@ export function Dashboard({subjects,allProgress,currentUser,schedule,onSelectSub
     {currentUser.role==='admin'&&onOpenAdminPanel&&<section className="p-4 border border-rule rounded-xl bg-panel"><h2>Режим администратора платформы</h2><p>Управление учреждениями, группами, дисциплинами и расписанием</p><button className="px-4 py-2 rounded-lg bg-action text-white" onClick={onOpenAdminPanel}>Открыть управление сайтом</button></section>}
     <div className="overview-columns">
       <section><h2>Предметы</h2>
+        <div className="my-4 flex flex-wrap items-center gap-3 text-sm">
+          <select aria-label="Фильтр по модулю" value={moduleName} onChange={e=>setModuleName(e.target.value)}
+            className="min-w-0 w-full sm:w-auto sm:flex-1 max-w-full h-11 rounded-lg border border-rule bg-panel text-ink px-3">
+            <option value="">Все предметы ({rows.length})</option>
+            {[...modules,'Другие предметы'].map(name=><option key={name}>{name}</option>)}
+          </select>
+          <a className="text-accent underline underline-offset-4" href={planUrl} target="_blank" rel="noreferrer">План РИПО № 40 ↗</a>
+        </div>
+        {moduleName && <p role="status">{moduleName} · {filtered.length}</p>}
         {!rows.length && <p>Для этой группы ещё нет предметов.</p>}
-        {rows.map(({s,done})=>{
+        {filtered.map(({s,done})=>{
           const value=s.topics.length?Math.round(100*done/s.topics.length):0
           return <button className="discipline" key={s.id} onClick={()=>onSelectSubject(s)} title={s.title}>
-            <span>{s.shortTitle||s.title}<small>{s.teacher} · {s.totalHours} ч</small></span>
+            <span>{s.shortTitle||s.title}<small>{[s.teacher, s.id.startsWith('ripo-')?'Вводный курс':'',s.totalHours+' ч по плану'].filter(Boolean).join(' · ')}</small></span>
             <progress aria-label={s.title} max="100" value={value}/><span>{value}%</span>
             <small>{done} из {s.topics.length} тем · Практикум {s.practicalWorks.length}</small>
           </button>

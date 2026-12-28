@@ -302,7 +302,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                             Режим преподавателя: Полный обзор теста и эталонов
                           </span>
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-200/70 dark:bg-blue-900 text-blue-800 dark:text-blue-300">
-                            {test.questions.length} вопросов
+                            Вопросов {test.questions.length}
                           </span>
                         </div>
                         <span className="text-xs text-blue-700 dark:text-blue-300/80">
@@ -451,7 +451,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-muted max-w-md mx-auto">
-                    Оценка сохранена в электронном журнале преподавателя Селедцова А.И. для студента группы 37В. Следующая тема разблокирована на древе предметов!
+                    Сверьте ответы с пояснениями ниже. Вернуться к следующей теме можно на карте предмета.
                   </p>
 
                   {/* Review questions */}

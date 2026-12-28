@@ -344,7 +344,6 @@ export function applyGlobalCloudStateToLocal(state: GlobalCloudState): void {
 /**
  * Bootstrap global cloud state on app startup:
  * - Loads global config from Supabase
- * - Executes one-time global progress reset (syncV2ResetDone) if not yet performed
  * - Wipes local stale caches if progressResetEpoch increased
  * - Hydrates localStorage from cloud state
  */
@@ -356,17 +355,6 @@ export async function bootstrapCloudSync(): Promise<GlobalCloudState | null> {
     try {
       const cloudState = await fetchGlobalCloudState();
       if (!cloudState) return null;
-
-      // One-time clean reset after sync architecture fix
-      if (!cloudState.syncV2ResetDone) {
-        await resetAllUsersProgressInDb();
-        const refreshed = await fetchGlobalCloudState();
-        if (refreshed) {
-          applyGlobalCloudStateToLocal(refreshed);
-          return refreshed;
-        }
-        return cachedCloudState;
-      }
 
       // Check if admin triggered a progress reset since this browser last synced
       const cloudEpoch = Number(cloudState.progressResetEpoch || 0);

@@ -619,7 +619,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newSubjTitle, setNewSubjTitle] = useState('');
   const [newSubjCode, setNewSubjCode] = useState('');
   const [newSubjShortTitle, setNewSubjShortTitle] = useState('');
-  const [newSubjTeacher, setNewSubjTeacher] = useState('Селедцов Александр Игоревич');
+  const [newSubjTeacher, setNewSubjTeacher] = useState('');
   const [newSubjTotalHours, setNewSubjTotalHours] = useState(72);
   const [newSubjTheoryHours, setNewSubjTheoryHours] = useState(36);
   const [newSubjPracticeHours, setNewSubjPracticeHours] = useState(36);
@@ -638,7 +638,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setNewSubjTitle('');
     setNewSubjCode('');
     setNewSubjShortTitle('');
-    setNewSubjTeacher('Селедцов Александр Игоревич');
+    setNewSubjTeacher('');
     setNewSubjTotalHours(72);
     setNewSubjTheoryHours(36);
     setNewSubjPracticeHours(36);
@@ -933,7 +933,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [pairTime, setPairTime] = useState<string>('08:30 - 10:00');
   const [pairSubject, setPairSubject] = useState<string>(allSubjects[0]?.title || 'Основы информационной безопасности');
   const [pairRoom, setPairRoom] = useState<string>('Ауд. 312');
-  const [pairTeacher, setPairTeacher] = useState<string>('Селедцов Александр Игоревич');
+  const [pairTeacher, setPairTeacher] = useState<string>('');
   const [pairType, setPairType] = useState<string>('Лекция');
   const [pairGroup, setPairGroup] = useState<string>('37В');
   const [pairNotes, setPairNotes] = useState<string>('');
@@ -953,7 +953,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setPairTime('08:30 - 10:00');
     setPairSubject(allSubjects[0]?.title || 'Основы информационной безопасности');
     setPairRoom('Ауд. 312');
-    setPairTeacher(teachersList[0]?.name || 'Селедцов Александр Игоревич');
+    setPairTeacher('');
     setPairType('Лекция');
     setPairGroup(scopedCollegeGroups[0]?.name || collegeGroups[0]?.name || '37В');
     setPairNotes('');
@@ -2845,8 +2845,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="Селедцов А.И."
+                    placeholder="Можно указать позже"
                     value={newSubjTeacher}
                     onChange={e => setNewSubjTeacher(e.target.value)}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -3230,7 +3229,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-gray-50 dark:bg-panel border border-gray-200 dark:border-gray-800 text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   <datalist id="admin-teachers-datalist">
-                    <option value="Селедцов Александр Игоревич" />
                     {teachersList.map(t => (
                       <option key={t.id} value={t.name} />
                     ))}

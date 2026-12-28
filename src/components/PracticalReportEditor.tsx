@@ -43,6 +43,7 @@ interface PracticalReportEditorProps {
   work: PracticalWork;
   subjectId: string;
   subjectTitle: string;
+  teacher?: string;
   currentUser: User;
   onClose: () => void;
   onSubmitted?: () => void;
@@ -52,6 +53,7 @@ export const PracticalReportEditor: React.FC<PracticalReportEditorProps> = ({
   work,
   subjectId,
   subjectTitle,
+  teacher = '',
   currentUser,
   onClose,
   onSubmitted
@@ -81,6 +83,7 @@ export const PracticalReportEditor: React.FC<PracticalReportEditorProps> = ({
 
   // Generate standard College Title Block HTML
   const generateTitleBlockHtml = () => {
+    const text = (value:string) => value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return `
       <div style="text-align: center; margin-bottom: 2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1.5rem; font-family: 'Times New Roman', serif;">
         <p style="margin: 0; font-size: 11pt; text-transform: uppercase; font-weight: bold; color: #475569;">Министерство образования Республики Беларусь</p>
@@ -89,22 +92,22 @@ export const PracticalReportEditor: React.FC<PracticalReportEditorProps> = ({
         <div style="margin: 2rem 0 1.5rem;">
           <h2 style="margin: 0; font-size: 16pt; font-weight: bold; text-transform: uppercase;">ОТЧЁТ</h2>
           <p style="margin: 0.5rem 0 0; font-size: 12pt; font-weight: bold;">по практической работе № ${work.number}</p>
-          <p style="margin: 0.25rem 0 0; font-size: 12pt; font-style: italic;">«${work.title}»</p>
-          <p style="margin: 0.25rem 0 0; font-size: 11pt; color: #334155;">Дисциплина: ${subjectTitle}</p>
+          <p style="margin: 0.25rem 0 0; font-size: 12pt; font-style: italic;">«${text(work.title)}»</p>
+          <p style="margin: 0.25rem 0 0; font-size: 11pt; color: #334155;">Дисциплина: ${text(subjectTitle)}</p>
         </div>
         <div style="text-align: right; margin-top: 1.5rem; font-size: 11pt; line-height: 1.6;">
-          <p style="margin: 0;"><strong>Выполнил:</strong> учащийся группы ${currentUser.group || '37В'}</p>
-          <p style="margin: 0;">${currentUser.name || 'Студент'}</p>
+          <p style="margin: 0;"><strong>Выполнил:</strong> учащийся группы ${text(currentUser.group || '37В')}</p>
+          <p style="margin: 0;">${text(currentUser.name || 'Студент')}</p>
           <p style="margin: 0.5rem 0 0;"><strong>Проверил:</strong> преподаватель</p>
-          <p style="margin: 0;">Селедцов А.И.</p>
+          <p style="margin: 0;">${text(teacher) || '________________'}</p>
         </div>
       </div>
       <h3>1. Цель работы</h3>
-      <p>${work.goals || 'Изучить принципы и приобрести практические навыки выполнения работы.'}</p>
+      <p>${text(work.goals || 'Изучить принципы и приобрести практические навыки выполнения работы.')}</p>
       <h3>2. Задачи и ход выполнения</h3>
       <p>Опишите ход выполнения каждого пункта задания, прикрепите подтверждающие скриншоты и листинги конфигурации:</p>
       <ol>
-        ${work.tasks.map(t => `<li><strong>${t}</strong><br><p>[Опишите решение и прикрепите скриншот здесь]</p></li>`).join('')}
+        ${work.tasks.map(t => `<li><strong>${text(t)}</strong><br><p>[Опишите решение и прикрепите скриншот здесь]</p></li>`).join('')}
       </ol>
       <h3>3. Выводы</h3>
       <p>В ходе выполнения практической работы были освоены...</p>
@@ -590,7 +593,7 @@ console.log("Практическая работа выполнена");</code><
   const handleSubmitToTeacher = async () => {
     if (!editorRef.current) return;
     const confirmed = window.confirm(
-      'Отправить готовую работу преподавателю Селедцову А.И. на проверку?'
+      'Отправить готовую работу преподавателю на проверку?'
     );
     if (!confirmed) return;
 
@@ -1051,7 +1054,7 @@ console.log("Практическая работа выполнена");</code><
                 </div>
                 {submission.teacherFeedback && (
                   <p className="pt-1 text-emerald-800 dark:text-emerald-300 italic">
-                    Замечания преподавателя ({submission.gradedBy || 'Селедцов А.И.'}): «{submission.teacherFeedback}»
+                    Замечания преподавателя {submission.gradedBy && ' (' + submission.gradedBy + ')'}: «{submission.teacherFeedback}»
                   </p>
                 )}
               </div>

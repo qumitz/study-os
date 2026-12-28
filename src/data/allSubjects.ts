@@ -8,7 +8,7 @@ import { mobileSubject } from './mobileSubject';
 import { cadSubject } from './cadSubject';
 import { tsiSubject } from './tsiSubject';
 
-// Complete list of all 8 college subjects with extensive study notes & 10-question tests
+import {additionalSubjects} from './plan40';
 export const allSubjects: Subject[] = [
   securitySubject,
   microprocessorSubject,
@@ -17,7 +17,8 @@ export const allSubjects: Subject[] = [
   transmissionSubject,
   mobileSubject,
   cadSubject,
-  tsiSubject
+  tsiSubject,
+  ...additionalSubjects
 ];
 
 export const plannedSubjects: Subject[] = [];
