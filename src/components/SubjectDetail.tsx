@@ -1,3 +1,4 @@
+import {planById} from '../data/plan40';
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   ArrowLeft, 
@@ -84,6 +85,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
   }, []);
 
   // Compute progress statistics
+  const planEntry = planById.get(subject.id);
   const isTeacherOrAdmin = currentUser.role === 'teacher' || currentUser.role === 'admin';
   const totalTopics = subject.topics.length;
   const completedTopicsCount = subject.topics.filter(
@@ -129,7 +131,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
         </div>
 
         <span className="text-[11px] sm:text-xs text-muted truncate">
-          План: {subject.totalHours} ч. ({subject.theoryHours} теор. / {subject.practiceHours} практ.)
+          План {subject.totalHours} ч{!subject.id.startsWith('ripo-') && ` · ${subject.theoryHours} теор. / ${subject.practiceHours} практ.`}
         </span>
       </div>
 
@@ -149,7 +151,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
               </span>
             </div>
             <p className="text-[11px] sm:text-sm text-muted mt-0.5 break-words line-clamp-2">
-              {subject.department} • Преподаватель: <strong className="text-ink font-semibold">{subject.teacher}</strong>
+              {subject.department}{subject.teacher && <> · Преподаватель <strong className="text-ink font-semibold">{subject.teacher}</strong></>}
             </p>
           </div>
         </div>
@@ -172,6 +174,10 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
         </div>
       </div>
 
+      {planEntry && <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm text-muted">
+        <span>{subject.id.startsWith('ripo-') ? 'Вводный курс Study OS · тем '+subject.topics.length+' · задания для отчёта' : planEntry.module}</span>
+        <a className="text-accent underline underline-offset-4" href={planEntry.source} target="_blank" rel="noreferrer">Программа РИПО · {planEntry.hours} ч ↗</a>
+      </div>}
       {/* View Switcher Tabs (Tree, List, Practicals, Tests) */}
       <div className="mode-tabs flex items-center gap-1.5 border-b border-rule pb-1 overflow-x-auto no-scrollbar">
 
@@ -575,7 +581,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
                       {test.title}
                     </h3>
                     <span className="text-xs text-muted mt-0.5">
-                      {test.questions.length} вопросов • Время: {test.durationMinutes} мин • {isTeacherOrAdmin ? 'Режим учителя (просмотр ответов)' : '1 попытка'}
+                      Вопросов {test.questions.length} • Время: {test.durationMinutes} мин • {isTeacherOrAdmin ? 'Режим учителя (просмотр ответов)' : '1 попытка'}
                     </span>
                   </div>
                 </div>
@@ -654,6 +660,7 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
           work={activePracticalForEditor}
           subjectId={subject.id}
           subjectTitle={subject.title}
+          teacher={subject.teacher}
           currentUser={currentUser}
           onClose={() => setActivePracticalForEditor(null)}
           onSubmitted={() => {

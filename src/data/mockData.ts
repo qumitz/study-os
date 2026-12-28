@@ -1,3 +1,4 @@
+import {additionalSubjects} from './plan40';
 import { CollegeGroup, Institution, StudentGradeRecord, User } from '../types';
 
 export const DEFAULT_INSTITUTION_ID = 'inst-lida-college';
@@ -18,7 +19,7 @@ export const availableGroups: CollegeGroup[] = [
     name: '37В',
     course: 3,
     specialty: 'ПОИТ / ТЭСВТ (Лидский колледж)',
-    subjectIds: ['secbasics', 'pms', 'tesvt', 'network', 'pspi', 'mobile', 'cad', 'tsi'],
+    subjectIds: ['secbasics', 'pms', 'tesvt', 'network', 'pspi', 'mobile', 'cad', 'tsi', ...additionalSubjects.map(s => s.id)],
     institutionId: DEFAULT_INSTITUTION_ID
   }
 ];

@@ -127,7 +127,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [formType, setFormType] = useState<string>('Лекция');
   const [formTime, setFormTime] = useState<string>('08:30 - 10:00');
   const [formRoom, setFormRoom] = useState<string>('Ауд. 312');
-  const [formTeacher, setFormTeacher] = useState<string>('Селедцов Александр Игоревич');
+  const [formTeacher, setFormTeacher] = useState<string>('');
   const [formColorId, setFormColorId] = useState<string>('blue');
   const [formNotes, setFormNotes] = useState<string>('');
 
@@ -207,7 +207,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     setFormType('Лекция');
     setFormTime('08:30 - 10:00');
     setFormRoom('Ауд. 312');
-    setFormTeacher('Селедцов Александр Игоревич');
+    setFormTeacher('');
     setFormColorId('blue');
     setFormNotes('');
     setIsModalOpen(true);
@@ -221,7 +221,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     setFormType(item.type);
     setFormTime(item.time);
     setFormRoom(item.room);
-    setFormTeacher(item.teacher || 'Селедцов Александр Игоревич');
+    setFormTeacher(item.teacher || '');
     const matchedColor = COLOR_THEMES.find(c => item.color?.includes(c.border))?.id || 'blue';
     setFormColorId(matchedColor);
     setFormNotes(item.notes || '');
@@ -863,7 +863,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     type="text"
                     value={formTeacher}
                     onChange={(e) => setFormTeacher(e.target.value)}
-                    placeholder="Селедцов Александр Игоревич"
+                    placeholder="Можно указать позже"
                     className="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-raised text-base sm:text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>

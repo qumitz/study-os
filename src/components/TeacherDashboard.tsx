@@ -559,7 +559,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       activeReviewSubmission.id,
       grade,
       feedback,
-      activeSubject.teacher || 'Селедцов Александр Игоревич'
+      activeSubject.teacher || ''
     );
 
     if (graded && syncGradeToJournalDate) {
@@ -577,7 +577,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     requestRevisionPracticalSubmission(
       activeReviewSubmission.id,
       feedback,
-      activeSubject.teacher || 'Селедцов Александр Игоревич'
+      activeSubject.teacher || ''
     );
     setSubmissionsVersion(v => v + 1);
     setActiveReviewSubmission(null);
