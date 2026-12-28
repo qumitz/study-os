@@ -19,7 +19,6 @@ import {
   signUpWithSupabase, 
   signInWithGoogleOAuth,
   signInWithAppleOAuth,
-  isSuperAdminEmail
 } from '../lib/supabase';
 
 interface AuthScreenProps {
@@ -115,15 +114,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }
 
     // Local offline login fallback -> sends new user to Institution & Group selection
-    const isAdmin = isSuperAdminEmail(email, name);
     const localUser: User = {
       id: 'usr-' + Date.now(),
       name: name.trim() || email.split('@')[0] || 'Пользователь',
       email: email,
-      role: isAdmin ? 'admin' : selectedRole,
-      group: isAdmin ? '37В' : (selectedRole === 'teacher' ? 'Все группы' : ''),
+      role: selectedRole,
+      group: (selectedRole === 'teacher' ? 'Все группы' : ''),
       course: selectedRole === 'teacher' ? 0 : 3,
-      needsOnboarding: !isAdmin && authMode === 'register'
+      needsOnboarding: authMode === 'register'
     };
 
     onLogin(localUser);
@@ -339,51 +337,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </div>
 
             </>}
-            {/* Register specifics: Role & Group */}
-            {authMode === 'register' && (
-              <div className="space-y-3 pt-1">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block">
-                    Роль в колледже:
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole('student')}
-                      className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        selectedRole === 'student'
-                          ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/20'
-                          : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
-                      }`}
-                    >
-                      <GraduationCap className="w-3.5 h-3.5" />
-                      <span>Студент</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole('teacher')}
-                      className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        selectedRole === 'teacher'
-                          ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/20'
-                          : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
-                      }`}
-                    >
-                      <Users className="w-3.5 h-3.5" />
-                      <span>Преподаватель</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 flex items-start gap-2.5">
-                  <GraduationCap className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-blue-800/90 dark:text-blue-200/90 leading-relaxed">
-                    {selectedRole === 'student'
-                      ? 'Сразу после регистрации вы выберете своё учебное заведение и группу (если для группы задан пароль — понадобится ввести его).'
-                      : 'Сразу после регистрации вы выберете учебное заведение для работы с журналами и курсами.'}
-                  </p>
-                </div>
-              </div>
-            )}
+            {authMode === 'register' && <p className="text-sm text-muted">
+              После регистрации выберите группу. Доступ преподавателя назначает администратор.
+            </p>}
 
             {/* Submit */}
             <button

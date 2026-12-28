@@ -12,7 +12,6 @@ import {
   FileText
 } from 'lucide-react';
 import { User } from '../types';
-import { isSuperAdminEmail } from '../lib/supabase';
 import { getInstitutionById } from '../lib/groupRegistry';
 
 export type NavTab = 'dashboard' | 'subjects' | 'schedule' | 'tasks' | 'tests' | 'labs' | 'achievements' | 'settings' | 'teacher' | 'admin';
@@ -32,7 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   groupName = '37В',
   course = 3
 }) => {
-  const isAdmin = currentUser?.role === 'admin' || isSuperAdminEmail(currentUser?.email, currentUser?.name);
+  const isAdmin = currentUser?.role === 'admin';
   const isAdminMode = currentUser?.role === 'admin';
 
   const navItems = isAdminMode

@@ -107,6 +107,7 @@ export interface CollegeGroup {
   subjectIds: string[];
   institutionId?: string;
   accessPassword?: string;
+  requiresPassword?: boolean;
 }
 
 export interface TeacherRecord {

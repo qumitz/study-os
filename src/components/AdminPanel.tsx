@@ -44,7 +44,6 @@ import {
   createTeacherProfileInDb,
   updateUserRoleInDb,
   updateUserGroupInDb,
-  isSuperAdminEmail 
 } from '../lib/supabase';
 import { 
   getRegisteredStudentsForGroup, 
@@ -437,7 +436,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             const assignedRole = getUserAssignedRole(p.id, p.email);
             mergedMap.set(p.id, {
               ...p,
-              role: assignedRole || p.role
+              role: p.role
             });
           }
         });
@@ -448,7 +447,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         const assignedRole = getUserAssignedRole(currentUser.id, currentUser.email);
         mergedMap.set(currentUser.id, {
           ...currentUser,
-          role: assignedRole || currentUser.role
+          role: currentUser.role
         });
       }
 
@@ -461,26 +460,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleRoleChange = async (targetUser: User, newRole: UserRole) => {
-    // 1. Update in local users state
+    const res = await updateUserRoleInDb(targetUser.id, newRole);
+    if (!res.success) return showToast(res.error || 'Роль не изменена', 'error');
     setUsersList(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: newRole } : u));
-
-    // 2. Persist in assigned roles storage (both by id and email)
-    saveUserRole(targetUser.id, newRole, targetUser.email);
-
-    // 3. If it's the active currentUser, sync localStorage
-    if (targetUser.id === currentUser.id || (currentUser.email && targetUser.email?.toLowerCase() === currentUser.email.toLowerCase())) {
-      const updatedUser = { ...currentUser, role: newRole };
-      localStorage.setItem('study_os_user', JSON.stringify(updatedUser));
-    }
-
-    // 4. Update in Supabase
-    if (hasSupabase && !targetUser.id.startsWith('usr-guest-')) {
-      const res = await updateUserRoleInDb(targetUser.id, newRole, targetUser.email);
-      if (!res.success && res.error) {
-        console.warn('Supabase role update warning:', res.error);
-      }
-    }
-
     const roleName = newRole === 'admin' ? 'Администратор' : newRole === 'teacher' ? 'Преподаватель' : 'Студент';
     showToast(`Пользователю ${targetUser.name} назначена роль: ${roleName}`, 'success');
   };
@@ -1437,7 +1419,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 {/* Mobile Cards List (< md screens) */}
                 <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-800">
                   {filteredUsers.map(user => {
-                    const isSelf = user.id === currentUser.id || isSuperAdminEmail(user.email, user.name);
+                    const isSelf = user.id === currentUser.id;
                     return (
                       <div key={user.id} className="p-4 space-y-3">
                         <div className="flex items-start justify-between gap-3">
@@ -1553,7 +1535,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                       {filteredUsers.map(user => {
-                        const isSelf = user.id === currentUser.id || isSuperAdminEmail(user.email, user.name);
+                        const isSelf = user.id === currentUser.id;
                         return (
                           <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-panel/40 transition-colors">
                             <td className="py-3 px-4">

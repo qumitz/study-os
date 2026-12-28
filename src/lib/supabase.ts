@@ -94,11 +94,10 @@ export async function signUpWithSupabase(data: SignUpData): Promise<{ user: User
   }
 
   try {
-    const isAdmin = isSuperAdminEmail(data.email, data.name);
-    const safeRole: UserRole = isAdmin ? 'admin' : (data.role === 'admin' ? 'student' : data.role);
-    const needsOnboarding = !isAdmin && data.needsOnboarding !== false;
-    const safeGroup: string = safeRole === 'teacher' ? 'Все группы' : (needsOnboarding ? (data.group || '') : (data.group || '37В'));
-    const safeCourse: number = safeRole === 'teacher' ? 0 : (data.course || 3);
+    const safeRole: UserRole = 'student';
+    const needsOnboarding = true;
+    const safeGroup = '';
+    const safeCourse: number = (data.course || 3);
 
     const { data: authData, error: authError } = await client.auth.signUp({
       email: data.email,
@@ -176,20 +175,19 @@ export async function signInWithSupabase(email: string, password: string): Promi
     }
 
     const meta = authData.user.user_metadata || {};
-    const isAdmin = isSuperAdminEmail(authData.user.email || email, meta.name);
     const isLocallyOnboarded = typeof window !== 'undefined' && localStorage.getItem(`study_os_onboarded_${authData.user.id}`) === '1';
-    const isOnboarded = isAdmin || meta.onboarded === true || isLocallyOnboarded;
+    const isOnboarded = meta.onboarded === true || isLocallyOnboarded;
 
     // Fetch profile from database
     const profile = await fetchProfile(authData.user.id);
     if (profile) {
-      const effectiveIsAdmin = isAdmin || profile.role === 'admin';
+      const effectiveIsAdmin = profile.role !== 'student';
       return {
         user: {
           ...profile,
           institutionId: meta.institution_id || profile.institutionId || '',
           institutionName: meta.institution_name || profile.institutionName || '',
-          needsOnboarding: effectiveIsAdmin ? false : !isOnboarded
+          needsOnboarding: effectiveIsAdmin ? false : !isOnboarded || !profile.group
         },
         error: null
       };
@@ -200,8 +198,8 @@ export async function signInWithSupabase(email: string, password: string): Promi
       id: authData.user.id,
       email: authData.user.email || email,
       name: meta.name || authData.user.email?.split('@')[0] || 'Пользователь',
-      role: isAdmin ? 'admin' : ((meta.role as UserRole) || 'student'),
-      group: meta.group_name ?? (isAdmin ? '37В' : ''),
+      role: 'student',
+      group: meta.group_name ?? (''),
       course: meta.course || 3,
       institutionId: meta.institution_id || '',
       institutionName: meta.institution_name || '',
@@ -290,38 +288,9 @@ export async function signOutFromSupabase(): Promise<void> {
    PROFILES DATABASE APIS
    ========================================================================= */
 
-export const ADMIN_ACCESS_KEY = 'STUDY-OS-ADMIN-2026';
-
-export const TRUSTED_ADMIN_EMAILS: string[] = [
-  'den.krivencheko@gmail.com',
-  'den.krivenchenko@gmail.com',
-  'admin@studyos.by'
-];
-
-/**
- * Check if the user is a designated platform administrator
- */
-export function isSuperAdminEmail(email?: string, name?: string): boolean {
-  if (!email && !name) return false;
-  const cleanEmail = (email || '').toLowerCase().trim();
-  const cleanName = (name || '').toLowerCase().trim();
-
-  if (TRUSTED_ADMIN_EMAILS.some(trusted => trusted.toLowerCase() === cleanEmail)) {
-    return true;
-  }
-
-  // Check dynamically configured admin emails from environment variables (e.g. VITE_ADMIN_EMAILS)
-  try {
-    const envAdmins = ((import.meta as any).env?.VITE_ADMIN_EMAILS || '')
-      .split(',')
-      .map((s: string) => s.trim().toLowerCase())
-      .filter(Boolean);
-    if (envAdmins.includes(cleanEmail)) {
-      return true;
-    }
-  } catch {}
-
-  return cleanName.includes('кривенченко');
+// Only a server-verified profile grants a staff role.
+function profileRole(row: {staff_verified?: boolean; role: UserRole}): UserRole {
+  return row.staff_verified === true ? row.role : 'student';
 }
 
 export async function fetchProfile(userId: string): Promise<User | null> {
@@ -337,15 +306,14 @@ export async function fetchProfile(userId: string): Promise<User | null> {
 
     if (error || !data) return null;
 
-    const isAdmin = isSuperAdminEmail(data.email, data.name);
-    const role: UserRole = isAdmin ? 'admin' : (data.role as UserRole);
+    const role = profileRole(data);
 
     return {
       id: data.id,
       name: data.name,
       email: data.email,
       role: role,
-      group: data.group_name || '37В',
+      group: data.group_name ?? '',
       course: data.course || 3,
       avatar: data.avatar_url
     };
@@ -359,22 +327,10 @@ export async function upsertProfile(user: User): Promise<boolean> {
   const client = getSupabaseClient();
   if (!client) return false;
 
-  const isAdmin = isSuperAdminEmail(user.email, user.name);
-  const effectiveRole = isAdmin ? 'admin' : user.role;
-
   try {
-    const { error } = await client
-      .from('profiles')
-      .upsert({
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: effectiveRole,
-        group_name: user.group,
-        course: user.course,
-        avatar_url: user.avatar || null,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' });
+    const { error } = await client.from('profiles').update({
+      name: user.name, avatar_url: user.avatar || null, updated_at: new Date().toISOString()
+    }).eq('id',user.id).select('id').single();
 
     if (error) {
       console.warn('Error saving profile to Supabase:', error.message);
@@ -394,18 +350,17 @@ export async function syncUserSession(sessionUser: SupabaseAuthUser): Promise<Us
   const meta = sessionUser.user_metadata || {};
   const fullName = meta.full_name || meta.name || sessionUser.email?.split('@')[0] || '';
   const avatar = meta.avatar_url || meta.picture || undefined;
-  const isAdmin = isSuperAdminEmail(sessionUser.email, fullName);
   const isLocallyOnboarded = typeof window !== 'undefined' && localStorage.getItem(`study_os_onboarded_${sessionUser.id}`) === '1';
-  const isOnboarded = isAdmin || meta.onboarded === true || isLocallyOnboarded;
+  const isOnboarded = meta.onboarded === true || isLocallyOnboarded;
 
   const existing = await fetchProfile(sessionUser.id);
   if (existing) {
-    const effectiveIsAdmin = isAdmin || existing.role === 'admin';
+    const effectiveIsAdmin = existing.role !== 'student';
     return {
       ...existing,
       institutionId: meta.institution_id || existing.institutionId || '',
       institutionName: meta.institution_name || existing.institutionName || '',
-      needsOnboarding: effectiveIsAdmin ? false : !isOnboarded
+      needsOnboarding: effectiveIsAdmin ? false : !isOnboarded || !existing.group
     };
   }
 
@@ -413,9 +368,9 @@ export async function syncUserSession(sessionUser: SupabaseAuthUser): Promise<Us
   const newUser: User = {
     id: sessionUser.id,
     email: sessionUser.email || '',
-    name: fullName || (isAdmin ? 'Кривенченко Денис Дмитриевич' : ''),
-    role: isAdmin ? 'admin' : ((meta.role as UserRole) || 'student'),
-    group: isAdmin ? '37В' : (meta.group_name || ''),
+    name: fullName || (''),
+    role: 'student',
+    group: (meta.group_name || ''),
     course: meta.course || 3,
     institutionId: meta.institution_id || '',
     institutionName: meta.institution_name || '',
@@ -430,31 +385,21 @@ export async function syncUserSession(sessionUser: SupabaseAuthUser): Promise<Us
 /**
  * Persist completed institution & group selection to Supabase Auth user_metadata and profiles
  */
-export async function completeOnboardingInSupabase(user: User): Promise<void> {
-  if (typeof window !== 'undefined' && user.id) {
-    localStorage.setItem(`study_os_onboarded_${user.id}`, '1');
-  }
-
+export async function completeOnboardingInSupabase(user: User, password = ''): Promise<void> {
   const client = getSupabaseClient();
-  if (!client || !user.id) return;
-
-  try {
-    await client.auth.updateUser({
-      data: {
-        onboarded: true,
-        name: user.name,
-        role: user.role,
-        group_name: user.group,
-        course: user.course,
-        institution_id: user.institutionId || '',
-        institution_name: user.institutionName || ''
-      }
-    });
-  } catch (e) {
-    console.warn('Could not update auth user metadata during onboarding:', e);
+  if (!client || !user.id) throw new Error('Войдите в аккаунт повторно.');
+  if (user.role === 'student') {
+    const { error } = await client.rpc('study_join', {group_label:user.group, passphrase:password});
+    if (error) throw new Error(error.code === '42501' ? 'Проверьте группу и пароль.' :
+      'Не удалось подключиться к группе. Проверьте соединение и версию схемы Supabase.');
   }
-
-  await upsertProfile(user);
+  if (!await upsertProfile(user)) throw new Error('Не удалось обновить профиль.');
+  const {error} = await client.auth.updateUser({data:{
+    onboarded:true, name:user.name, institution_id:user.institutionId || '',
+    institution_name:user.institutionName || ''
+  }});
+  if (error) throw new Error('Не удалось завершить настройку аккаунта.');
+  localStorage.setItem(`study_os_onboarded_${user.id}`, '1');
 }
 
 /**
@@ -700,7 +645,7 @@ export async function fetchGroupStudentsFromDb(groupName: string, subjectId: str
             if (sId === 'secbasics') {
               topicGrades[tId] = score;
             }
-            subjectGrades[sId][tId] = score;
+            if (!(tId in subjectGrades[sId])) subjectGrades[sId][tId] = score;
           }
         });
 
@@ -1091,12 +1036,11 @@ export async function fetchAllProfilesFromDb(): Promise<User[]> {
     if (error || !data) return [];
 
     return data.map((d: any) => {
-      const isAdmin = isSuperAdminEmail(d.email, d.name);
       return {
         id: d.id,
         name: d.name,
         email: d.email,
-        role: isAdmin ? 'admin' : ((d.role as UserRole) || 'student'),
+        role: profileRole(d),
         group: d.group_name || '37В',
         course: d.course || 3,
         avatar: d.avatar_url
@@ -1124,61 +1068,10 @@ export async function deleteProfileFromDb(userId: string, userEmail?: string): P
     return { success: false, error: 'Supabase не подключен' };
   }
 
-  try {
-    // 1. If userId is a valid UUID, attempt deletion by ID
-    if (isValidUuid(userId)) {
-      // 1a. Try RPC delete first (if admin function is created in Supabase)
-      try {
-        const { data: rpcData, error: rpcError } = await client.rpc('delete_user_by_admin', { target_user_id: userId });
-        if (!rpcError && (rpcData as any)?.success !== false) {
-          return { success: true, error: null };
-        }
-      } catch {
-        // Ignore RPC failure and fallback to direct table deletion
-      }
-
-      // 1b. Delete associated student progress
-      await client
-        .from('student_progress')
-        .delete()
-        .eq('user_id', userId);
-
-      // 1c. Delete profile record
-      const { error } = await client
-        .from('profiles')
-        .delete()
-        .eq('id', userId);
-
-      if (error) {
-        console.warn('Error deleting profile from Supabase by id:', error.message);
-      }
-    }
-
-    // 2. Also delete by email if email is provided (handles non-UUID local IDs or duplicate accounts)
-    if (userEmail && userEmail.trim()) {
-      const normalizedEmail = userEmail.trim().toLowerCase();
-      try {
-        const { data: matchingProfiles } = await client
-          .from('profiles')
-          .select('id')
-          .ilike('email', normalizedEmail);
-
-        if (matchingProfiles && matchingProfiles.length > 0) {
-          for (const mp of matchingProfiles) {
-            await client.from('student_progress').delete().eq('user_id', mp.id);
-            await client.from('profiles').delete().eq('id', mp.id);
-          }
-        }
-      } catch (emailErr) {
-        console.warn('Error deleting profile by email from Supabase:', emailErr);
-      }
-    }
-
-    return { success: true, error: null };
-  } catch (err: any) {
-    console.error('Exception deleting profile:', err);
-    return { success: false, error: err.message || 'Ошибка удаления' };
-  }
+  if (!isValidUuid(userId)) return {success:false,error:'Выберите зарегистрированного пользователя.'};
+  const {data,error} = await client.rpc('delete_user_by_admin', {target_user_id:userId});
+  return data?.success === true && !error ? {success:true,error:null}
+    : {success:false,error:error?.message || 'Изменение не подтверждено сервером.'};
 }
 
 /**
@@ -1232,63 +1125,10 @@ export async function updateUserRoleInDb(userId: string, newRole: UserRole, user
     return { success: false, error: 'Supabase не настроен' };
   }
 
-  try {
-    let updatedAny = false;
-
-    // 1. If valid UUID, attempt update by ID
-    if (isValidUuid(userId)) {
-      // 1a. Try RPC function if configured
-      try {
-        const { data: rpcData, error: rpcErr } = await client.rpc('update_user_role_by_admin', {
-          target_user_id: userId,
-          new_role: newRole
-        });
-        if (!rpcErr && (rpcData as any)?.success !== false) {
-          return { success: true, error: null };
-        }
-      } catch {
-        // Fallback to table update
-      }
-
-      // 1b. Direct table update by id
-      const { error: idError, count } = await client
-        .from('profiles')
-        .update({ 
-          role: newRole, 
-          updated_at: new Date().toISOString() 
-        }, { count: 'exact' })
-        .eq('id', userId);
-
-      if (!idError && count && count > 0) {
-        updatedAny = true;
-      } else if (idError) {
-        console.warn('Failed to update user role by id in Supabase:', idError.message);
-      }
-    }
-
-    // 2. Also attempt update by email if provided
-    if (userEmail && userEmail.trim()) {
-      const normalizedEmail = userEmail.trim().toLowerCase();
-      const { error: emailError, count } = await client
-        .from('profiles')
-        .update({ 
-          role: newRole, 
-          updated_at: new Date().toISOString() 
-        }, { count: 'exact' })
-        .ilike('email', normalizedEmail);
-
-      if (!emailError && count && count > 0) {
-        updatedAny = true;
-      } else if (emailError) {
-        console.warn('Failed to update user role by email in Supabase:', emailError.message);
-      }
-    }
-
-    return { success: true, error: null };
-  } catch (err: any) {
-    console.error('Exception updating user role:', err);
-    return { success: false, error: err.message || 'Ошибка обновления роли' };
-  }
+  if (!isValidUuid(userId)) return {success:false,error:'Выберите зарегистрированного пользователя.'};
+  const {data,error} = await client.rpc('update_user_role_by_admin', {target_user_id:userId, new_role:newRole});
+  return data?.success === true && !error ? {success:true,error:null}
+    : {success:false,error:error?.message || 'Изменение не подтверждено сервером.'};
 }
 
 /**
@@ -1300,52 +1140,18 @@ export async function updateUserGroupInDb(userId: string, newGroup: string, cour
     return { success: false, error: 'Supabase не настроен' };
   }
 
-  try {
-    if (isValidUuid(userId)) {
-      const { error } = await client
-        .from('profiles')
-        .update({ 
-          group_name: newGroup, 
-          course, 
-          updated_at: new Date().toISOString() 
-        })
-        .eq('id', userId);
-
-      if (error) {
-        console.warn('Failed to update user group by id in Supabase:', error.message);
-      }
-    }
-
-    if (userEmail && userEmail.trim()) {
-      const normalizedEmail = userEmail.trim().toLowerCase();
-      const { error: emailError } = await client
-        .from('profiles')
-        .update({ 
-          group_name: newGroup, 
-          course, 
-          updated_at: new Date().toISOString() 
-        })
-        .ilike('email', normalizedEmail);
-
-      if (emailError) {
-        console.warn('Failed to update user group by email in Supabase:', emailError.message);
-      }
-    }
-
-    return { success: true, error: null };
-  } catch (err: any) {
-    console.error('Exception updating user group:', err);
-    return { success: false, error: err.message || 'Ошибка обновления группы' };
-  }
+  if (!isValidUuid(userId)) return {success:false,error:'Выберите зарегистрированного пользователя.'};
+  const {data,error} = await client.rpc('study_move', {target_user_id:userId, new_group:newGroup, new_course:course});
+  return data?.success === true && !error ? {success:true,error:null}
+    : {success:false,error:error?.message || 'Изменение не подтверждено сервером.'};
 }
-
 
 /* =========================================================================
    PRACTICAL WORKS CLOUD SYNCHRONIZATION
    ========================================================================= */
 
 /**
- * Sync a practical submission to Supabase (dual-target: practical_submissions table & student_progress)
+ * Sync a practical submission to Supabase (practical_submissions only)
  */
 export async function syncPracticalSubmissionToDb(submission: PracticalSubmission): Promise<boolean> {
   const client = getSupabaseClient();
@@ -1395,58 +1201,6 @@ export async function syncPracticalSubmissionToDb(submission: PracticalSubmissio
     }
   } catch {
     // Table might not exist yet in Supabase schema
-  }
-
-  // 3. Fallback/Dual storage inside 'student_progress' (guaranteed to exist in DB)
-  if (isValidUuid(targetUserId)) {
-    try {
-      const { data: existingRow } = await client
-        .from('student_progress')
-        .select('topic_statuses, grades')
-        .eq('user_id', targetUserId)
-        .eq('subject_id', submission.subjectId)
-        .maybeSingle();
-
-      const existingStatuses = (existingRow?.topic_statuses as Record<string, any>) || {};
-      const existingGrades = (existingRow?.grades as Record<string, any>) || {};
-      const existingPracticals = (existingGrades._practicals as Record<string, PracticalSubmission>) || {};
-
-      const nextPracticals = {
-        ...existingPracticals,
-        [submission.workNumber]: {
-          ...submission,
-          studentId: targetUserId,
-          updatedAt: new Date().toISOString()
-        }
-      };
-
-      const nextGrades = {
-        ...existingGrades,
-        _practicals: nextPracticals
-      };
-
-      // If graded, also update topic status for related topic
-      const nextStatuses = { ...existingStatuses };
-      if (submission.status === 'graded') {
-        nextStatuses[`practical-${submission.workNumber}`] = 'completed';
-      }
-
-      const { error: progError } = await client
-        .from('student_progress')
-        .upsert({
-          user_id: targetUserId,
-          subject_id: submission.subjectId,
-          topic_statuses: nextStatuses,
-          grades: nextGrades,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id,subject_id' });
-
-      if (!progError) {
-        success = true;
-      }
-    } catch (e) {
-      console.warn('Failed to sync practical to student_progress:', e);
-    }
   }
 
   return success;

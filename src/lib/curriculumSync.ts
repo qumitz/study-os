@@ -1,8 +1,8 @@
 import { Subject, Topic, TopicStatus, StudentProgress, User } from '../types';
-import { getRegisteredStudentsForGroup, updateStudentTopicGrade } from './studentRegistry';
+import { getRegisteredStudentsForGroup } from './studentRegistry';
 import { getAvailableGroups } from './groupRegistry';
-import { getSupabaseClient, isSupabaseConfigured } from './supabase';
-import { patchGlobalCloudState } from './cloudSync';
+import { getSupabaseClient } from './supabase';
+import { fetchGlobalCloudState } from './cloudSync';
 
 export interface GroupCurriculumCheckpoint {
   groupName: string;
@@ -138,7 +138,10 @@ export async function fastForwardGroupCurriculum({
     : [groupName];
 
   // 2. Save group checkpoints for each affected group
-  targetGroups.forEach(grp => {
+  if (!targetGroups.length) {
+    return { success: false, affectedStudentsCount: 0, completedCount: 0 };
+  }
+  const changes = targetGroups.map(grp => {
     const checkpoint: GroupCurriculumCheckpoint = {
       groupName: grp,
       subjectId: subject.id,
@@ -150,15 +153,20 @@ export async function fastForwardGroupCurriculum({
       updatedAt: new Date().toISOString(),
       defaultScore: assignGrades ? defaultScore : undefined
     };
-    saveGroupCheckpoint(checkpoint);
+    return checkpoint;
   });
+  const groupCheckpoints: Record<string, GroupCurriculumCheckpoint> = {};
+  for (const cp of changes) groupCheckpoints[`${cp.groupName}_${cp.subjectId}`] = cp;
+  const response = await getSupabaseClient()?.rpc('study_checkpoints', {changes:groupCheckpoints});
+  const saved = response && !response.error;
+  const confirmed = saved && await fetchGlobalCloudState();
+  if (!confirmed || changes.some(cp =>
+    confirmed.groupCheckpoints?.[`${cp.groupName}_${cp.subjectId}`]?.updatedAt !== cp.updatedAt
+  )) {
+    return { success: false, affectedStudentsCount: 0, completedCount: 0 };
+  }
+  changes.forEach(saveGroupCheckpoint);
 
-  // Sync all checkpoints map to cloud state so all devices receive the group checkpoint
-  const allCheckpointsMap: Record<string, GroupCurriculumCheckpoint> = {};
-  getAllGroupCheckpoints().forEach((cp) => {
-    allCheckpointsMap[`${cp.groupName}_${cp.subjectId}`] = cp;
-  });
-  patchGlobalCloudState({ groupCheckpoints: allCheckpointsMap }).catch(() => {});
 
   // 3. Collect local students from target groups
   const affectedStudentIds = new Set<string>();
@@ -213,87 +221,9 @@ export async function fastForwardGroupCurriculum({
 
     localStorage.setItem(storageKey, JSON.stringify(updatedProg));
 
-    // If teacher opted to assign default scores directly into the student journal:
-    if (assignGrades) {
-      targetGroups.forEach(grp => {
-        precedingTopics.forEach(t => {
-          updateStudentTopicGrade(
-            studentId,
-            grp,
-            subject.id,
-            t.id,
-            defaultScore,
-            t.code,
-            t.title
-          );
-        });
-      });
-    }
   });
 
-  // 5. Update Supabase if configured
-  if (isSupabaseConfigured()) {
-    const client = getSupabaseClient();
-    if (client) {
-      try {
-        let query = client.from('profiles').select('id, group_name').eq('role', 'student');
-        if (groupName !== 'Все группы') {
-          query = query.eq('group_name', groupName);
-        }
-        const { data: dbStudents } = await query;
-        if (dbStudents && dbStudents.length > 0) {
-          for (const s of dbStudents) {
-            affectedStudentIds.add(s.id);
-
-            // Fetch existing progress row
-            const { data: progRow } = await client
-              .from('student_progress')
-              .select('topic_statuses, grades')
-              .eq('user_id', s.id)
-              .eq('subject_id', subject.id)
-              .maybeSingle();
-
-            const existingStatuses = (progRow?.topic_statuses as Record<string, TopicStatus>) || {};
-            const existingGrades = (progRow?.grades as Record<string, any>) || {};
-
-            const nextStatuses = { ...existingStatuses };
-            const nextGrades = { ...existingGrades };
-
-            precedingTopics.forEach(t => {
-              nextStatuses[t.id] = 'completed';
-              if (assignGrades && !nextGrades[t.id]) {
-                nextGrades[t.id] = {
-                  score: defaultScore,
-                  completedAt: new Date().toLocaleDateString('ru-RU')
-                };
-              }
-            });
-
-            if (nextStatuses[targetTopicId] !== 'completed') {
-              nextStatuses[targetTopicId] = 'in_progress';
-            }
-
-            subsequentTopics.forEach(t => {
-              if (!nextStatuses[t.id]) {
-                nextStatuses[t.id] = 'locked';
-              }
-            });
-
-            await client.from('student_progress').upsert({
-              user_id: s.id,
-              subject_id: subject.id,
-              topic_statuses: nextStatuses,
-              grades: nextGrades,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'user_id,subject_id' });
-          }
-        }
-      } catch (err) {
-        console.warn('Failed to sync fast-forward progress to Supabase:', err);
-      }
-    }
-  }
-
+  // The server transaction already updated each student. Do not replay journal writes.
   // 6. Broadcast event so currently mounted views can re-render immediately
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('study_os_progress_updated', {
@@ -303,7 +233,7 @@ export async function fastForwardGroupCurriculum({
 
   return {
     success: true,
-    affectedStudentsCount: affectedStudentIds.size,
+    affectedStudentsCount: Number(response?.data ?? affectedStudentIds.size),
     completedCount: precedingTopics.length
   };
 }
@@ -320,7 +250,7 @@ export function applyGroupCheckpointsToProgress(
   if (!groupName || !subject) return currentProgress;
 
   const checkpoint = getGroupCheckpoint(groupName, subject.id);
-  if (!checkpoint || !checkpoint.completedTopicIds || checkpoint.completedTopicIds.length === 0) {
+  if (!checkpoint || !checkpoint.completedTopicIds) {
     return currentProgress;
   }
 

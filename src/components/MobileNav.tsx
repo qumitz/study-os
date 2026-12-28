@@ -2,7 +2,6 @@ import React from 'react';
 import { Home, Layers, Calendar, User as UserIcon, Shield, Users, FileText } from 'lucide-react';
 import { NavTab } from './Sidebar';
 import { User } from '../types';
-import { isSuperAdminEmail } from '../lib/supabase';
 
 interface MobileNavProps {
   activeTab: NavTab;
@@ -15,7 +14,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   setActiveTab,
   currentUser
 }) => {
-  const isAdmin = currentUser?.role === 'admin' || isSuperAdminEmail(currentUser?.email, currentUser?.name);
+  const isAdmin = currentUser?.role === 'admin';
   const isAdminMode = currentUser?.role === 'admin';
   const isTeacher = currentUser?.role === 'teacher';
 

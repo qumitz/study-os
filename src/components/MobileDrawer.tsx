@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { NavTab } from './Sidebar';
 import { User, UserRole } from '../types';
-import { isSuperAdminEmail } from '../lib/supabase';
 import { getInstitutionById } from '../lib/groupRegistry';
 
 interface MobileDrawerProps {
@@ -49,7 +48,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
   onOpenInstitutionSwitcher,
   onLogout
 }) => {
-  const isAdmin = currentUser?.role === 'admin' || isSuperAdminEmail(currentUser?.email, currentUser?.name);
+  const isAdmin = currentUser?.role === 'admin';
   const isAdminMode = currentUser?.role === 'admin';
   const inst = getInstitutionById(currentUser?.institutionId);
 

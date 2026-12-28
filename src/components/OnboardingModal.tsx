@@ -19,7 +19,7 @@ import {
 
 interface OnboardingModalProps {
   user: User;
-  onComplete: (updatedUser: User) => Promise<void> | void;
+  onComplete: (updatedUser: User, password?: string) => Promise<void> | void;
   onLogout: () => void;
   allowCancel?: boolean;
   onCancel?: () => void;
@@ -72,8 +72,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
   const requiresGroupPassword = Boolean(
     selectedRole === 'student' &&
-    selectedGroupObj?.accessPassword &&
-    selectedGroupObj.accessPassword.trim().length > 0
+    (selectedGroupObj?.requiresPassword || selectedGroupObj?.accessPassword?.trim())
   );
 
   const handleChooseInstitution = (instId: string) => {
@@ -125,12 +124,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       institutionName: selectedInstitution.name,
       group: selectedRole === 'teacher' ? 'Все группы' : selectedGroupObj!.name,
       course: selectedRole === 'teacher' ? 0 : selectedGroupObj!.course,
-      role: user.role === 'admin' ? 'admin' : selectedRole,
+      role: user.role,
       needsOnboarding: false
     };
 
     try {
-      await onComplete(updatedUser);
+      await onComplete(updatedUser, groupPasswordInput);
     } catch (err: any) {
       setError(err?.message || 'Не удалось сохранить профиль');
       setIsLoading(false);
@@ -288,43 +287,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               />
             </div>
 
-            {/* Role Selection */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Ваша роль в учреждении:
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedRole('student')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    selectedRole === 'student'
-                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/20'
-                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
-                  }`}
-                >
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  <span>Студент</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedRole('teacher');
-                    setError(null);
-                  }}
-                  className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    selectedRole === 'teacher'
-                      ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20'
-                      : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
-                  }`}
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  <span>Преподаватель</span>
-                </button>
-              </div>
-            </div>
-
             {/* Group Selection & Password - for students */}
             {selectedRole === 'student' ? (
               <div className="space-y-3">
@@ -350,7 +312,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <option value="">— Выберите группу —</option>
                       {institutionGroups.map((g) => (
                         <option key={g.id} value={g.name}>
-                          {g.accessPassword ? '🔒 ' : ''}Группа {g.name} ({g.course} курс — {g.specialty})
+                          {(g.requiresPassword || g.accessPassword) ? '🔒 ' : ''}Группа {g.name} ({g.course} курс — {g.specialty})
                         </option>
                       ))}
                     </select>

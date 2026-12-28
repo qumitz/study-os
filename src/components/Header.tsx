@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Search, Sun, Moon, Sparkles, Bell, User as UserIcon, LogOut, RefreshCw, Shield, GraduationCap, Users, X, Menu } from 'lucide-react';
 import { Subject, User, UserRole } from '../types';
-import { isSuperAdminEmail } from '../lib/supabase';
 
 interface HeaderProps {
   subjects:Subject[]; onPick:(s:Subject)=>void;
@@ -50,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const isAdmin = isSuperAdmin || currentUser.role === 'admin' || isSuperAdminEmail(currentUser.email, currentUser.name);
+  const isAdmin = isSuperAdmin || currentUser.role === 'admin';
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {

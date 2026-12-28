@@ -48,7 +48,6 @@ import {
   fetchGroupStudentsFromDb,
   fetchGroupPracticalSubmissionsFromDb,
   syncStudentSubjectGradeToDb,
-  syncGroupStudentsRosterToDb,
   syncStudentTeacherNoteToDb,
   resetStudentTopicAttemptInDb
 } from '../lib/supabase';
@@ -315,15 +314,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     setIsSyncing(true);
     try {
       const dbStudents = await fetchGroupStudentsFromDb(activeGroup, activeSubject.id);
-      if (dbStudents !== null) {
-        const local = getRegisteredStudentsForGroup(activeGroup);
-        const merged = mergeStudentRecords(local, dbStudents);
-        setStudents(merged);
-        setIsLiveFromDb(true);
-        saveGroupStudents(activeGroup, merged);
-        // Also sync roster back to Supabase
-        syncGroupStudentsRosterToDb(activeGroup, activeSubject.id, merged).catch(() => {});
-      }
+      if (dbStudents === null) throw new Error('Не удалось получить журнал');
+      const local = getRegisteredStudentsForGroup(activeGroup);
+      const merged = mergeStudentRecords(local, dbStudents);
+      setStudents(merged);
+      setIsLiveFromDb(true);
+      saveGroupStudents(activeGroup, merged);
       await loadSubmissions();
       if (showToast) {
         setSyncToastMessage('Данные успешно синхронизированы с облаком Supabase!');
@@ -354,9 +350,17 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     const handleRemoteRefresh = () => {
       refreshFromCloud(false);
     };
+    let timer: number;
+    const refreshJournal = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(handleRemoteRefresh, 350);
+    };
+    window.addEventListener('study_os_progress_updated', refreshJournal);
     window.addEventListener('study_os_profiles_updated', handleRemoteRefresh);
     window.addEventListener('study_os_global_state_updated', handleRemoteRefresh);
     return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('study_os_progress_updated', refreshJournal);
       window.removeEventListener('study_os_profiles_updated', handleRemoteRefresh);
       window.removeEventListener('study_os_global_state_updated', handleRemoteRefresh);
     };

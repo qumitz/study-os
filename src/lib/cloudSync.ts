@@ -45,155 +45,19 @@ export interface GlobalCloudState {
   updatedAt?: string;
 }
 
-let cachedCloudState: GlobalCloudState = {};
-let bootstrapPromise: Promise<GlobalCloudState | null> | null = null;
-
-/**
- * Check if an error indicates the site_state table doesn't exist yet
- */
-function isMissingTableError(error: any): boolean {
-  if (!error) return false;
-  const msg = String(error.message || error.details || '').toLowerCase();
-  const code = String(error.code || '');
-  return (
-    code === '42P01' ||
-    code === 'PGRST205' ||
-    msg.includes('does not exist') ||
-    msg.includes('could not find the table') ||
-    msg.includes('site_state')
-  );
-}
-
-/**
- * Fetch global cloud state from Supabase (site_state table, with practical_submissions fallback)
- */
 export async function fetchGlobalCloudState(): Promise<GlobalCloudState | null> {
   const client = getSupabaseClient();
   if (!client) return null;
-
-  try {
-    const { data, error } = await client
-      .from('site_state')
-      .select('data, updated_at')
-      .eq('id', GLOBAL_STATE_ID)
-      .maybeSingle();
-
-    if (!error) {
-      if (data?.data && typeof data.data === 'object') {
-        cachedCloudState = { ...(data.data as GlobalCloudState), updatedAt: data.updated_at };
-        return cachedCloudState;
-      }
-      return {};
-    }
-
-    if (!isMissingTableError(error)) {
-      console.warn('site_state read warning:', error.message);
-    }
-  } catch {
-    // Fallback below
-  }
-
-  // Fallback: read from reserved row in practical_submissions
-  try {
-    const { data: subRow, error: subError } = await client
-      .from('practical_submissions')
-      .select('content_html, updated_at')
-      .eq('id', FALLBACK_SUBMISSION_STATE_ID)
-      .maybeSingle();
-
-    if (!subError && subRow?.content_html) {
-      const parsed = JSON.parse(subRow.content_html) as GlobalCloudState;
-      cachedCloudState = { ...parsed, updatedAt: subRow.updated_at };
-      return cachedCloudState;
-    }
-  } catch (e) {
-    console.warn('Fallback global state read failed:', e);
-  }
-
-  return null;
+  const {data, error} = await client.rpc('study_state');
+  if (error || !data) return null;
+  return data as GlobalCloudState;
 }
 
-/**
- * Save global cloud state to Supabase
- */
-export async function saveGlobalCloudState(state: GlobalCloudState): Promise<boolean> {
+export async function patchGlobalCloudState(patch: Partial<GlobalCloudState>): Promise<boolean> {
   const client = getSupabaseClient();
   if (!client) return false;
-
-  const payload: GlobalCloudState = {
-    ...state,
-    updatedAt: new Date().toISOString()
-  };
-  cachedCloudState = payload;
-
-  try {
-    const { error } = await client
-      .from('site_state')
-      .upsert(
-        {
-          id: GLOBAL_STATE_ID,
-          data: payload,
-          updated_at: payload.updatedAt
-        },
-        { onConflict: 'id' }
-      );
-
-    if (!error) {
-      return true;
-    }
-
-    if (!isMissingTableError(error)) {
-      console.warn('site_state write warning:', error.message);
-    }
-  } catch {
-    // Fallback below
-  }
-
-  // Fallback: save to reserved row in practical_submissions
-  try {
-    const { error: subError } = await client
-      .from('practical_submissions')
-      .upsert(
-        {
-          id: FALLBACK_SUBMISSION_STATE_ID,
-          student_id: '__SYSTEM__',
-          student_name: 'Study OS System',
-          group_name: '__SYSTEM__',
-          subject_id: '__SYSTEM__',
-          subject_title: 'Global State',
-          work_number: 0,
-          work_title: 'Global State',
-          content_html: JSON.stringify(payload),
-          submitted_at: payload.updatedAt,
-          updated_at: payload.updatedAt,
-          status: 'draft'
-        },
-        { onConflict: 'id' }
-      );
-
-    if (!subError) {
-      return true;
-    }
-    console.warn('Fallback global state write failed:', subError.message);
-  } catch (e) {
-    console.warn('Exception saving global cloud state:', e);
-  }
-
-  return false;
-}
-
-/**
- * Merge a partial update into global cloud state and persist to Supabase
- */
-export async function patchGlobalCloudState(patch: Partial<GlobalCloudState>): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
-  const latest = (await fetchGlobalCloudState()) || cachedCloudState || {};
-  const merged: GlobalCloudState = {
-    ...latest,
-    ...patch,
-    updatedAt: new Date().toISOString()
-  };
-  return saveGlobalCloudState(merged);
+  const {error} = await client.rpc('study_patch', {patch});
+  return !error;
 }
 
 /**
@@ -231,43 +95,9 @@ export function wipeLocalProgressCaches(newEpoch?: number): void {
 export async function resetAllUsersProgressInDb(): Promise<{ success: boolean; epoch: number; error?: string }> {
   const newEpoch = Date.now();
   const client = getSupabaseClient();
-
-  if (client) {
-    try {
-      // 1. Delete all student progress rows
-      const { error: progErr } = await client
-        .from('student_progress')
-        .delete()
-        .neq('subject_id', '__never_matches__');
-      if (progErr) {
-        console.warn('Error clearing student_progress:', progErr.message);
-      }
-
-      // 2. Delete all practical submissions (keep system fallback row if used)
-      const { error: subErr } = await client
-        .from('practical_submissions')
-        .delete()
-        .neq('id', FALLBACK_SUBMISSION_STATE_ID);
-      if (subErr) {
-        console.warn('Error clearing practical_submissions:', subErr.message);
-      }
-    } catch (e: any) {
-      console.warn('Exception resetting DB progress:', e);
-    }
-  }
-
-  // 3. Wipe local progress caches
+  const {error} = client ? await client.rpc('study_reset',{epoch:newEpoch}) : {error:true};
+  if (error) return {success:false,epoch:0,error:'Сброс не подтверждён сервером'};
   wipeLocalProgressCaches(newEpoch);
-
-  // 4. Persist reset epoch & clear cloud checkpoints / manual student records
-  const latest = (await fetchGlobalCloudState()) || cachedCloudState || {};
-  await saveGlobalCloudState({
-    ...latest,
-    groupCheckpoints: {},
-    manualStudents: {},
-    progressResetEpoch: newEpoch,
-    syncV2ResetDone: true
-  });
 
   // 5. Notify mounted views
   if (typeof window !== 'undefined') {
@@ -341,48 +171,8 @@ export function applyGlobalCloudStateToLocal(state: GlobalCloudState): void {
   }
 }
 
-/**
- * Bootstrap global cloud state on app startup:
- * - Loads global config from Supabase
- * - Executes one-time global progress reset (syncV2ResetDone) if not yet performed
- * - Wipes local stale caches if progressResetEpoch increased
- * - Hydrates localStorage from cloud state
- */
 export async function bootstrapCloudSync(): Promise<GlobalCloudState | null> {
-  if (!isSupabaseConfigured()) return null;
-  if (bootstrapPromise) return bootstrapPromise;
-
-  bootstrapPromise = (async () => {
-    try {
-      const cloudState = await fetchGlobalCloudState();
-      if (!cloudState) return null;
-
-      // One-time clean reset after sync architecture fix
-      if (!cloudState.syncV2ResetDone) {
-        await resetAllUsersProgressInDb();
-        const refreshed = await fetchGlobalCloudState();
-        if (refreshed) {
-          applyGlobalCloudStateToLocal(refreshed);
-          return refreshed;
-        }
-        return cachedCloudState;
-      }
-
-      // Check if admin triggered a progress reset since this browser last synced
-      const cloudEpoch = Number(cloudState.progressResetEpoch || 0);
-      const localEpoch = Number(localStorage.getItem(LAST_RESET_EPOCH_KEY) || 0);
-      if (cloudEpoch > 0 && cloudEpoch !== localEpoch) {
-        wipeLocalProgressCaches(cloudEpoch);
-      }
-
-      applyGlobalCloudStateToLocal(cloudState);
-      return cloudState;
-    } finally {
-      bootstrapPromise = null;
-    }
-  })();
-
-  return bootstrapPromise;
+  return fetchGlobalCloudState();
 }
 
 /**

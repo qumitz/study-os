@@ -38,11 +38,9 @@ import {
   syncProgressToDb, 
   signOutFromSupabase,
   completeOnboardingInSupabase,
-  isSuperAdminEmail,
-  updateUserRoleInDb,
-  ADMIN_ACCESS_KEY
+
 } from './lib/supabase';
-import { registerStudentInGroup, updateStudentTopicGrade, getUserAssignedRole, saveUserRole } from './lib/studentRegistry';
+import { registerStudentInGroup, updateStudentTopicGrade } from './lib/studentRegistry';
 
 export const defaultGuestUser: User = {
   id: '',
@@ -61,30 +59,9 @@ export default function App() {
 
   // User & Authentication state (real Supabase profile or guest)
   const [currentUser, setCurrentUser] = useState<User>(() => {
-    const saved = localStorage.getItem('study_os_user');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        // Clean out legacy mock test profiles
-        if (parsed.id === 'usr-student-1' || parsed.email === 'a.ivanov@student.lidacollege.by') {
-          localStorage.removeItem('study_os_user');
-          return defaultGuestUser;
-        }
-        if (isSuperAdminEmail(parsed.email, parsed.name)) {
-          parsed.role = parsed.role || 'admin';
-        } else {
-          const assigned = getUserAssignedRole(parsed.id, parsed.email);
-          if (assigned) {
-            parsed.role = assigned;
-          }
-        }
-        return parsed;
-      } catch (e) {
-        console.error('Failed to parse current user', e);
-      }
-    }
     return defaultGuestUser;
   });
+  const [adminSession, setAdminSession] = useState(false);
 
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
   const [isInstitutionSwitcherOpen, setIsInstitutionSwitcherOpen] = useState<boolean>(false);
@@ -109,6 +86,7 @@ export default function App() {
     let signedInId: string | undefined;
     const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
+        setAdminSession(false);
         generation++;
         clearTimeout(pending);
         signedInId = undefined;
@@ -131,11 +109,10 @@ export default function App() {
         try {
           const profile = await syncUserSession(user);
           if (version !== generation) return;
-          const assigned = getUserAssignedRole(profile.id, profile.email);
-          if (assigned) profile.role = assigned;
+          setAdminSession(profile.role === 'admin');
           setCurrentUser(profile);
           localStorage.setItem('study_os_user', JSON.stringify(profile));
-          if (firstForUser && (profile.role === 'admin' || isSuperAdminEmail(profile.email, profile.name))) {
+          if (firstForUser && (profile.role === 'admin')) {
             setActiveTab(prev => prev === 'dashboard' ? 'admin' : prev);
           } else if (firstForUser && profile.role === 'teacher') {
             setActiveTab(prev => prev === 'dashboard' ? 'teacher' : prev);
@@ -334,7 +311,7 @@ export default function App() {
   // Navigation state: admins open global Admin Panel instead of student group dashboard
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
     if (currentUser?.id) {
-      if (currentUser.role === 'admin' || isSuperAdminEmail(currentUser.email, currentUser.name)) {
+      if (currentUser.role === 'admin' || adminSession) {
         return 'admin';
       }
       if (currentUser.role === 'teacher') {
@@ -424,14 +401,16 @@ export default function App() {
 
   useEffect(() => {
     let isMounted = true;
-    if (!isSupabaseConfigured()) {
+    if (!currentUser.id || !isSupabaseConfigured()) {
       setCloudBootstrapped(true);
       return;
     }
 
+    setCloudBootstrapped(false);
     bootstrapCloudSync().then((cloudState) => {
       if (!isMounted) return;
       if (cloudState) {
+        applyGlobalCloudStateToLocal(cloudState);
         hydrateStatesFromCloudData(cloudState);
       }
       setCloudBootstrapped(true);
@@ -476,16 +455,19 @@ export default function App() {
       window.dispatchEvent(new CustomEvent('study_os_practical_submissions_updated'));
     };
 
+    // site_state is private. Also refresh the filtered snapshot when Realtime is unavailable.
+    const poll = window.setInterval(handleVisibilityOrFocus, 30000);
     window.addEventListener('focus', handleVisibilityOrFocus);
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     return () => {
       isMounted = false;
+      window.clearInterval(poll);
       unsubscribe();
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
-  }, []);
+  }, [currentUser.id, currentUser.group, currentUser.role]);
 
   // Whenever currentUser changes or cloud bootstrap completes: reload THEIR progress!
   useEffect(() => {
@@ -495,6 +477,7 @@ export default function App() {
       return;
     }
 
+    let cancelled = false;
     // 1. Immediately load local progress for this user
     const localProg = loadUserProgressFromStorage(currentUser.id);
     setAllProgress(localProg);
@@ -502,6 +485,7 @@ export default function App() {
     // 2. Fetch all progress records from Supabase cloud for this specific user
     if (isSupabaseConfigured()) {
       fetchAllUserProgressFromDb(currentUser.id).then((cloudProgress) => {
+        if (cancelled) return;
         if (cloudProgress && Object.keys(cloudProgress).length > 0) {
           setAllProgress((prev) => {
             const merged = { ...prev };
@@ -520,15 +504,18 @@ export default function App() {
         }
       });
     }
+    return () => { cancelled = true; };
   }, [cloudBootstrapped, currentUser.id, currentUser.group, currentUser.role, subjects]);
 
   // Real-time synchronization when a teacher advances curriculum or grades
   useEffect(() => {
+    let cancelled = false;
     const handleProgressUpdated = () => {
       if (!currentUser.id) return;
       setAllProgress(loadUserProgressFromStorage(currentUser.id));
       if (isSupabaseConfigured()) {
         fetchAllUserProgressFromDb(currentUser.id).then((cloudProgress) => {
+        if (cancelled) return;
           if (cloudProgress && Object.keys(cloudProgress).length > 0) {
             setAllProgress((prev) => {
               const merged = { ...prev };
@@ -549,7 +536,7 @@ export default function App() {
       }
     };
     window.addEventListener('study_os_progress_updated', handleProgressUpdated);
-    return () => window.removeEventListener('study_os_progress_updated', handleProgressUpdated);
+    return () => { cancelled = true; window.removeEventListener('study_os_progress_updated', handleProgressUpdated); };
   }, [currentUser.id, currentUser.group, currentUser.role, subjects]);
 
   // Current active subject model (already includes overrides & custom topics)
@@ -659,7 +646,7 @@ export default function App() {
 
   // Role switching: strictly reserved for system administrator
   const handleSwitchRole = (role: UserRole) => {
-    const isAllowed = isSuperAdminEmail(currentUser.email, currentUser.name) || currentUser.role === 'admin';
+    const isAllowed = adminSession || currentUser.role === 'admin';
     if (!isAllowed) {
       console.warn('Unauthorized role switch attempt blocked');
       return;
@@ -671,9 +658,6 @@ export default function App() {
     if (role === 'student') {
       registerStudentInGroup(newUser);
     }
-    if (isSupabaseConfigured() && newUser.id && !newUser.id.startsWith('usr-guest-')) {
-      upsertProfile(newUser);
-    }
     if (role === 'teacher') {
       setActiveTab('teacher');
       setInSubjectView(false);
@@ -684,29 +668,6 @@ export default function App() {
       setActiveTab('dashboard');
       setInSubjectView(false);
     }
-  };
-
-  // Direct Admin Status Activation via Secret Access Key
-  const handleActivateAdminWithKey = (passkey: string): boolean => {
-    const validKeys = [ADMIN_ACCESS_KEY, 'STUDY-OS-ADMIN-2026', 'ADMIN-2026', 'admin2026', 'studyosadmin'];
-    const clean = passkey.trim();
-    if (!validKeys.some(k => k.toLowerCase() === clean.toLowerCase())) {
-      return false;
-    }
-
-    const upgradedUser: User = { ...currentUser, role: 'admin' };
-    setCurrentUser(upgradedUser);
-    localStorage.setItem('study_os_user', JSON.stringify(upgradedUser));
-    saveUserRole(upgradedUser.id, 'admin', upgradedUser.email);
-    
-    if (isSupabaseConfigured() && upgradedUser.id && !upgradedUser.id.startsWith('usr-guest-')) {
-      upsertProfile(upgradedUser);
-      updateUserRoleInDb(upgradedUser.id, 'admin', upgradedUser.email);
-    }
-    
-    setActiveTab('admin');
-    setInSubjectView(false);
-    return true;
   };
 
   // Authentication Login
@@ -750,7 +711,8 @@ export default function App() {
   };
 
   // Complete onboarding or institution/group switch
-  const handleCompleteOnboarding = async (updatedUser: User) => {
+  const handleCompleteOnboarding = async (updatedUser: User, password?: string) => {
+    await completeOnboardingInSupabase(updatedUser, password);
     const wasOnboarding = Boolean(currentUser.needsOnboarding);
     setCurrentUser(updatedUser);
     setIsInstitutionSwitcherOpen(false);
@@ -758,7 +720,6 @@ export default function App() {
     if (updatedUser.role === 'student' && updatedUser.group) {
       registerStudentInGroup(updatedUser);
     }
-    await completeOnboardingInSupabase(updatedUser);
     if (wasOnboarding) {
       if (updatedUser.role === 'teacher') {
         setActiveTab('teacher');
@@ -817,7 +778,7 @@ export default function App() {
           onLogout={handleLogout}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          isSuperAdmin={isSuperAdminEmail(currentUser.email, currentUser.name)}
+          isSuperAdmin={adminSession}
           onOpenMobileMenu={() => setIsMobileDrawerOpen(true)}
           mobileTitle={
             activeTab === 'admin'
@@ -864,7 +825,7 @@ export default function App() {
 
         <main key={activeTab} ref={routeMain} className="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full">
           <React.Suspense fallback={<p className="p-6 text-muted" role="status">Загрузка раздела…</p>}>
-          {activeTab === 'admin' && (isSuperAdminEmail(currentUser.email, currentUser.name) || currentUser.role === 'admin') ? (
+          {activeTab === 'admin' && (adminSession || currentUser.role === 'admin') ? (
             <AdminPanel
               currentUser={currentUser}
               allSubjects={subjects}
@@ -882,7 +843,7 @@ export default function App() {
                 if (tab === 'subjects') setInSubjectView(true);
               }}
             />
-          ) : (activeTab === 'teacher' && (currentUser.role === 'teacher' || currentUser.role === 'admin' || isSuperAdminEmail(currentUser.email, currentUser.name))) || (currentUser.role === 'teacher' && !inSubjectView && activeTab === 'dashboard') ? (
+          ) : (activeTab === 'teacher' && (currentUser.role === 'teacher' || currentUser.role === 'admin' || adminSession)) || (currentUser.role === 'teacher' && !inSubjectView && activeTab === 'dashboard') ? (
             <TeacherDashboard
               subject={currentSubject}
               currentUserGroup={currentUser.group}
@@ -946,9 +907,8 @@ export default function App() {
               onOpenAuth={() => setIsAuthOpen(true)}
               onUpdateUser={handleUpdateUser}
               onSwitchRole={handleSwitchRole}
-              onActivateAdmin={handleActivateAdminWithKey}
               onOpenInstitutionSwitcher={() => setIsInstitutionSwitcherOpen(true)}
-              isSuperAdmin={isSuperAdminEmail(currentUser.email, currentUser.name)}
+              isSuperAdmin={adminSession}
             />
           ) : (
             <Dashboard schedule={scheduleItems} onOpenLabs={()=>{setInSubjectView(false);setActiveTab("labs")}}

@@ -25,7 +25,6 @@ import {
   signUpWithSupabase, 
   signInWithGoogleOAuth,
   signInWithAppleOAuth,
-  isSuperAdminEmail
 } from '../lib/supabase';
 
 interface AuthModalProps {
@@ -50,7 +49,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [selectedRole, setSelectedRole] = useState<UserRole>(currentUser.role || 'student');
+  const [selectedRole, setSelectedRole] = useState<UserRole>('student');
 
   // Supabase status & config UI state
   const [hasSupabase, setHasSupabase] = useState<boolean>(isSupabaseConfigured());
@@ -132,7 +131,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             return;
           }
 
-          const safeRole: UserRole = (selectedRole === 'admin' && !isSuperAdminEmail(email, name)) ? 'student' : selectedRole;
+          const safeRole: UserRole = (selectedRole === 'admin') ? 'student' : selectedRole;
           const { user, error, confirmationPending } = await signUpWithSupabase({
             email,
             password,
@@ -166,17 +165,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     // Fallback: Local offline login
-    const isAdmin = isSuperAdminEmail(email, name);
-    const safeRole: UserRole = (selectedRole === 'admin' && !isSuperAdminEmail(email, name)) ? 'student' : selectedRole;
+    const safeRole: UserRole = (selectedRole === 'admin') ? 'student' : selectedRole;
     
     const loggedInUser: User = {
       id: 'usr-' + Date.now(),
       name: name.trim() || email.split('@')[0] || 'Пользователь',
       email: email,
       role: safeRole,
-      group: isAdmin ? '37В' : (safeRole === 'teacher' ? 'Все группы' : ''),
+      group: (safeRole === 'teacher' ? 'Все группы' : ''),
       course: safeRole === 'teacher' ? 0 : 3,
-      needsOnboarding: !isAdmin && authMode === 'register'
+      needsOnboarding: authMode === 'register'
     };
 
     onLogin(loggedInUser);
@@ -310,37 +308,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
-          {/* Role selector */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-muted block">
-              {authMode === 'register' ? 'Роль в колледже:' : 'Войти под ролью:'}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'student' as UserRole, label: 'Студент', icon: GraduationCap },
-                { id: 'teacher' as UserRole, label: 'Преподаватель', icon: Users },
-              ].map(r => {
-                const Icon = r.icon;
-                const isSelected = selectedRole === r.id;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => handleRoleQuickSelect(r.id)}
-                    className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border text-xs font-medium transition-all ${
-                      isSelected
-                        ? 'border-accent bg-blue-50/70 dark:bg-blue-950/40 text-accent font-bold shadow-xs'
-                        : 'border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-raised'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span className="text-[11px] truncate w-full text-center">{r.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Institution / Group info in register mode */}
           {authMode === 'register' && (
             <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 flex items-start gap-2.5">
@@ -402,7 +369,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <>
                 <span>
                   {authMode === 'login' 
-                    ? `Войти как ${selectedRole === 'student' ? 'Студент' : selectedRole === 'teacher' ? 'Преподаватель' : 'Администратор'}`
+                    ? 'Войти'
                     : 'Зарегистрироваться и войти'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
