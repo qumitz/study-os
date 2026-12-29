@@ -20,6 +20,7 @@ import { SynopsisViewer } from './SynopsisViewer';
 
 interface TopicModalProps {
   topic: Topic | null;
+  onTestActiveChange?: (active: boolean) => void;
   initialTab?: 'synopsis' | 'test';
   onClose: () => void;
   onCompleteTopic: (
@@ -40,6 +41,7 @@ interface TopicModalProps {
 export const TopicModal: React.FC<TopicModalProps> = ({
   topic,
   initialTab = 'synopsis',
+  onTestActiveChange,
   onClose,
   onCompleteTopic,
   isCompleted,
@@ -64,6 +66,11 @@ export const TopicModal: React.FC<TopicModalProps> = ({
   const [testScore, setTestScore] = useState<number | null>(savedGrade?.score ?? null);
   const [timeLeft, setTimeLeft] = useState<number>((test?.durationMinutes ?? 15) * 60);
   const [timerActive, setTimerActive] = useState(false);
+
+  useEffect(() => {
+    onTestActiveChange?.(timerActive);
+    return () => onTestActiveChange?.(false);
+  }, [timerActive, onTestActiveChange]);
 
   // Start timer when entering test tab if not completed and not in teacher inspection mode
   useEffect(() => {

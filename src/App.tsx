@@ -18,7 +18,7 @@ import { allSubjects, getSubjectById, defaultSubjectId } from './data/allSubject
 import { applyGroupCheckpointsToProgress } from './lib/curriculumSync';
 import { attachSubjectToGroups } from './lib/groupRegistry';
 import {
-  bootstrapCloudSync,
+  GroupCheckpointRecord,
   patchGlobalCloudState,
   subscribeToRealtimeSync,
   fetchGlobalCloudState,
@@ -399,38 +399,58 @@ export default function App() {
   // Bootstrap global cloud state & Realtime sync across all devices/users
   const [cloudBootstrapped, setCloudBootstrapped] = useState<boolean>(!isSupabaseConfigured());
 
+  const [incomingLesson, setIncomingLesson] = useState<GroupCheckpointRecord | null>(null);
+  const [openedLesson, setOpenedLesson] = useState<GroupCheckpointRecord | null>(null);
+  const [studyBusy, setStudyBusy] = useState(false);
+
   useEffect(() => {
     let isMounted = true;
+    setIncomingLesson(null);
+    setOpenedLesson(null);
     if (!currentUser.id || !isSupabaseConfigured()) {
       setCloudBootstrapped(true);
       return;
     }
 
-    setCloudBootstrapped(false);
-    bootstrapCloudSync().then((cloudState) => {
-      if (!isMounted) return;
-      if (cloudState) {
-        applyGlobalCloudStateToLocal(cloudState);
-        hydrateStatesFromCloudData(cloudState);
-      }
+    // The initial snapshot is a baseline. Only a later teacher action opens a lesson.
+    let previous: Record<string, GroupCheckpointRecord> | undefined;
+    let requestNumber = 0;
+    let lastApplied = 0;
+    const refresh = async () => {
+      const request = ++requestNumber;
+      const latest = await fetchGlobalCloudState();
+      if (!isMounted || request < lastApplied) return;
       setCloudBootstrapped(true);
-    });
+      if (!latest) return;
+      lastApplied = request;
+      const cloudEpoch = Number(latest.progressResetEpoch || 0);
+      const localEpoch = Number(localStorage.getItem(LAST_RESET_EPOCH_KEY) || 0);
+      if (cloudEpoch > 0 && cloudEpoch !== localEpoch) {
+        wipeLocalProgressCaches(cloudEpoch);
+      }
+      const checkpoints = latest.groupCheckpoints ?? {};
+      if (previous && currentUser.role === 'student') {
+        const changed = Object.values(checkpoints).filter(cp =>
+          cp.groupName === currentUser.group &&
+          cp.updatedAt && cp.updatedAt !== previous?.[cp.groupName + '_' + cp.subjectId]?.updatedAt
+        );
+        const newest = changed.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+        if (newest) setIncomingLesson(newest);
+      }
+      previous = checkpoints;
+      applyGlobalCloudStateToLocal(latest);
+      hydrateStatesFromCloudData(latest);
+      window.dispatchEvent(new CustomEvent('study_os_progress_updated'));
+    };
 
+    setCloudBootstrapped(false);
+    void refresh();
     const unsubscribe = subscribeToRealtimeSync({
-      onGlobalStateChange: async () => {
-        const latest = await fetchGlobalCloudState();
-        if (!latest || !isMounted) return;
-        const cloudEpoch = Number(latest.progressResetEpoch || 0);
-        const localEpoch = Number(localStorage.getItem(LAST_RESET_EPOCH_KEY) || 0);
-        if (cloudEpoch > 0 && cloudEpoch !== localEpoch) {
-          wipeLocalProgressCaches(cloudEpoch);
-        }
-        applyGlobalCloudStateToLocal(latest);
-        hydrateStatesFromCloudData(latest);
-        window.dispatchEvent(new CustomEvent('study_os_progress_updated'));
-      },
+      onGlobalStateChange: refresh,
       onProgressChange: () => {
         window.dispatchEvent(new CustomEvent('study_os_progress_updated'));
+        // Students receive their own progress event. The full site_state row is private.
+        if (currentUser.role === 'student') void refresh();
       },
       onPracticalsChange: () => {
         window.dispatchEvent(new CustomEvent('study_os_practical_submissions_updated'));
@@ -440,26 +460,14 @@ export default function App() {
       }
     });
 
-    const handleVisibilityOrFocus = async () => {
-      if (document.visibilityState && document.visibilityState !== 'visible') return;
-      const latest = await fetchGlobalCloudState();
-      if (!latest || !isMounted) return;
-      const cloudEpoch = Number(latest.progressResetEpoch || 0);
-      const localEpoch = Number(localStorage.getItem(LAST_RESET_EPOCH_KEY) || 0);
-      if (cloudEpoch > 0 && cloudEpoch !== localEpoch) {
-        wipeLocalProgressCaches(cloudEpoch);
-      }
-      applyGlobalCloudStateToLocal(latest);
-      hydrateStatesFromCloudData(latest);
-      window.dispatchEvent(new CustomEvent('study_os_progress_updated'));
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState !== 'visible') return;
+      void refresh();
       window.dispatchEvent(new CustomEvent('study_os_practical_submissions_updated'));
     };
-
-    // site_state is private. Also refresh the filtered snapshot when Realtime is unavailable.
     const poll = window.setInterval(handleVisibilityOrFocus, 30000);
     window.addEventListener('focus', handleVisibilityOrFocus);
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
-
     return () => {
       isMounted = false;
       window.clearInterval(poll);
@@ -639,6 +647,7 @@ export default function App() {
     localStorage.setItem('study_os_active_subject_id', id);
   };
   const handleSelectSubject = (subjectOrId: Subject | string) => {
+    setOpenedLesson(null);
     changeSubject(subjectOrId);
     setInSubjectView(true);
     setActiveTab('subjects');
@@ -732,6 +741,17 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    if (!incomingLesson || currentUser.role !== 'student' || incomingLesson.groupName !== currentUser.group ||
+        currentUser.needsOnboarding || isInstitutionSwitcherOpen || isAuthOpen || studyBusy) return;
+    const subject = subjects.find(s => s.id === incomingLesson.subjectId);
+    if (!subject?.topics.some(t => t.id === incomingLesson.targetTopicId)) return;
+    setIncomingLesson(null);
+    setIsMobileDrawerOpen(false);
+    handleSelectSubject(subject);
+    setOpenedLesson(incomingLesson);
+  }, [incomingLesson, subjects, currentUser, isInstitutionSwitcherOpen, isAuthOpen, studyBusy]);
+
   // If user is not authenticated, show full-screen Auth Gate
   if (!currentUser.id) {
     return (
@@ -759,6 +779,7 @@ export default function App() {
       <Sidebar
         activeTab={inSubjectView ? 'subjects' : activeTab}
         setActiveTab={(tab) => {
+          setOpenedLesson(null);
           setActiveTab(tab);
           setInSubjectView(tab === 'subjects');
         }}
@@ -811,6 +832,7 @@ export default function App() {
           onClose={() => setIsMobileDrawerOpen(false)}
           activeTab={inSubjectView ? 'subjects' : activeTab}
           setActiveTab={(tab) => {
+            setOpenedLesson(null);
             setActiveTab(tab);
             setInSubjectView(tab === 'subjects');
           }}
@@ -852,12 +874,16 @@ export default function App() {
             />
           ) : inSubjectView || activeTab === 'subjects' ? (
             <SubjectDetail
+              key={currentSubject.id + ':' + (openedLesson?.updatedAt ?? '')}
+              initialTopicId={openedLesson?.subjectId === currentSubject.id ? openedLesson.targetTopicId : undefined}
+              onStudyBusyChange={setStudyBusy}
               subject={currentSubject}
               progress={currentProgress}
               currentUser={currentUser}
               allSubjects={subjects}
               onSelectSubject={handleSelectSubject}
               onBack={() => {
+                setOpenedLesson(null);
                 setInSubjectView(false);
                 setActiveTab(currentUser.role === 'teacher' ? 'teacher' : currentUser.role === 'admin' ? 'admin' : 'dashboard');
               }}
@@ -874,6 +900,7 @@ export default function App() {
           ) : activeTab === 'labs' ? (
             <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
               <SubjectDetail
+                onStudyBusyChange={setStudyBusy}
                 subject={currentSubject}
                 progress={currentProgress}
                 currentUser={currentUser}
@@ -888,6 +915,7 @@ export default function App() {
           ) : activeTab === 'tests' ? (
             <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
               <SubjectDetail
+                onStudyBusyChange={setStudyBusy}
                 subject={currentSubject}
                 progress={currentProgress}
                 currentUser={currentUser}
@@ -935,6 +963,7 @@ export default function App() {
         <MobileNav
           activeTab={inSubjectView ? 'subjects' : activeTab}
           setActiveTab={(tab) => {
+            setOpenedLesson(null);
             setActiveTab(tab);
             setInSubjectView(tab === 'subjects');
           }}

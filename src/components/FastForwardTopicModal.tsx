@@ -53,7 +53,7 @@ function TopicDialog({
         teacherName: currentTeacherName, assignGrades: grade && count > 0, defaultScore: score
       });
       if (!res.success) return setError(true);
-      setResult('Тема сохранена для группы. Если студенты не видят её, попросите обновить страницу.');
+      setResult('Тема сохранена. У студентов с открытым Study OS конспект откроется автоматически.');
       onSuccess?.(res.affectedStudentsCount, res.completedCount);
     } catch {
       setError(true);

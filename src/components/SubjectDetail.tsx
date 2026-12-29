@@ -37,6 +37,8 @@ interface SubjectDetailProps {
   onSaveTopic?: (updatedTopic: Topic) => void;
   allSubjects?: Subject[];
   onSelectSubject?: (subjectId: string) => void;
+  initialTopicId?: string;
+  onStudyBusyChange?: (busy: boolean) => void;
   initialViewMode?: 'tree' | 'list' | 'practicals' | 'tests';
 }
 
@@ -49,7 +51,9 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
   onSaveTopic,
   allSubjects,
   onSelectSubject,
-  initialViewMode
+  initialViewMode,
+  initialTopicId,
+  onStudyBusyChange
 }) => {
   const [viewMode, setViewMode] = useState<'tree' | 'list' | 'practicals' | 'tests'>(initialViewMode || 'tree');
 
@@ -59,10 +63,19 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
     }
   }, [initialViewMode]);
   const [topicTab, setTopicTab] = useState<'synopsis' | 'test'>('synopsis');
-  const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState<Topic | null>(() =>
+    subject.topics.find(t => t.id === initialTopicId) ?? null
+  );
   const [showFastForwardModal, setShowFastForwardModal] = useState<boolean>(false);
   const [fastForwardTopicId, setFastForwardTopicId] = useState<string | undefined>(undefined);
   const [activePracticalForEditor, setActivePracticalForEditor] = useState<PracticalWork | null>(null);
+  const [testActive, setTestActive] = useState(false);
+  const busy = Boolean(activePracticalForEditor || testActive);
+  useEffect(() => {
+    onStudyBusyChange?.(busy);
+    return () => onStudyBusyChange?.(false);
+  }, [busy, onStudyBusyChange]);
+
   const [practicalsVersion, setPracticalsVersion] = useState<number>(0);
 
   useEffect(() => {
@@ -622,6 +635,8 @@ export const SubjectDetail: React.FC<SubjectDetailProps> = ({
       {/* Topic modal popup */}
       {selectedTopic && (
         <TopicModal
+          key={selectedTopic.id}
+          onTestActiveChange={setTestActive}
           topic={selectedTopic}
           initialTab={topicTab}
           isAdmin={currentUser.role === 'admin'}
